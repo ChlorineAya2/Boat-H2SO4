@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory() as tmp:
  lang.write_text('package org.mcpel.launcher.h2so4; final class Language { static String get(String s){switch(s){\n'+
   ''.join('case "' + k + '": return '+json.dumps(v.replace('\\n','\n'),ensure_ascii=False)+';\n' for k,v in zh.items())+
   'default:throw new AssertionError(s);}}}',encoding='utf8')
- names='Sources AppVersion GameLanguage LaunchExtras Players ReportText VerifiedFiles GameStore VersionSpec Resolution HeapPolicy InstanceRuntime AuthFlow Profiles Loaders ModPack ForgeTasks JarImport ActivePack'.split()
+ names='Sources AppVersion GameLanguage LaunchExtras Players ReportText VerifiedFiles GameStore VersionSpec Resolution HeapPolicy InstanceRuntime AuthFlow Profiles Loaders ModPack ForgeTasks JarImport ActivePack LocalContent PackMetadata MusicAssets'.split()
  subprocess.run(['javac','-encoding','UTF-8','-cp','json.jar','-d',tmp,str(lang)]+[str(src/(n+'.java')) for n in names]+list(map(str,tests.glob('*.java'))),check=True)
  for test in sorted(tests.glob('*.java')):
   if test.stem=='CatalogTests':continue

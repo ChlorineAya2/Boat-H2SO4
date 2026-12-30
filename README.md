@@ -14,7 +14,7 @@ Boat_H2SO4 是一款在 Android 手机上运行 Minecraft Java 版的简易启�
 - 安装模组加载器，为不同实例选择 Java 和渲染器。
 - 调节内存和分辨率，用触屏和虚拟按键操作游戏。
 
-目前只开放离线账号。可在 [Beta 1.15.1 发布页](https://github.com/ChlorineAya2/Boat-H2SO4/releases/tag/beta-1.15.1) 下载精简版或完整版。
+目前只开放离线账号。可在 [Beta 1.16 发布页](https://github.com/ChlorineAya2/Boat-H2SO4/releases/tag/beta-1.16) 下载精简版或完整版。
 
 ## 测试前想说的：
 

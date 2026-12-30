@@ -34,36 +34,107 @@ final class ActivePack {
             }
         }
     }
-    // Never replace a player's own file or delete a modified managed JAR.
-    void stage(File game)throws Exception{
-        File record=new File(game,".boat-mods.json");
-        JSONObject old=record.exists()?new JSONObject(GameStore.read(record)):new JSONObject();
-        JSONObject need=json.optJSONObject("mods");if(need==null)need=new JSONObject();
-        JSONObject owned=new JSONObject();
-        File folder=new File(game,"mods");
-        if(need.length()>0||old.length()>0){
-            Files.createDirectories(folder.toPath());
-            for(Iterator<String> it=need.keys();it.hasNext();){
-                String n=it.next();File target=child(folder,n);
-                if(target.exists()&&!VerifiedFiles.valid(target,need.getString(n)))throw new IOException(Language.get("msg_a_mod_with_this_name_already_exists")+n);
+    // The pack is shared, but removing a managed mod applies to only this player.
+    static List<Loaders.Choice> visibleParts(File home,Profiles.Profile p,String player)throws Exception{
+        List<Loaders.Choice> result=null;
+        for(Loaders.Choice c:p.parts){
+            if(!Loaders.asMod(c.k,p.parts))continue;
+            File removed=LocalContent.target(Profiles.gameDir(home,player,p),".boat-removed.json");
+            if(!removed.isFile())break;
+            String name=c.file(p.base);
+            String hash=new JSONObject(GameStore.read(removed)).optString(name,"");
+            if(hash.isEmpty())continue;
+            JSONObject mods=new ActivePack(home,p).json.optJSONObject("mods");
+            if(mods!=null&&hash.equals(mods.optString(name))){
+                if(result==null)result=new ArrayList<>(p.parts);
+                result.remove(c);
             }
-            for(Iterator<String> it=old.keys();it.hasNext();){
-                String n=it.next();File f=child(folder,n);
-                if(!need.has(n)&&f.exists()&&VerifiedFiles.valid(f,old.getString(n)))Files.delete(f.toPath());
-            }
-            for(Iterator<String> it=need.keys();it.hasNext();){
-                String n=it.next();File target=child(folder,n);
-                if(target.exists()){
-                    if(need.getString(n).equals(old.optString(n)))owned.put(n,need.getString(n));
-                    continue;
-                }
-                try(InputStream in=new FileInputStream(child(root,"mods/"+n))){
-                    VerifiedFiles.install(in,target,need.getString(n),VerifiedFiles.ACTIVE);
-                    owned.put(n,need.getString(n));
-                }
-            }
-            GameStore.save(record,owned.toString());
         }
+        return result==null?p.parts:result;
+    }
+    void stageMods(File game)throws Exception{stageMods(game,null);}
+    interface Publish {void run()throws Exception;}
+    // Keep old managed files, including disabled ones, until the profile has been written.
+    private static final class Changes {
+        final Map<File,File> backups=new LinkedHashMap<>();
+        final List<File> created=new ArrayList<>();
+        void preserve(File f,boolean move)throws IOException{
+            if(!f.exists()){created.add(f);return;}
+            File backup=File.createTempFile(".boat-", ".bak",f.getParentFile());
+            try{
+                if(move)Files.move(f.toPath(),backup.toPath(),StandardCopyOption.REPLACE_EXISTING);
+                else Files.copy(f.toPath(),backup.toPath(),StandardCopyOption.REPLACE_EXISTING);
+                backups.put(f,backup);
+            }catch(IOException e){backup.delete();throw e;}
+        }
+        void rollback(Exception failure){
+            for(File f:created)try{Files.deleteIfExists(f.toPath());}catch(IOException e){failure.addSuppressed(e);}
+            for(Map.Entry<File,File> e:backups.entrySet())try{
+                Files.move(e.getValue().toPath(),e.getKey().toPath(),StandardCopyOption.REPLACE_EXISTING);
+            }catch(IOException err){failure.addSuppressed(err);}
+        }
+    }
+    void stageMods(File game,Publish publish)throws Exception{
+        Changes changes=new Changes();
+        try{
+            applyMods(game,publish!=null,changes);
+            if(publish!=null)publish.run();
+        }catch(Exception failure){
+            changes.rollback(failure);throw failure;
+        }
+        for(File backup:changes.backups.values())backup.delete();
+    }
+    private void applyMods(File game,boolean explicit,Changes changes)throws Exception{
+        File record=LocalContent.target(game,".boat-mods.json");
+        File removed=LocalContent.target(game,".boat-removed.json");
+        JSONObject old=record.exists()?new JSONObject(GameStore.read(record)):new JSONObject();
+        JSONObject skipped=removed.exists()?new JSONObject(GameStore.read(removed)):new JSONObject();
+        JSONObject need=json.optJSONObject("mods");if(need==null)need=new JSONObject();
+        if(need.length()==0&&old.length()==0&&skipped.length()==0)return;
+        File folder=LocalContent.directory(game,"mods");
+        Files.createDirectories(folder.toPath());
+        JSONObject owned=new JSONObject(),remaining=new JSONObject();
+        for(Iterator<String> it=need.keys();it.hasNext();){
+            String n=it.next(),hash=need.getString(n);
+            File on=LocalContent.target(folder,n),off=LocalContent.target(folder,n+LocalContent.OFF);
+            File existing=on.exists()?on:off;
+            if(!explicit&&hash.equals(skipped.optString(n))&&(!existing.exists()||!VerifiedFiles.valid(existing,hash))){
+                remaining.put(n,hash);
+                continue;
+            }
+            if(existing.exists()&&(on.exists()&&off.exists()||!VerifiedFiles.valid(existing,hash)))
+                throw new IOException(Language.get("msg_a_mod_with_this_name_already_exists")+n);
+        }
+        for(Iterator<String> it=old.keys();it.hasNext();){
+            String n=it.next();
+            if(!need.has(n))for(String suffix:new String[]{"",LocalContent.OFF}){
+                File f=LocalContent.target(folder,n+suffix);
+                if(f.exists()&&VerifiedFiles.valid(f,old.getString(n)))changes.preserve(f,true);
+            }
+        }
+        for(Iterator<String> it=need.keys();it.hasNext();){
+            String n=it.next(),hash=need.getString(n);
+            if(remaining.has(n))continue;
+            File on=LocalContent.target(folder,n);
+            if(on.exists()||LocalContent.target(folder,n+LocalContent.OFF).exists()){
+                // A byte-identical reimport after removal restores the same managed component.
+                if(hash.equals(old.optString(n))||hash.equals(skipped.optString(n)))owned.put(n,hash);
+                continue;
+            }
+            try(InputStream in=new FileInputStream(child(root,"mods/"+n))){
+                VerifiedFiles.install(in,on,hash,VerifiedFiles.ACTIVE);
+                changes.created.add(on);owned.put(n,hash);
+            }
+        }
+        if(!old.toString().equals(owned.toString())){
+            changes.preserve(record,false);GameStore.save(record,owned.toString());
+        }
+        if(!remaining.toString().equals(skipped.toString())){
+            changes.preserve(removed,false);GameStore.save(removed,remaining.toString());
+        }
+    }
+    void stage(File game)throws Exception{
+        stageMods(game);
         JSONObject hashes=json.optJSONObject("hashes");
         if(hashes!=null)for(Iterator<String> it=hashes.keys();it.hasNext();){
             String key=it.next();if(!key.startsWith("assets/"))continue;

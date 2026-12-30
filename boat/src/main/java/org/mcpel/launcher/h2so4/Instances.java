@@ -107,7 +107,11 @@ final class Instances {
     void select(String id){
         ui.selected=id;ui.persist();ui.close();ui.refresh();
     }
-    String description(String id){return profile(id).title();}
+    List<Loaders.Choice> visibleParts(Profiles.Profile p){
+        try{return ActivePack.visibleParts(store.root,p,ui.playerId());}
+        catch(Exception ex){return p.parts;}
+    }
+    String description(String id){return Loaders.label(base(id),visibleParts(profile(id)));}
     List<String> order(){
         List<String> ids=new ArrayList<>(configs.keySet());
         ids.sort((a,b)->a.equals(b)?0:a.equals(ui.selected)?-1:b.equals(ui.selected)?1:Loaders.compare(base(a),base(b)));
@@ -149,10 +153,14 @@ final class Instances {
         lp.setMargins(ui.u(56),0,ui.u(18),0);list.addView(line,lp);
     }
     void entry(LinearLayout list,String icon,String title,String subtitle,String tag,Runnable callback){
+        entry(list,icon,title,subtitle,tag,true,callback);
+    }
+    void entry(LinearLayout list,String icon,String title,String subtitle,String tag,boolean available,Runnable callback){
         LinearLayout row=ui.box(list,true,-1,-2);ui.pad(row,16,14,12,14);
-        ui.glyph(row,icon,ui.ACC,24);ui.gap(row,15,0);
+        if(!available)row.setAlpha(.68f);
+        ui.glyph(row,icon,available?ui.ACC:ui.MUTED,24);ui.gap(row,15,0);
         LinearLayout group=ui.box(row,false,-1,-2);ui.weight(group);
-        ui.text(group,title,16,25,ui.FG,true);
+        ui.text(group,title,16,25,available?ui.FG:ui.MUTED,true);
         ui.text(group,subtitle,13,22,ui.MUTED,false);
         if(tag!=null){
             boolean changed=tag.equals(Language.get("msg_modified"));
@@ -161,10 +169,20 @@ final class Instances {
             status.setBackground(ui.bg(changed?ui.TINT:ui.BG,16));ui.pad(status,10,2,10,2);
         }
         if(callback!=null){
-            ui.gap(row,6,0);ui.glyph(row,"next",ui.MUTED,20);
+            if(available){ui.gap(row,6,0);ui.glyph(row,"next",ui.MUTED,20);}
             row.setBackground(ui.ripple(0,22));
             ui.press(row,title+Language.get("msg_separator_165")+subtitle+(tag==null?"":Language.get("msg_separator_165")+tag),callback);
         }else if(tag!=null)ui.gap(row,26,0);
+    }
+    void changeVersion(String id){
+        changing=profile(id);
+        if(changing==null){manage();return;}
+        browse(false);
+    }
+    void offerModLoader(String id){
+        show(dialog(Language.get("msg_mods")).setMessage(Language.get("local_switch_prompt"))
+            .setNegativeButton(Language.get("msg_cancel"),null)
+            .setPositiveButton(Language.get("local_switch_version"),(d,i)->changeVersion(id)));
     }
     void renderDetail(LinearLayout list,String id){
         list.removeAllViews();VersionSpec v=configs.get(id);
@@ -172,7 +190,14 @@ final class Instances {
         LinearLayout info=group(list);
         entry(info,"folder",Language.get("msg_rename_folder"),folder(id),null,()->views.rename(list,id));
         divide(info);
-        entry(info,"download",Language.get("msg_change_version_and_loaders"),Language.get("msg_keep_the_folder_and_worlds"),null,()->{changing=profile(id);browse(false);});
+        entry(info,"download",Language.get("msg_change_version_and_loaders"),Language.get("msg_keep_the_folder_and_worlds"),null,()->changeVersion(id));
+        section(list,Language.get("local_content"));
+        LinearLayout content=group(list);
+        boolean mods=profile(id).supportsMods();
+        entry(content,"mods",Language.get("msg_mods"),Language.get(mods?"local_mod_caption":"local_mod_unavailable"),
+            null,mods,()->ContentPage.open(ui,id,true));
+        divide(content);
+        entry(content,"cube",Language.get("local_packs"),Language.get("local_pack_caption"),null,()->ContentPage.open(ui,id,false));
         if(v!=null){
             InstanceRuntime current=runtime(detailId);
             section(list,Language.get("msg_runtime_settings"));
@@ -193,6 +218,8 @@ final class Instances {
         section(list,Language.get("msg_check_and_repair"));
         LinearLayout verify=group(list);
         entry(verify,"ok",Language.get("msg_verify_game_files"),v==null?Language.get("msg_restore_metadata_and_verify_files"):Language.get("msg_client_libraries_and_assets"),null,()->inspect(id,null));
+        divide(verify);
+        entry(verify,"disc",Language.get("music_title"),Language.get("music_caption"),null,()->new MusicRepair(this).explain(id));
         ui.gap(list,0,20);
         TextView del=ui.text(list,Language.get("remove14"),15,52,ui.ERROR,true);
         del.setGravity(Gravity.CENTER);del.setBackground(ui.ripple(ui.CARD,24));
@@ -318,6 +345,7 @@ final class Instances {
         stopPage();installPage=new InstallPage(this,e,changing);installPage.start();
     }
     void install(GameStore.Entry e,Profiles.Profile old,String name,List<Loaders.Choice> parts){
+        String player=ui.playerId();
         task(Language.get("msg_install_293")+e.id,job->{
             String conflict=Loaders.conflict(e.id,parts);if(conflict!=null)throw new IOException(conflict);
             if(old==null)profiles.available(name,Loaders.label(e.id,parts));
@@ -326,7 +354,7 @@ final class Instances {
             GameStore.check(job);
             String initial=old==null?SystemLanguages.initial(ui,plan.spec):old.initialLanguage;
             GameStore.check(job);
-            Profiles.Profile p=profiles.commit(old,name,e.id,pack,parts,initial);
+            Profiles.Profile p=profiles.install(old,name,e.id,pack,parts,initial,player);
             return ()->{
                 profiles.all.put(p.key,p);changing=null;
                 if(old==null||!old.base.equals(e.id))created(p.key);else load(p.key);
@@ -360,7 +388,12 @@ final class Instances {
             return ()->{
                 if(scan.ok()){
                     if(launch!=null)launch.run();
-                    else show(dialog(folder(id)+Language.get(scan.complete()?"msg_all_files_verified":"checked_local")).setMessage(scan.summary()+(scan.complete()?"":Language.get("local_only"))).setPositiveButton(Language.get("msg_done"),null));
+                    else{
+                        AlertDialog.Builder result=dialog(folder(id)+Language.get(scan.complete()?"msg_all_files_verified":"checked_local"))
+                            .setMessage(scan.summary()+(scan.complete()?"":Language.get("local_only"))).setPositiveButton(Language.get("msg_done"),null);
+                        if(!scan.complete())result.setNeutralButton(Language.get("music_title"),(d,k)->new MusicRepair(this).explain(id));
+                        show(result);
+                    }
                 }
                 else warning(id,plan,scan,launch);
             };

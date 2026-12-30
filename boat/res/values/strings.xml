@@ -197,7 +197,12 @@
     <string name="msg_import_jar" formatted="false">"Import JAR"</string>
     <string name="msg_import_loader_jar" formatted="false">"Import loader JAR"</string>
     <string name="msg_file_picker_unavailable" formatted="false">"File picker unavailable"</string>
-    <string name="msg_leave_loaders_empty_for_vanilla_tap_the" formatted="false">"Leave loaders empty for vanilla. Tap the download icon next to a version to save its JAR."</string>
+    <string name="msg_leave_loaders_empty_for_vanilla_tap_the" formatted="false">"Leave loaders empty for vanilla. Tap a version to include it or the download icon to save its JAR."</string>
+    <string name="compatible_versions" formatted="false">" matching versions"</string>
+    <string name="mod_download_options" formatted="false">"Download options for "</string>
+    <string name="mod_install_info" formatted="false">"Add this mod to the selection to install it in the instance mods folder on confirmation. Saving the JAR alone leaves the instance unchanged."</string>
+    <string name="mod_with_instance" formatted="false">"Add to instance"</string>
+    <string name="mod_jar_only" formatted="false">"Save JAR only"</string>
     <string name="msg_vanilla_199" formatted="false">"Vanilla"</string>
     <string name="msg_changes_apply_after_confirmation_back_up_your" formatted="false">"Changes apply after confirmation. Back up your worlds first."</string>
     <string name="msg_automatic_201" formatted="false">"Automatic  ·  "</string>
@@ -488,7 +493,7 @@
     <string name="auto14" formatted="false">"Automatic"</string>
     <string name="routes14" formatted="false">"Automatic mode switches on stalls and slow transfers. Unmirrored components use their original source. OptiFine and LiteLoader use BMCLAPI listings."</string>
     <string name="wall14" formatted="false">"Home background"</string>
-    <string name="daily14" formatted="false">"Time of day"</string>
+    <string name="daily14" formatted="false">"Default background"</string>
     <string name="cover14" formatted="false">"Fill without stretching"</string>
     <string name="stretch14" formatted="false">"Stretch to fill"</string>
     <string name="crop14" formatted="false">"Crop manually"</string>
@@ -519,4 +524,48 @@
     <string name="local_only" formatted="false">"\nSome optional files must be supplied locally. You can still play."</string>
     <string name="swipe_up">Swipe up to expand</string>
     <string name="offline_limits">Offline players can play solo or join servers that allow offline access. Realms is unavailable.</string>
+    <string name="local_content">"Instance content"</string>
+    <string name="local_packs">"Resource packs"</string>
+    <string name="local_mod_caption">"Import, enable, disable or delete JARs"</string>
+    <string name="local_mod_unavailable">"This version does not support mods"</string>
+    <string name="local_switch_prompt">"This version does not support mods. Switch versions?"</string>
+    <string name="local_switch_version">"Switch version"</string>
+    <string name="local_pack_caption">"Import or delete ZIPs and folders"</string>
+    <string name="local_folder">"Folder"</string>
+    <string name="local_import">Import</string>
+    <string name="local_zip">"Import ZIP"</string>
+    <string name="local_tree">"Import folder"</string>
+    <string name="local_trust">"Use trusted mods that match your game and loader."</string>
+    <string name="local_select">"After import, enable packs in the game settings."</string>
+    <string name="local_bad_mod">"Select a JAR with supported mod metadata."</string>
+    <string name="local_bad_pack">"Choose a resource pack ZIP or folder with a valid pack.mcmeta at its root."</string>
+    <string name="local_limit">"Import limit exceeded (4 GB, 100,000 items or 64 directory levels)."</string>
+    <string name="local_duplicate">"Already exists. Nothing was overwritten · "</string>
+    <string name="local_empty_mods">"No recognized mods in this instance"</string>
+    <string name="local_empty_packs">"No recognized resource packs in this instance"</string>
+    <string name="local_on">"Enabled"</string>
+    <string name="local_off">"Disabled"</string>
+    <string name="local_enable">"Enable"</string>
+    <string name="local_disable">"Disable"</string>
+    <string name="local_delete">"Delete this item?"</string>
+    <string name="local_confirm">"This removes the item only from this instance for the current account. The import source is kept. This cannot be undone."</string>
+    <string name="wall_time">Changes with the time of day</string>
+    <string name="wall_note">Custom backgrounds cannot switch automatically by time of day yet.</string>
+    <string name="wall_fit">Choose how to display the image</string>
+    <string name="music_title">"Restore music and discs"</string>
+    <string name="music_caption">"Check and restore from local files"</string>
+    <string name="music_why">"If background music or discs are silent, check this version’s music files. Only missing or damaged files are replaced. Worlds are left untouched."</string>
+    <string name="music_how">"Copy the .minecraft/assets/objects folder from your own installation of this version to your phone. Choose the objects folder to verify and import the files."</string>
+    <string name="music_check">"Check files"</string>
+    <string name="music_pick">"Choose folder"</string>
+    <string name="music_copy">"Verifying and restoring music"</string>
+    <string name="music_index">"The asset index is missing or damaged. Verify and repair game files first, then return here."</string>
+    <string name="music_wrong">"Select a readable objects folder containing folders such as 00 and 01."</string>
+    <string name="music_none">"This version lists no music or disc files. No repair is needed."</string>
+    <string name="music_counts">"Checked %1$d files. Missing %2$d, damaged %3$d."</string>
+    <string name="music_restored">"Restored %1$d files. Still needed %2$d."</string>
+    <string name="music_unreadable">"Some files could not be read, verified or saved. Check the source and available storage."</string>
+    <string name="music_ok">"All music and disc files are present. If they are still silent, check the music and jukebox volumes in the game."</string>
+    <string name="music_partial">"Some files are still missing. Copy assets/objects from a complete installation of this version and select that folder again."</string>
+    <string name="music_intro">Check for missing or damaged files. To restore them, use the .minecraft/assets/objects folder from your own installation of this version.</string>
 </resources>

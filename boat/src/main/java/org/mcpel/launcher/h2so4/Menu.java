@@ -58,8 +58,8 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
         localName=getIntent().getStringExtra("localName");
         String pid=profile==null?getIntent().getStringExtra("localId"):profile;
         if(pid==null||!pid.matches("(?i)[0-9a-f]{32}")||profile==null&&!Players.valid(localName)){finish();return;}
-        game=new File(home,"players/"+pid+"/"+instance.folder);game.mkdirs();
         try{
+            game=Profiles.gameDir(home,pid,instance);java.nio.file.Files.createDirectories(game.toPath());
             File options=new File(game,"options.txt");
             Resolution.restore(options,spec);
             requested=Resolution.read(options);

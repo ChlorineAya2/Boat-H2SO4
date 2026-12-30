@@ -19,7 +19,7 @@ final class Wallpaper {
         ui=h;photo=new File(h.getFilesDir(),"wallpaper.img");
         mode=h.prefs.getInt("wall",0);
         x=h.prefs.getFloat("cropX",.5f);y=h.prefs.getFloat("cropY",.5f);zoom=h.prefs.getFloat("zoom",1);
-        if(photo.isFile())load(null);
+        if(mode>0&&photo.isFile())load(null);
         else mode=0;
     }
     void settings(LinearLayout group){
@@ -28,20 +28,24 @@ final class Wallpaper {
     }
     void show(){
         clear();
-        String[] choices={modes[0],Language.get("pic14"),modes[1],modes[2],modes[3]};
-        ui.instances.show(ui.instances.dialog(Language.get("wall14")).setItems(choices,(d,i)->{
-            if(i==0){save(0,.5f,.5f,1);return;}
-            if(i==1||bitmap==null){
-                ui.prefs.edit().putInt("nextWall",i-1).apply();
-                try{ui.startActivityForResult(DocumentTypes.image(),84);}
-                catch(Exception ex){ui.instances.toast(Language.get("msg_no_file_picker_found"));}
-            }else choose(i-1);
-        }));
+        LinearLayout list=ui.box(null,false,-1,-2);ui.pad(list,16,8,16,6);
+        ui.option(list,modes[0],Language.get("wall_time"),mode==0,true,()->{
+            ui.instances.dismiss();save(0,.5f,.5f,1);
+        });
+        ui.option(list,Language.get("pic14"),null,mode>0,true,()->{
+            ui.instances.dismiss();
+            try{ui.startActivityForResult(DocumentTypes.image(),84);}
+            catch(ActivityNotFoundException|SecurityException ex){ui.instances.toast(Language.get("msg_no_file_picker_found"));}
+        });
+        ui.pad(ui.text(list,Language.get("wall_note"),13,40,ui.MUTED,false),16,10,16,0);
+        ui.instances.show(ui.instances.dialog(Language.get("wall14")).setView(list)
+            .setNegativeButton(Language.get("msg_cancel"),null));
     }
-    void choose(int i){
-        if(i==3)crop();
-        else if(i>0)save(i,.5f,.5f,1);
-        else ui.instances.show(ui.instances.dialog(Language.get("wall14")).setItems(new String[]{modes[1],modes[2],modes[3]},(d,k)->choose(k+1)).setOnCancelListener(d->clear()));
+    void choose(){
+        ui.instances.show(ui.instances.dialog(Language.get("wall_fit"))
+            .setItems(new String[]{modes[1],modes[2],modes[3]},(d,k)->{
+                if(k==2)crop();else save(k+1,.5f,.5f,1);
+            }).setNegativeButton(Language.get("msg_cancel"),(d,k)->clear()).setOnCancelListener(d->clear()));
     }
     File pending;
     void load(Uri uri){
@@ -66,8 +70,8 @@ final class Wallpaper {
                     if(ui.isDestroyed()||ui.isFinishing()){if(uri!=null)current.delete();return;}
                     if(uri!=null){
                         if(pending!=null)pending.delete();
-                        pending=current;candidate=b;choose(ui.prefs.getInt("nextWall",0));
-                    }else if(pending==null){bitmap=b;ui.art.redraw();}
+                        pending=current;candidate=b;choose();
+                    }else if(mode>0&&bitmap==null){bitmap=b;ui.art.redraw();}
                 });
             }catch(Exception|OutOfMemoryError error){
                 if(uri!=null&&!file.equals(photo))file.delete();
@@ -78,11 +82,12 @@ final class Wallpaper {
     Bitmap candidate;
     void clear(){if(pending!=null)pending.delete();candidate=null;pending=null;}
     void save(int m,float a,float b,float z){
-        if(m>0&&pending!=null){
+        if(m>0){
+            if(pending==null||candidate==null)return;
             try{Files.move(pending.toPath(),photo.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}
-            catch(IOException ex){ui.instances.toast(Language.get("imgerr14"));return;}
+            catch(IOException ex){clear();ui.instances.toast(Language.get("imgerr14"));return;}
             bitmap=candidate;
-        }
+        }else bitmap=null;
         clear();mode=m;x=a;y=b;zoom=z;
         ui.prefs.edit().putInt("wall",m).putFloat("cropX",a).putFloat("cropY",b).putFloat("zoom",z).apply();
         ui.art.redraw();ui.settings();
@@ -96,10 +101,10 @@ final class Wallpaper {
         canvas.drawBitmap(bitmap,null,mode==2?new RectF(0,0,w,h):area(bitmap,w,h,x,y,zoom),p);
     }
     void crop(){
-        Bitmap image=candidate!=null?candidate:bitmap;
+        Bitmap image=candidate;
         if(image==null)return;
         class Crop extends View {
-            float a=candidate==null?x:.5f,b=candidate==null?y:.5f,z=candidate==null?zoom:1;
+            float a=.5f,b=.5f,z=1;
             float px,py;
             final Paint brush=new Paint(Paint.FILTER_BITMAP_FLAG);
             final ScaleGestureDetector pinch=new ScaleGestureDetector(ui,new ScaleGestureDetector.SimpleOnScaleGestureListener(){

@@ -242,6 +242,15 @@ class GameStore {
         String path="/"+key.toLowerCase(Locale.ROOT);
         return path.contains("/music/")||path.contains("/records/")||path.contains("/music_disc/")||path.contains("/music_discs/")||path.contains("/streaming/");
     }
+    static Set<String> musicHashes(JSONObject objects,BooleanSupplier stop)throws Exception{
+        // Never enqueue an audio object for download under a different alias.
+        Set<String> local=new TreeSet<>();
+        for(Iterator<String> it=objects.keys();it.hasNext();){
+            check(stop);String key=it.next();
+            if(music(key))local.add(objects.getJSONObject(key).getString("hash"));
+        }
+        return local;
+    }
     static Item object(String hash)throws IOException{
         if(!hash.matches("[0-9a-f]{40}"))throw new IOException(Language.get("msg_invalid_asset_hash"));
         String key=hash.substring(0,2)+"/"+hash;
@@ -266,17 +275,12 @@ class GameStore {
         }
         if(result.incompleteIndex)return result;
         JSONObject objects=new JSONObject(read(file(plan.index))).getJSONObject("objects");
-        Set<String> seen=new HashSet<>(),local=new HashSet<>();int n=0;
-        // A hash can be shared by several aliases. Treat it as local-only if any alias is music.
-        for(Iterator<String> it=objects.keys();it.hasNext();){
-            check(stop);String key=it.next();
-            if(music(key))local.add(objects.getJSONObject(key).getString("hash"));
-        }
+        Set<String> seen=new HashSet<>();int n=0;
         for(Iterator<String> it=objects.keys();it.hasNext();){
             check(stop);String key=it.next();
             if(++n%150==0)progress.show(Language.get("msg_checking_assets")+n+" / "+objects.length());
             String hash=objects.getJSONObject(key).getString("hash");
-            if(seen.add(hash))verify(result,object(hash),!local.contains(hash));
+            if(seen.add(hash))verify(result,object(hash));
         }
         return result;
     }

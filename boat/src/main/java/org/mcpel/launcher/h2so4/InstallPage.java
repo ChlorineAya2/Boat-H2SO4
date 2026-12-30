@@ -24,7 +24,7 @@ final class InstallPage {
     EditText folder;TextView hint,submit,preview;LinearLayout components;
     InstallPage(Instances owner,GameStore.Entry entry,Profiles.Profile original){
         o=owner;ui=o.ui;views=o.views;e=entry;old=original;net=new Loaders(o.store.root);
-        if(old!=null&&old.base.equals(e.id))for(Choice c:old.parts)picked.put(c.k,c);
+        if(old!=null&&old.base.equals(e.id))for(Choice c:o.visibleParts(old))picked.put(c.k,c);
     }
     void close(){closed=true;pool.shutdownNow();}
     void start(){
@@ -111,8 +111,16 @@ final class InstallPage {
             LinearLayout body=ui.box(row,false,-1,-2);ui.weight(body);
             ui.text(body,k.title+(k==API?Language.get("msg_optional"):""),16,24,ui.FG,true);
             String status=list==null?(failed.contains(k)?Language.get("msg_tap_to_retry"):Language.get("msg_checking")):list.isEmpty()?Language.get("msg_unavailable_for_this_version"):list.size()+Language.get("msg_versions");
-            if(k==OPTI&&picked.containsKey(FORGE)&&list!=null&&!list.isEmpty())status=Language.get("msg_install_as_a_mod");
-            ui.text(body,selected==null?status:selected.ver+(k==OPTI&&picked.containsKey(FORGE)?Language.get("msg_mod"):""),13,22,selected==null?ui.MUTED:ui.ACC,selected!=null);
+            boolean mod=asMod(k,picked.values());
+            if(list!=null&&!list.isEmpty()&&selected==null){
+                if((k==OPTI&&picked.containsKey(FORGE))||(k==FORGE&&picked.containsKey(OPTI))){
+                    int count=0;
+                    for(Choice c:list)if(conflict(e.id,with(c).values())==null)count++;
+                    status=count+Language.get("compatible_versions");
+                }
+                if(mod)status+=Language.get("msg_mod");
+            }
+            ui.text(body,selected==null?status:selected.ver+(mod?Language.get("msg_mod"):""),13,22,selected==null?ui.MUTED:ui.ACC,selected!=null);
             row.setBackground(ui.ripple(0,18));row.setOnClickListener(v->{if(failed.contains(k)){load(k);render();}else if(list!=null&&!list.isEmpty())picker(k);});
             if(selected!=null){
                 Glyph x=ui.glyph(row,"close",ui.ACC,46);x.setBackground(ui.ripple(0,23));ui.press(x,Language.get("msg_remove")+k.title,()->clear(k));
@@ -132,11 +140,14 @@ final class InstallPage {
     void clear(Kind k){
         picked.remove(k);if(k==FABRIC)picked.remove(API);render();
     }
+    EnumMap<Kind,Choice> with(Choice c){
+        EnumMap<Kind,Choice> trial=new EnumMap<>(picked);trial.put(c.k,c);return trial;
+    }
     void pick(Choice c){
-        EnumMap<Kind,Choice> trial=new EnumMap<>(picked);trial.put(c.k,c);
+        EnumMap<Kind,Choice> trial=with(c);
         String why=conflict(e.id,trial.values());
         String risk=warning(e.id,trial.values());
-        if(why!=null){o.toast(risk==null?why:why+Language.get("msg_ncombining_optifine_with_other_loaders_is_not"));return;}
+        if(why!=null){o.toast(why);return;}
         if(risk!=null)o.toast(risk);
         picked.put(c.k,c);o.dismiss();
         if(c.k==FABRIC&&!rows.containsKey(API))load(API);
@@ -147,29 +158,45 @@ final class InstallPage {
         EditText search=views.edit(body,Language.get("msg_search")+k.title+Language.get("msg_versions_221"));
         ScrollView scroll=new ScrollView(ui);body.addView(scroll,new LinearLayout.LayoutParams(-1,ui.u(386)));
         LinearLayout list=ui.box(null,false,-1,-2);scroll.addView(list,-1,-2);
+        // Keep the source order within each group, including after clearing the other loader.
+        List<Choice> ordered=new ArrayList<>(),blocked=new ArrayList<>();
+        Map<Choice,String> issues=new HashMap<>();
+        for(Choice c:rows.get(k)){
+            String reason=conflict(e.id,with(c).values());
+            if(reason==null)ordered.add(c);
+            else{blocked.add(c);issues.put(c,reason);}
+        }
+        ordered.addAll(blocked);
         class Filter implements TextWatcher {
             int max=22;
             void update(){
                 String q=search.getText().toString().toLowerCase(Locale.ROOT).trim();
                 list.removeAllViews();int count=0;
-                for(Choice c:rows.get(k)){
-                    if(!c.ver.toLowerCase(Locale.ROOT).contains(q))continue;
+                for(Choice c:ordered){
+                    if(!c.ver.toLowerCase(Locale.ROOT).contains(q)&&!c.forge.contains(q))continue;
                     if(++count>max)break;
                     LinearLayout row=ui.box(list,true,-1,-2);ui.pad(row,10,4,2,4);
                     boolean active=picked.containsKey(k)&&picked.get(k).ver.equals(c.ver);
                     row.setBackground(ui.ripple(active?ui.TINT:0,18));
                     views.icon(row,k.icon(),25);
                     LinearLayout label=ui.box(row,false,-1,-2);ui.weight(label);
-                    ui.text(label,c.ver,15,27,ui.FG,true);
-                    EnumMap<Kind,Choice> trial=new EnumMap<>(picked);trial.put(k,c);
-                    String why=conflict(e.id,trial.values());
+                    EnumMap<Kind,Choice> trial=with(c);
+                    String why=issues.get(c);
+                    boolean mod=asMod(k,trial.values());
+                    ui.text(label,c.ver,15,27,why==null?ui.FG:ui.MUTED,true);
                     if(why!=null)ui.text(label,why,12,22,ui.ERROR,false);
-                    else if(warning(e.id,trial.values())!=null)ui.text(label,Language.get("msg_combination_not_recommended"),12,22,ui.ERROR,false);
-                    else if(!c.forge.isEmpty())ui.text(label,Language.get("msg_requires_forge")+c.forge,12,22,ui.MUTED,false);
-                    row.setOnClickListener(v->pick(c));
+                    else{
+                        List<String> notes=new ArrayList<>();
+                        if(mod)notes.add(Language.get("msg_install_as_a_mod"));
+                        if(!c.forge.isEmpty())notes.add(Language.get("msg_requires_forge")+c.forge);
+                        if(!notes.isEmpty())ui.text(label,String.join(" · ",notes),12,22,ui.MUTED,false);
+                        if(warning(e.id,trial.values())!=null)ui.text(label,Language.get("msg_combination_not_recommended"),12,22,ui.ERROR,false);
+                        row.setOnClickListener(v->pick(c));
+                    }
                     if(active)ui.glyph(row,"check",ui.ACC,18);
                     Glyph download=ui.glyph(row,"download",ui.ACC,48);download.setBackground(ui.ripple(0,24));
-                    ui.press(download,Language.get("msg_download")+c.label(),()->export(c));
+                    if(mod&&why==null)ui.press(download,Language.get("mod_download_options")+c.label(),()->modDownload(c));
+                    else ui.press(download,Language.get("msg_download")+c.label(),()->export(c));
                 }
                 if(count>max)ui.option(list,Language.get("msg_load_more"),null,false,true,()->{max+=32;update();});
                 if(count==0)ui.text(list,Language.get("msg_no_matching_versions"),14,50,ui.MUTED,false);
@@ -181,6 +208,12 @@ final class InstallPage {
         Filter filter=new Filter();search.addTextChangedListener(filter);filter.update();
         o.show(o.dialog(k.title+"  ·  "+e.id).setView(body).setNegativeButton(Language.get("msg_cancel"),null));
     }
+    void modDownload(Choice c){
+        o.show(o.dialog(c.label()).setMessage(Language.get("mod_install_info"))
+            .setPositiveButton(Language.get("mod_with_instance"),(d,i)->pick(c))
+            .setNeutralButton(Language.get("mod_jar_only"),(d,i)->export(c))
+            .setNegativeButton(Language.get("msg_cancel"),null));
+    }
     void confirm(){
         if(issue()!=null){validate();return;}
         List<Choice> parts=new ArrayList<>(picked.values());String name=input();
@@ -189,6 +222,7 @@ final class InstallPage {
         String risk=warning(e.id,parts);
         String text=(risk==null?"":risk+"\n\n")+Language.get("msg_folder")+folderName;
         if(!folderName.equals(label(e.id,parts)))text+="\n\n"+(parts.isEmpty()?e.id+Language.get("msg_vanilla"):label(e.id,parts));
+        for(Choice c:parts)if(asMod(c.k,parts))text+="\n\n"+Language.get("msg_install_as_a_mod")+"\nmods/"+c.file(e.id);
         if(old!=null)text+=Language.get("msg_n_nthe_folder_name_stays_the_same");
         if(e.extra)text+="\n\n"+Language.get("unlisted14");
         if(!parts.isEmpty())text+=Language.get("msg_n_nloaders_run_third_party_code_install");

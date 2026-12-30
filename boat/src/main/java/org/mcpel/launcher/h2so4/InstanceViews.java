@@ -47,15 +47,16 @@ final class InstanceViews {
     }
     void identity(LinearLayout row,String key,boolean detail){
         Profiles.Profile p=owner.profile(key);VersionSpec spec=owner.configs.get(key);
-        icon(row,p.parts.isEmpty()?gameIcon(spec==null?"":spec.type):p.parts.get(0).k.icon(),detail?43:35);
+        List<Loaders.Choice> parts=owner.visibleParts(p);
+        icon(row,parts.isEmpty()?gameIcon(spec==null?"":spec.type):parts.get(0).k.icon(),detail?43:35);
         LinearLayout body=ui.box(row,false,-1,-2);ui.weight(body);
         TextView title=ui.text(body,p.folder,detail?21:17,detail?31:25,ui.FG,true);
         if(!detail){title.setMaxLines(2);title.setEllipsize(TextUtils.TruncateAt.END);}
         ui.gap(body,0,5);
         Tags tags=new Tags();body.addView(tags,-1,-2);tags.tag(p.base,true);
         if(spec==null)tags.tag(Language.get("msg_repair_needed"),false);
-        else if(p.parts.isEmpty())tags.tag(Language.get("msg_vanilla_199"),false);
-        for(Loaders.Choice c:p.parts)tags.tag(c.label(),false);
+        else if(parts.isEmpty())tags.tag(Language.get("msg_vanilla_199"),false);
+        for(Loaders.Choice c:parts)tags.tag(c.label(),false);
     }
     void row(LinearLayout list,String key,boolean select){
         boolean active=key.equals(ui.selected);

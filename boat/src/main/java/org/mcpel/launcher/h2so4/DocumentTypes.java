@@ -17,20 +17,20 @@ final class DocumentTypes {
     static Intent zip(){return choose("application/zip","application/x-zip","application/x-zip-compressed");}
     static Intent image(){return choose("image/jpeg","image/png","image/webp","image/heic","image/heif","image/avif","image/bmp","image/gif");}
 
-    static void check(Home ui,int request,Uri uri)throws java.io.IOException{
+    static String check(Home ui,int request,Uri uri)throws java.io.IOException{
         String allowed;
         switch(request){
-        case 71:allowed="jar";break;
-        case 85:allowed="zip";break;
+        case ContentImport.JAR:case 71:allowed="jar";break;
+        case ContentImport.ZIP:case 85:allowed="zip";break;
         case 84:allowed="jpg jpeg png webp heic heif avif bmp gif";break;
-        default:return;
+        default:return null;
         }
         try(Cursor c=ui.getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){
             if(c!=null&&c.moveToFirst()){
                 String name=c.getString(c.getColumnIndexOrThrow(OpenableColumns.DISPLAY_NAME));
                 if(name!=null){
                     String lower=name.toLowerCase(Locale.ROOT);
-                    for(String ext:allowed.split(" "))if(lower.length()>ext.length()+1&&lower.endsWith("."+ext))return;
+                    for(String ext:allowed.split(" "))if(lower.length()>ext.length()+1&&lower.endsWith("."+ext))return name;
                 }
             }
         }catch(RuntimeException unavailable){/* unnamed and inaccessible files cannot be imported */}

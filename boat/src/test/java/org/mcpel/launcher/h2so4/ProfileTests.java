@@ -9,7 +9,26 @@ import org.json.*;
 public class ProfileTests {
     static void check(boolean ok){if(!ok)throw new AssertionError();}
     static Choice choice(Kind kind)throws Exception{return new Choice(kind,"1.0","","","1.0",null);}
+    static Profiles.Profile instance(Kind... kinds)throws Exception{
+        List<Choice> parts=new ArrayList<>();
+        for(Kind k:kinds)parts.add(choice(k));
+        return new Profiles.Profile("test","Forge-Fabric","1.12.2",parts.isEmpty()?"":"pack",parts);
+    }
+    static void modSupport()throws Exception{
+        check(!instance().supportsMods());
+        for(Kind kind:Kind.values()){
+            boolean expected=EnumSet.of(FORGE,NEO,FABRIC,QUILT,LEGACY,LITE).contains(kind);
+            Profiles.Profile p=instance(kind);
+            check(p.supportsMods()==expected);
+            check(Profiles.Profile.decode(p.key,p.encode()).supportsMods()==expected);
+        }
+        check(instance(OPTI,FORGE).supportsMods()&&instance(FORGE,OPTI).supportsMods());
+        check(instance(API,FABRIC).supportsMods()&&instance(OPTI,LITE).supportsMods());
+        check(!new Profiles.Profile("none","Forge","1.12.2","",List.of(choice(FORGE))).supportsMods());
+        System.out.println("PASS mod management availability: vanilla, standalone, combined loaders and saved profiles");
+    }
     public static void main(String[] args)throws Exception{
+        modSupport();
         File root=Files.createTempDirectory("craft-profiles").toFile();
         try{
             GameStore store=new GameStore(root,null);
@@ -27,6 +46,7 @@ public class ProfileTests {
             check(db.get(old.key).folder.equals("我的测试"));
             Profiles.Profile changed=db.commit(renamed,"ignore","1.21.1","pack",Arrays.asList(choice(FABRIC),choice(API)));
             check(changed.folder.equals(renamed.folder)&&changed.key.equals(old.key));
+            check(!renamed.supportsMods()&&changed.supportsMods());
             check(db.get(old.key).title().equals("1.21.1-Fabric-1.0-FabricAPI-1.0"));
             for(int i=0;i<4;i++){Profiles.Profile p=db.commit(null,"","1.12.2","",Collections.emptyList());
                 check(p.folder.equals(i==0?"1.12.2":"1.12.2-"+i));db.all.put(p.key,p);}

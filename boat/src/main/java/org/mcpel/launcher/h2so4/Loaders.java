@@ -24,12 +24,33 @@ final class Loaders {
     static final class Choice {
         final Kind k;final String ver,url,hash,forge;final JSONObject row;
         Choice(Kind k,String version,String url,String hash,String forge,JSONObject row)throws Exception{
-            this.k=k;this.ver=safe(version);this.url=url;this.hash=hash;this.forge=forge;this.row=row;
+            this.k=k;this.ver=safe(version);this.url=url;this.hash=hash;this.row=row;
+            // Re-read the original declaration for profiles saved before build numbers were supported.
+            this.forge=k==Kind.OPTI?forgeRequirement(row!=null&&row.has("forge")?row.optString("forge",""):forge):forge;
         }
         Choice(JSONObject j)throws Exception{this(Kind.valueOf(j.getString("kind")),j.getString("version"),j.getString("url"),j.optString("hash"),j.optString("forge"),j.optJSONObject("row"));}
         JSONObject json()throws Exception{return new JSONObject().put("kind",k.name()).put("version",ver).put("url",url).put("hash",hash).put("forge",forge).put("row",row);}
         String file(String base){return k.title.replace(" ","")+"-"+base+"-"+ver+".jar";}
         String label(){return k.title+" "+ver;}
+    }
+    private static final Pattern FORGE_REQUIREMENT=Pattern.compile("(?i)^(?:forge\\s*)?(?:#\\s*(\\d+)|(\\d+(?:\\.\\d+)*))$");
+    static String forgeRequirement(String text){
+        Matcher m=FORGE_REQUIREMENT.matcher(text.trim());
+        if(!m.matches())return "";
+        if(m.group(1)!=null)return "#"+m.group(1);
+        String v=m.group(2);
+        return v.contains(".")?v:"#"+v;
+    }
+    static boolean forgeMatches(String version,String requirement){
+        // The Maven branch (e.g. -1.7.10) is needed for downloads, but is not a build number.
+        String core=version.split("-",2)[0];
+        if(requirement.isEmpty()||!core.matches("\\d+(?:\\.\\d+)+"))return false;
+        return requirement.startsWith("#")?core.substring(core.lastIndexOf('.')+1).equals(requirement.substring(1)):core.equals(requirement);
+    }
+    static boolean asMod(Kind k,Collection<Choice> parts){
+        if(k==Kind.API)return true;
+        if(k==Kind.OPTI)for(Choice c:parts)if(c.k==Kind.FORGE)return true;
+        return false;
     }
     static String label(String base,Collection<Choice> parts){
         StringBuilder b=new StringBuilder(base);
@@ -58,7 +79,8 @@ final class Loaders {
         if(primary!=null&&primary.k!=Kind.FORGE&&(set.containsKey(Kind.OPTI)||set.containsKey(Kind.LITE)))
             return primary.k.title+Language.get("msg_cannot_be_combined_directly_with_the_selected");
         Choice opt=set.get(Kind.OPTI);
-        if(primary!=null&&opt!=null&&(opt.forge.isEmpty()||!opt.forge.equals(primary.ver.split("-")[0])))
+        if(opt!=null&&opt.row!=null&&!base.equals(opt.row.optString("mcversion",base)))return Language.get("msg_installer_targets_another_game_version");
+        if(primary!=null&&opt!=null&&!forgeMatches(primary.ver,opt.forge))
             return opt.forge.isEmpty()?Language.get("msg_no_compatible_forge_version_declared_for_this"):Language.get("msg_this_optifine_build_requires_forge")+opt.forge+Language.get("msg_choose_the_matching_version");
         if(set.containsKey(Kind.LITE)&&!base.matches("1\\.(7|8|9|10|11|12)(\\.\\d+)?"))return Language.get("msg_liteloader_is_not_available_for_this_game");
         return null;
@@ -216,8 +238,7 @@ final class Loaders {
                 }else if(k==Kind.OPTI){
                     if(!base.equals(r.getString("mcversion")))continue;
                     String type=safe(r.getString("type")),patch=safe(r.getString("patch"));
-                    Matcher m=Pattern.compile("(\\d+(?:\\.\\d+)+)").matcher(r.optString("forge"));
-                    out.add(new Choice(k,type+"_"+patch,BM+"optifine/"+base+"/"+type+"/"+patch,"",m.find()?m.group(1):"",r));
+                    out.add(new Choice(k,type+"_"+patch,BM+"optifine/"+base+"/"+type+"/"+patch,"","",r));
                 }else if(k==Kind.API){
                     if(!r.getJSONArray("game_versions").toString().contains("\""+base+"\"")||!r.getJSONArray("loaders").toString().contains("\"fabric\""))continue;
                     JSONArray files=r.getJSONArray("files");

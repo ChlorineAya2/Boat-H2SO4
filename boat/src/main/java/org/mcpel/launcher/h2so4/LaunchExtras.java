@@ -38,10 +38,10 @@ final class LaunchExtras {
         "--add-exports","--add-opens","--add-reads","--add-modules","--limit-modules","--enable-native-access"));
     private static final Set<String> ENTRY=new HashSet<>(Arrays.asList(
         "-cp","-classpath","--class-path","-jar","-m","--module","-p","--module-path","--source",
-        "-Djava.class.path","-Djava.home","-Djava.library.path","-Djava.system.class.loader"));
+        "-Duser.dir","-Dfabric.addMods","-Dfabric.modsFolder","-Djava.class.path","-Djava.home","-Djava.library.path","-Djava.system.class.loader"));
     private static final Set<String> OWNED=new HashSet<>(Arrays.asList(
         "username","uuid","accesstoken","userproperties","usertype","clientid","xuid","session","version",
-        "versiontype","gamedir","assetsdir","assetindex","width","height","launchtarget","tweakclass"));
+        "versiontype","gamedir","moddir","modsdir","resourcepackdir","assetsdir","assetindex","width","height","launchtarget","tweakclass"));
     static String option(String arg){
         int eq=arg.indexOf('=');
         return eq<0?arg:arg.substring(0,eq);

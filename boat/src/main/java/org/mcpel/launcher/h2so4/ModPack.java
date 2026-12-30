@@ -79,12 +79,23 @@ final class ModPack {
                 throw new IOException(Language.get("msg_this_fabric_api_requires_fabric")+min.group(1)+Language.get("msg_or_later_selected")+loader);
         }
     }
+    void installMod(Choice choice,String fabric)throws Exception{
+        File mod=acquire(choice.url,choice.hash,child(dir,"mods/"+choice.file(base)));
+        if(choice.k==API)checkApi(mod,fabric);
+        else if(choice.k==OPTI){
+            JarImport jar=JarImport.identify(mod);
+            if(jar.kind!=OPTI||!base.equals(jar.mc)||!choice.ver.equals(jar.version))
+                throw new IOException(Language.get("msg_jar_does_not_match_a_published_release"));
+        }
+        mods.put(mod.getName(),digest(mod,"SHA-256"));
+    }
     void build(List<Choice> parts)throws Exception{
         boolean forge=false;
         String fabric="";
         for(Choice c:parts)if(c.k==FORGE)forge=true;else if(c.k==FABRIC)fabric=c.ver;
         for(Choice c:parts){
             check(stop);progress.show(Language.get("msg_install_293")+c.label());
+            if(asMod(c.k,parts)){installMod(c,fabric);continue;}
             switch(c.k){
             case FABRIC:case LEGACY:case QUILT:knot(c);break;
             case FORGE:case NEO:new ForgeTasks(this).install(c);break;
@@ -93,11 +104,7 @@ final class ModPack {
                 if(!forge)dep("org.ow2.asm:asm-all:5.2",CENTRAL,"",true);
                 add(acquire(c.url,c.hash,new File(lib,c.file(base))));tweak("com.mumfrey.liteloader.launch.LiteLoaderTweaker");break;
             case LABY:laby(c);break;
-            case OPTI:if(!forge){optifine(c);break;}
-            case API:
-                File mod=acquire(c.url,c.hash,new File(dir,"mods/"+c.file(base)));
-                if(c.k==API)checkApi(mod,fabric);
-                mods.put(mod.getName(),digest(mod,"SHA-256"));break;
+            case OPTI:optifine(c);break;
             }
         }
         index(lib);

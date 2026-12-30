@@ -26,6 +26,16 @@ final class Profiles {
             this.pack=pack.isEmpty()?"":safe(pack);this.parts=new ArrayList<>(parts);
         }
         String title(){return Loaders.label(base,parts);}
+        // Only loaders that discover mods in this instance's mods directory count.
+        // OptiFine, Fabric API and standalone LabyMod do not supply that loader.
+        boolean supportsMods(){
+            if(pack.isEmpty())return false;
+            for(Loaders.Choice part:parts)switch(part.k){
+                case FORGE:case NEO:case FABRIC:case QUILT:case LEGACY:case LITE:return true;
+                default:break;
+            }
+            return false;
+        }
         JSONObject encode()throws Exception{
             JSONArray a=new JSONArray();
             for(Loaders.Choice c:parts)a.put(c.json());
@@ -68,6 +78,17 @@ final class Profiles {
             s.chars().anyMatch(Character::isISOControl)||s.getBytes(StandardCharsets.UTF_8).length>220)
             throw new IOException(Language.get("msg_folder_name_is_empty_too_long_or"));
         return s;
+    }
+    // Resolve Android's alias for the app root first. Reject links below that root.
+    static File gameDir(File home,String player,Profile p)throws IOException{
+        if(!player.matches("(?i)[a-f0-9]{32}"))throw new IOException(Language.get("msg_invalid_file_path"));
+        File dir=home.getCanonicalFile();
+        for(String part:new String[]{"players",player,p.folder}){
+            dir=new File(dir,part);
+            if(Files.isSymbolicLink(dir.toPath())||!dir.equals(dir.getCanonicalFile()))
+                throw new IOException(Language.get("msg_invalid_file_path"));
+        }
+        return dir;
     }
     List<File> parents(){
         List<File> dirs=new ArrayList<>();dirs.add(new File(store.root,"instances"));
@@ -117,7 +138,10 @@ final class Profiles {
             throw new IOException(Language.get("msg_folder_conflict_existing_files_were_preserved"));
         List<File> targets=new ArrayList<>();
         for(File parent:parents()){
-            File folder=VerifiedFiles.child(parent,p.folder);
+            File base=store.root.getCanonicalFile();
+            File expected=new File(base,store.root.toPath().relativize(parent.toPath()).toString());
+            if(!expected.equals(parent.getCanonicalFile()))throw new IOException(Language.get("msg_invalid_file_path"));
+            File folder=VerifiedFiles.child(expected,p.folder);
             if(!folder.getCanonicalFile().equals(folder.getAbsoluteFile().toPath().normalize().toFile())||
                     Files.isSymbolicLink(folder.toPath()))throw new IOException(Language.get("msg_invalid_file_path"));
             if(folder.exists())targets.add(folder);
@@ -139,12 +163,18 @@ final class Profiles {
         publish(next);all.put(key,next);
     }
     Profile commit(Profile old,String name,String base,String pack,List<Loaders.Choice> parts,String language)throws Exception{
+        return install(old,name,base,pack,parts,language,null);
+    }
+    Profile install(Profile old,String name,String base,String pack,List<Loaders.Choice> parts,String language,String player)throws Exception{
         String folder=old==null?available(name,Loaders.label(base,parts)):old.folder;
         Profile p=new Profile(old==null?UUID.randomUUID().toString():old.key,folder,base,pack,parts,
             old==null?language:old.initialLanguage,old==null?LaunchExtras.EMPTY:old.extras);
         File game=new File(store.root,"instances/"+folder);
         if(old==null){Files.createDirectories(game.getParentFile().toPath());Files.createDirectory(game.toPath());}
-        try{publish(p);}catch(Exception ex){if(old==null)game.delete();throw ex;}
+        try{
+            if(player==null)publish(p);
+            else new ActivePack(store.root,p).stageMods(gameDir(store.root,player,p),()->publish(p));
+        }catch(Exception ex){if(old==null)game.delete();throw ex;}
         return p;
     }
 }

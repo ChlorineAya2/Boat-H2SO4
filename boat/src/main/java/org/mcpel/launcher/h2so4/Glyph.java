@@ -48,6 +48,14 @@ final class Glyph extends View {
         case "close":line(c,6,6,18,18);line(c,6,18,18,6);break;
         case "tune":for(int i=0;i<3;i++){int x=i==1?8:16,y=5+i*7;line(c,3,y,x-2,y);line(c,x+2,y,21,y);c.drawCircle(x,y,2,p);}break;
         case "folder":line(c,3,6,3,20,21,20,21,7,12,7,10,4,3,4,3,6);line(c,3,10,21,10);break;
+        case "unknown":
+            c.drawCircle(12,12,9,p);Path q=new Path();q.moveTo(9,9);
+            q.cubicTo(9,5,15,5,15,9);q.cubicTo(15,11.5f,12,11,12,13.5f);
+            c.drawPath(q,p);c.drawPoint(12,17,p);break;
+        case "trash":line(c,4,6,20,6);line(c,9,3,15,3);line(c,6,6,7,21,17,21,18,6);line(c,10,10,10,17);line(c,14,10,14,17);break;
+        case "disc":
+            c.drawCircle(12,12,9,p);c.drawCircle(12,12,2,p);
+            c.drawArc(6,6,18,18,195,58,false,p);c.drawArc(6,6,18,18,15,58,false,p);break;
         case "mods":rect(c,3,3,10,10);rect(c,3,14,10,21);rect(c,14,14,21,21);line(c,17.5f,3,17.5f,10);line(c,14,6.5f,21,6.5f);break;
         case "game":rect(c,2,6,22,18);line(c,6,12,10,12);line(c,8,10,8,14);p.setStyle(Paint.Style.FILL);c.drawCircle(15,13,1.2f,p);c.drawCircle(18,10,1.2f,p);break;
         case "settings":c.drawCircle(12,12,7.5f,p);c.drawCircle(12,12,3,p);for(int i=0;i<8;i++){line(c,12,2,12,4);c.rotate(45,12,12);}break;

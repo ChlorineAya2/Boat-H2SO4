@@ -16,7 +16,7 @@ For now, think of these features as a demo.
 - Install mod loaders and choose a Java runtime and renderer for each instance.
 - Adjust memory allocation and resolution, and play using touch controls and virtual buttons.
 
-Only offline accounts are available for now. You can download the slim or full version from the [Beta 1.15.1 release page](https://github.com/ChlorineAya2/Boat-H2SO4/releases/tag/beta-1.15.1).
+Only offline accounts are available for now. You can download the slim or full version from the [Beta 1.16 release page](https://github.com/ChlorineAya2/Boat-H2SO4/releases/tag/beta-1.16).
 
 ## A couple of things before you start testing
 

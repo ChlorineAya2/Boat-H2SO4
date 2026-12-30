@@ -94,6 +94,25 @@ final class SkyView extends View {
         path.lineTo(63,-11);path.lineTo(63,-6);path.lineTo(75,-6);path.lineTo(75,0);
         path.close();c.drawPath(path,p);c.drawRect(18,5,42,8,p);c.restore();
     }
+    private void drawOrb(Canvas c,float y){
+        c.save();c.translate(301,y);
+        float size=Math.min(1f,(y-.5f)/56f);
+        c.scale(size,size);
+        for(int i=3;i>0;i--){
+            p.setColor(dark?0x0affffff:phase==3?0x17ffcb89:0x26ffffee);
+            c.drawCircle(0,0,26+10*i,p);
+        }
+        p.setColor(dark?0xfff7efd1:phase==3?0xffffc28b:0xfffff5be);
+        if(dark){
+            // Subtract from the moon alone, leaving the sky and all three halo rings visible.
+            Path moon=new Path(),cut=new Path();
+            moon.addCircle(0,0,27,Path.Direction.CW);
+            cut.addCircle(10,-8,23,Path.Direction.CW);
+            moon.op(cut,Path.Op.DIFFERENCE);
+            c.drawPath(moon,p);
+        }else c.drawCircle(0,0,27,p);
+        c.restore();
+    }
     @Override protected void onDraw(Canvas c){
         float w=getWidth(),h=getHeight();
         if(w<1||h<1)return;
@@ -118,9 +137,7 @@ final class SkyView extends View {
                 if(i%7==0){c.drawRect(x-3,y-.6f,x+3,y+.6f,p);c.drawRect(x-.6f,y-3,x+.6f,y+3,p);}
             }
         }
-        for(int i=3;i>0;i--){p.setColor(dark?0x0affffff:0x26ffffee);c.drawCircle(301,sunY,26+10*i,p);}
-        p.setColor(dark?0xfff7efd1:0xfffff5be);c.drawCircle(301,sunY,27,p);
-        if(dark){p.setColor(0xff1c384e);c.drawCircle(311,sunY-8,23,p);}
+        if(phase!=3)drawOrb(c,sunY);
         cloud(c,16,height*.29f,1.08f);cloud(c,103,height*.12f,.48f);
         cloud(c,314,height*.47f,1.45f);cloud(c,-32,height*.57f,1.2f);
         for(int k=0;k<3;k++){
@@ -141,6 +158,8 @@ final class SkyView extends View {
         if(phase==1||phase==3){
             p.setShader(new LinearGradient(0,0,0,h,phase==1?new int[]{0x72f9a89e,0x62fff0b3,0x08ffeece}:new int[]{0xb445386c,0x9af17d43,0x80391e58},null,Shader.TileMode.CLAMP));
             c.drawRect(0,0,w,full,p);p.setShader(null);
+            // Paint the amber sun above the dusk tint so it stays distinct from the sky.
+            if(phase==3){c.save();c.scale(scale,scale);drawOrb(c,sunY);c.restore();}
         }
     }
     Paint pWithFullAlpha(){p.setAlpha(255);return p;}

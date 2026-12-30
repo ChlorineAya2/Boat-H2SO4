@@ -16,6 +16,7 @@ public class Home extends Activity {
     boolean dark;
     String selected;
     Instances instances;
+    ContentPage contentPage;
     SharedPreferences prefs;
     SessionVault vault;
     AccountPanel panel;
@@ -106,7 +107,16 @@ public class Home extends Activity {
             BG=getColor(dark?android.R.color.system_neutral1_900:android.R.color.system_neutral1_10);
             CARD=getColor(dark?android.R.color.system_neutral2_800:android.R.color.system_neutral2_100);
         }
-
+        // Keep the system hue, with quieter surfaces than the accent used for actions.
+        BG=soften(BG,.48f);CARD=soften(CARD,.30f);TINT=soften(TINT,.48f);
+        ACC=soften(ACC,.78f);ON_ACC=soften(ON_ACC,.78f);
+        FG=soften(FG,.70f);MUTED=soften(MUTED,.6f);
+    }
+    private static int soften(int color,float chroma){
+        int r=Color.red(color),g=Color.green(color),b=Color.blue(color);
+        float gray=.2126f*r+.7152f*g+.0722f*b;
+        return Color.rgb(Math.round(gray+(r-gray)*chroma),Math.round(gray+(g-gray)*chroma),
+            Math.round(gray+(b-gray)*chroma));
     }
     GradientDrawable bg(int color,int radius){
         GradientDrawable b=new GradientDrawable();b.setColor(color);b.setCornerRadius(u(radius));return b;
@@ -283,13 +293,16 @@ public class Home extends Activity {
         quick.setGravity(Gravity.CENTER);quick.setBackground(ripple(0,24));quick.setFocusable(true);
         quick.setTooltipText(Language.get("msg_skip_game_file_checks_once"));
         setResult(RESULT_OK);refresh();
-        if(saved!=null)root.post(()->{switch(saved.getInt("sheet")){case 1:drawer();break;case 2:versions();break;case 3:instances.detail(saved.getString("detailId"),saved.getInt("listY"));break;case 4:case 5:case 9:instances.manage();break;case MemorySettings.PAGE:memoryPage=new MemorySettings(this);break;case DisplaySettings.HUB:settings();break;case DisplaySettings.PAGE:new DisplaySettings(this);break;}});
+        if(saved!=null&&saved.getInt("sheet")==3)instances.detailId=saved.getString("detailId");
+        if(saved!=null&&saved.getInt("sheet")==ContentPage.PAGE)ContentPage.restore(this,saved);
+        else if(saved!=null)root.post(()->{switch(saved.getInt("sheet")){case 1:drawer();break;case 2:versions();break;case 3:instances.detail(saved.getString("detailId"),saved.getInt("listY"));break;case 4:case 5:case 9:instances.manage();break;case MemorySettings.PAGE:memoryPage=new MemorySettings(this);break;case DisplaySettings.HUB:settings();break;case DisplaySettings.PAGE:new DisplaySettings(this);break;}});
     }
     int sheet;
     LinearLayout modal;
     ScrollView content;
     void close(){
         if(overlay==null)return;
+        if(contentPage!=null){contentPage.close();contentPage=null;}
         if(sheet==9)instances.stopPage();
         if(sheet==5||sheet==9)((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(root.getWindowToken(),0);
         memoryPage=null;
@@ -308,7 +321,8 @@ public class Home extends Activity {
         getWindow().setStatusBarColor(Color.TRANSPARENT);statusIcons(lightStatus);
     }
     boolean isDetail(int which){return which==9||which==5||which==3||which==MemorySettings.PAGE||which==DisplaySettings.HUB||which==DisplaySettings.PAGE||which>=11;}
-    LinearLayout open(int which,String title){
+    LinearLayout open(int which,String title){return open(which,title,null);}
+    LinearLayout open(int which,String title,java.util.function.Consumer<LinearLayout> heading){
         close();sheet=which;
         boolean side=which==1;
         page.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
@@ -342,7 +356,8 @@ public class Home extends Activity {
             else press(back,Language.get("msg_back_to_instances"),instances::backToList);
             gap(header,8,0);
         }
-        TextView name=text(header,title,22,54,FG,true);weight(name);
+        if(heading!=null)heading.accept(header);
+        else weight(text(header,title,22,54,FG,true));
         if(!detail){
             Glyph end=glyph(header,"close",MUTED,48);end.setBackground(ripple(0,24));press(end,Language.get("msg_close"),this::close);
         }
@@ -371,8 +386,7 @@ public class Home extends Activity {
         nav(list,"settings",Language.get("msg_launcher_settings"),this::settings);
         LinearLayout divider=box(list,false,-1,1);divider.setBackgroundColor(CARD);
         gap(list,0,8);
-        
-        nav(list,"mods",Language.get("msg_mods"),null);nav(list,"game",Language.get("msg_touch_controls"),null);
+        nav(list,"game",Language.get("msg_touch_controls"),null);
 
         TextView foot=text(modal,AppVersion.label(),13,54,MUTED,false);pad(foot,28,0,0,4);
     }
@@ -412,6 +426,16 @@ public class Home extends Activity {
     }
     protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
+        if(request>=ContentImport.JAR&&request<=ContentImport.TREE){
+            if(contentPage!=null)contentPage.result(request,result,data);
+            return;
+        }
+        if(request==MusicRepair.PICK){
+            if(result==RESULT_OK&&data!=null&&data.getData()!=null)
+                new MusicRepair(instances).run(instances.detailId,data.getData());
+            else instances.toast(Language.get("msg_canceled"));
+            return;
+        }
         if(request==81){
             close();refresh();
             start.setEnabled(false);quick.setEnabled(false);
@@ -429,8 +453,9 @@ public class Home extends Activity {
         if(instances!=null&&instances.installPage!=null&&result==RESULT_OK&&data!=null&&data.getData()!=null)
             instances.installPage.document(request,data.getData());
     }
-    public void onBackPressed(){if(hidden&&sheet==0){toggleHome();return;}if(sheet>=11){logs.back();return;}if(sheet==MemorySettings.PAGE||sheet==DisplaySettings.PAGE)settings();else if(sheet==3)instances.backToList();else if(sheet==5||sheet==9){if(instances.changing!=null)instances.detail(instances.changing.key,instances.listY);else instances.manage();}else if(sheet!=0)close();else super.onBackPressed();}
+    public void onBackPressed(){if(hidden&&sheet==0){toggleHome();return;}if(contentPage!=null){contentPage.back();return;}if(sheet>=11){logs.back();return;}if(sheet==MemorySettings.PAGE||sheet==DisplaySettings.PAGE)settings();else if(sheet==3)instances.backToList();else if(sheet==5||sheet==9){if(instances.changing!=null)instances.detail(instances.changing.key,instances.listY);else instances.manage();}else if(sheet!=0)close();else super.onBackPressed();}
     protected void onSaveInstanceState(Bundle b){b.putInt("sheet",sheet);
+        if(contentPage!=null)contentPage.save(b);
         if(sheet==3){b.putString("detailId",instances.detailId);b.putInt("listY",instances.listY);}
         super.onSaveInstanceState(b);}
     public void onResume(){
@@ -448,6 +473,7 @@ public class Home extends Activity {
         if(logs!=null)root.post(logs::notifyCrash);
     }
     protected void onDestroy(){
+        if(contentPage!=null)contentPage.close();
         if(wall!=null)wall.clear();
         if(BoatApp.visible==this)BoatApp.visible=null;
         if(instances!=null)instances.destroy();
