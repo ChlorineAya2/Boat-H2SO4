@@ -6,6 +6,9 @@ import java.io.*;
 import java.util.Random;
 
 final class SkyView extends View {
+    // Both grove sprites have the same non-transparent bounds and uneven padding.
+    private static final Rect ISLAND = new Rect(94,142,1297,1348);
+    private final RectF islandFrame = new RectF();
     boolean dark;
     int phase=-1;
     Bitmap blur;
@@ -129,9 +132,12 @@ final class SkyView extends View {
             }
         }
         c.restore();
-        float side=Math.min(w*1.04f,h*.60f);
-        float x=(w-side)/2,y=(h-side)*.235f;
-        if(art!=null)c.drawBitmap(art,null,new RectF(x,y,x+side,y+side),pWithFullAlpha());
+        if(art!=null){
+            float pixelScale=Math.min(w*1.04f,h*.60f)/art.getWidth();
+            float halfW=ISLAND.width()*pixelScale/2,halfH=ISLAND.height()*pixelScale/2;
+            islandFrame.set(w/2-halfW,h/2-halfH,w/2+halfW,h/2+halfH);
+            c.drawBitmap(art,ISLAND,islandFrame,pWithFullAlpha());
+        }
         if(phase==1||phase==3){
             p.setShader(new LinearGradient(0,0,0,h,phase==1?new int[]{0x72f9a89e,0x62fff0b3,0x08ffeece}:new int[]{0xb445386c,0x9af17d43,0x80391e58},null,Shader.TileMode.CLAMP));
             c.drawRect(0,0,w,full,p);p.setShader(null);
