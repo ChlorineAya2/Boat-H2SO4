@@ -192,17 +192,12 @@
     <string name="msg_change_game_version" formatted="false">"Change game version"</string>
     <string name="msg_instance_folder_name" formatted="false">"Instance folder name"</string>
     <string name="msg_leave_blank_to_name_automatically" formatted="false">"Leave blank to name automatically"</string>
-    <string name="msg_keep_folder" formatted="false">"Keep folder  ·  "</string>
     <string name="msg_mod_loaders" formatted="false">"Mod loaders"</string>
     <string name="msg_import_jar" formatted="false">"Import JAR"</string>
     <string name="msg_import_loader_jar" formatted="false">"Import loader JAR"</string>
     <string name="msg_file_picker_unavailable" formatted="false">"File picker unavailable"</string>
     <string name="msg_leave_loaders_empty_for_vanilla_tap_the" formatted="false">"Leave loaders empty for vanilla. Tap a version to include it or the download icon to save its JAR."</string>
     <string name="compatible_versions" formatted="false">" matching versions"</string>
-    <string name="mod_download_options" formatted="false">"Download options for "</string>
-    <string name="mod_install_info" formatted="false">"Add this mod to the selection to install it in the instance mods folder on confirmation. Saving the JAR alone leaves the instance unchanged."</string>
-    <string name="mod_with_instance" formatted="false">"Add to instance"</string>
-    <string name="mod_jar_only" formatted="false">"Save JAR only"</string>
     <string name="msg_vanilla_199" formatted="false">"Vanilla"</string>
     <string name="msg_changes_apply_after_confirmation_back_up_your" formatted="false">"Changes apply after confirmation. Back up your worlds first."</string>
     <string name="msg_automatic_201" formatted="false">"Automatic  ·  "</string>
@@ -232,7 +227,6 @@
     <string name="msg_load_more" formatted="false">"Load more"</string>
     <string name="msg_no_matching_versions" formatted="false">"No matching versions"</string>
     <string name="msg_folder" formatted="false">"Folder  ·  "</string>
-    <string name="msg_n_nthe_folder_name_stays_the_same" formatted="false">"\n\nThe folder name stays the same. Back up your worlds and check mod compatibility before changing versions."</string>
     <string name="msg_n_nloaders_run_third_party_code_install" formatted="false">"\n\nLoaders run third-party code. Install trusted components only."</string>
     <string name="msg_compatibility_warning" formatted="false">"Compatibility warning"</string>
     <string name="msg_confirm_installation" formatted="false">"Confirm installation"</string>
@@ -297,7 +291,6 @@
     <string name="msg_series_292" formatted="false">" series"</string>
     <string name="msg_install_293" formatted="false">"Install "</string>
     <string name="msg_installed_and_selected" formatted="false">" installed and selected"</string>
-    <string name="msg_version_updated_folder_name_unchanged" formatted="false">"Version updated. Folder name unchanged."</string>
     <string name="msg_metadata_repair_needed" formatted="false">"Metadata repair needed"</string>
     <string name="msg_has_invalid_version_metadata_download_and_verify" formatted="false">" has invalid version metadata. Download and verify it again?"</string>
     <string name="msg_repair" formatted="false">"Repair"</string>
@@ -526,11 +519,11 @@
     <string name="offline_limits">Offline players can play solo or join servers that allow offline access. Realms is unavailable.</string>
     <string name="local_content">"Instance content"</string>
     <string name="local_packs">"Resource packs"</string>
-    <string name="local_mod_caption">"Import, enable, disable or delete JARs"</string>
+    <string name="local_mod_caption">"Download, import and manage mods"</string>
     <string name="local_mod_unavailable">"This version does not support mods"</string>
     <string name="local_switch_prompt">"This version does not support mods. Switch versions?"</string>
     <string name="local_switch_version">"Switch version"</string>
-    <string name="local_pack_caption">"Import or delete ZIPs and folders"</string>
+    <string name="local_pack_caption">"Download, import and manage resource packs"</string>
     <string name="local_folder">"Folder"</string>
     <string name="local_import">Import</string>
     <string name="local_zip">"Import ZIP"</string>
@@ -568,4 +561,77 @@
     <string name="music_ok">"All music and disc files are present. If they are still silent, check the music and jukebox volumes in the game."</string>
     <string name="music_partial">"Some files are still missing. Copy assets/objects from a complete installation of this version and select that folder again."</string>
     <string name="music_intro">Check for missing or damaged files. To restore them, use the .minecraft/assets/objects folder from your own installation of this version.</string>
+    <string name="online_mods" formatted="false">"Download mods"</string>
+    <string name="online_packs" formatted="false">"Download resource packs"</string>
+    <string name="online_search_mod" formatted="false">"Search mods"</string>
+    <string name="online_search_pack" formatted="false">"Search resource packs"</string>
+    <string name="online_bad_file" formatted="false">"Size or SHA-512 mismatch. Nothing was installed."</string>
+    <string name="online_duplicate" formatted="false">"This mod is already installed · "</string>
+    <string name="online_none" formatted="false">"No matches. Try another search."</string>
+    <string name="online_versions" formatted="false">"Finding compatible versions"</string>
+    <string name="online_empty" formatted="false">"This project has no compatible files for this instance."</string>
+    <string name="online_release" formatted="false">"Release"</string>
+    <string name="online_beta" formatted="false">"Beta"</string>
+    <string name="online_alpha" formatted="false">"Alpha"</string>
+    <string name="online_dep" formatted="false">"Install required dependencies separately"</string>
+    <string name="online_dest" formatted="false">"Install to"</string>
+    <string name="online_install" formatted="false">"Download and install"</string>
+    <string name="online_error" formatted="false">"Could not load results from Modrinth"</string>
+    <string name="online_select" formatted="false">"Choose a compatible version"</string>
+    <string name="online_switch_loader">"Switch loader"</string>
+    <string name="local_import_lite">"Import .litemod"</string>
+    <string name="local_bad_lite">"Select a .litemod archive containing valid litemod.json metadata."</string>
+    <string name="check_title" formatted="false">"Check mod compatibility"</string>
+    <string name="check_game" formatted="false">"Incompatible Minecraft version · "</string>
+    <string name="check_loader" formatted="false">"Incompatible loader · "</string>
+    <string name="check_off" formatted="false">"Disabled dependency · "</string>
+    <string name="check_missing" formatted="false">"Missing dependency · "</string>
+    <string name="check_version" formatted="false">"Version mismatch · "</string>
+    <string name="check_anyway" formatted="false">"Launch anyway"</string>
+    <string name="check_failed" formatted="false">"Could not check mods. Review your instance settings."</string>
+    <string name="resource_hub" formatted="false">"Download resources"</string>
+    <string name="filter_mc" formatted="false">"Minecraft version"</string>
+    <string name="dep_check" formatted="false">"Checking dependencies"</string>
+    <string name="dep_title" formatted="false">"Required mods"</string>
+    <string name="dep_scope" formatted="false">"Checking"</string>
+    <string name="dep_ok" formatted="false">"Installed and enabled"</string>
+    <string name="dep_off" formatted="false">"Disabled. Enable in Mods."</string>
+    <string name="dep_version" formatted="false">"Installed version does not match"</string>
+    <string name="dep_missing" formatted="false">"Not found. Choose a version."</string>
+    <string name="dep_unknown" formatted="false">"Could not verify installation"</string>
+    <string name="dep_cycle" formatted="false">"Already in this dependency chain"</string>
+    <string name="choose_folder" formatted="false">"Choose folder"</string>
+    <string name="manual_check" formatted="false">"Check that the mod supports the target game and loader and all required dependencies are installed and enabled."</string>
+    <string name="use_instance" formatted="false">"Use instance"</string>
+    <string name="pack_check" formatted="false">"Installed. Enable the pack in game and check the textures."</string>
+    <string name="resource_nav_hint" formatted="false">"Browse all downloads here. To download the game or install resources for a specific version, go to Instances."</string>
+    <string name="switch_warning" formatted="false">"Back up your worlds first. All mods in this instance will be disabled after the switch, including newly installed mods."</string>
+    <string name="upgrade_warning" formatted="false">"Compatible mods will keep their current state. Mods that declare an incompatible version will be disabled."</string>
+    <string name="loader_upgraded" formatted="false">"Loader upgraded. Check mod compatibility."</string>
+    <string name="version_applied" formatted="false">"Version updated"</string>
+    <string name="suggest_folder" formatted="false">"Rename the instance folder to match the new version? Your worlds and settings will move with it."</string>
+    <string name="keep_name" formatted="false">"Keep name"</string>
+    <string name="dep_install" formatted="false">"Install dependencies"</string>
+    <string name="delete_mod" formatted="false">"Delete mod"</string>
+    <string name="version_unknown" formatted="false">"Unknown"</string>
+    <string name="mc_any" formatted="false">"Any"</string>
+    <string name="mod_version_tag" formatted="false">"Version "</string>
+    <string name="pack_format_label" formatted="false">"Format "</string>
+    <string name="dep_pinned" formatted="false">"Required by the parent mod"</string>
+    <string name="dep_pin_hint" formatted="false">"The parent mod specifies a version. Other releases may not work."</string>
+    <string name="dep_other" formatted="false">"This is not the specified dependency version. The parent mod may fail to load. Continue?"</string>
+    <string name="dep_continue" formatted="false">"Continue"</string>
+    <string name="dep_constraint" formatted="false">"Required version · "</string>
+    <string name="switch_same" formatted="false">"This will reinstall the same configuration. Existing mod switches stay unchanged."</string>
+    <string name="switch_upgrade" formatted="false">"The Minecraft version stays the same. Only the loader will be upgraded."</string>
+    <string name="switch_mc" formatted="false">"Changing Minecraft versions resets Java and renderer choices. Opening worlds in an older version may damage them."</string>
+    <string name="switch_add" formatted="false">"Mod management will become available. Previously installed mods will stay off until enabled manually."</string>
+    <string name="switch_remove" formatted="false">"Mod management will be unavailable. Mod files will be kept. Opening modded worlds may remove blocks or items."</string>
+    <string name="switch_loader" formatted="false">"The loader type or combination will change. Check each mod against the new loader before enabling it."</string>
+    <string name="switch_loader_version" formatted="false">"This loader change is not a simple upgrade. Mods requiring the previous build may stop working."</string>
+    <string name="switch_components" formatted="false">"Changing optional components can affect mods that depend on them."</string>
+    <string name="switch_standalone" formatted="false">"Mod management will remain unavailable with this configuration."</string>
+    <string name="switch_proceed" formatted="false">"Confirm switch"</string>
+    <string name="save_loader" formatted="false">"Save JAR as · "</string>
+    <string name="instance_deleting">Deleting instance…</string>
 </resources>

@@ -192,17 +192,12 @@
     <string name="msg_change_game_version" formatted="false">"更换游戏版本"</string>
     <string name="msg_instance_folder_name" formatted="false">"实例文件夹名称"</string>
     <string name="msg_leave_blank_to_name_automatically" formatted="false">"留空自动命名"</string>
-    <string name="msg_keep_folder" formatted="false">"保留文件夹  ·  "</string>
     <string name="msg_mod_loaders" formatted="false">"模组加载器"</string>
     <string name="msg_import_jar" formatted="false">"导入 JAR"</string>
     <string name="msg_import_loader_jar" formatted="false">"导入加载器 JAR"</string>
     <string name="msg_file_picker_unavailable" formatted="false">"没有可用的文件选择器"</string>
     <string name="msg_leave_loaders_empty_for_vanilla_tap_the" formatted="false">"不选加载器即安装原版。点版本加入安装，点下载图标可单独保存 JAR。"</string>
     <string name="compatible_versions" formatted="false">" 个匹配版本"</string>
-    <string name="mod_download_options" formatted="false">"下载选项 · "</string>
-    <string name="mod_install_info" formatted="false">"随实例安装会把此版本加入选择，确认安装后放进该实例的 mods 文件夹。仅保存 JAR 不会改变实例。"</string>
-    <string name="mod_with_instance" formatted="false">"随实例安装"</string>
-    <string name="mod_jar_only" formatted="false">"仅保存 JAR"</string>
     <string name="msg_vanilla_199" formatted="false">"原版"</string>
     <string name="msg_changes_apply_after_confirmation_back_up_your" formatted="false">"仅在确认后修改。请先备份重要存档。"</string>
     <string name="msg_automatic_201" formatted="false">"自动命名  ·  "</string>
@@ -232,7 +227,6 @@
     <string name="msg_load_more" formatted="false">"加载更多"</string>
     <string name="msg_no_matching_versions" formatted="false">"没有匹配的版本"</string>
     <string name="msg_folder" formatted="false">"文件夹  ·  "</string>
-    <string name="msg_n_nthe_folder_name_stays_the_same" formatted="false">"\n\n文件夹名称不变。切换或降级前请备份存档，并确认已有模组兼容。"</string>
     <string name="msg_n_nloaders_run_third_party_code_install" formatted="false">"\n\n加载器会运行第三方代码。请仅安装可信组件。"</string>
     <string name="msg_compatibility_warning" formatted="false">"兼容性提醒"</string>
     <string name="msg_confirm_installation" formatted="false">"确认安装"</string>
@@ -297,7 +291,6 @@
     <string name="msg_series_292" formatted="false">" 个系列"</string>
     <string name="msg_install_293" formatted="false">"安装 "</string>
     <string name="msg_installed_and_selected" formatted="false">" 已安装并选中"</string>
-    <string name="msg_version_updated_folder_name_unchanged" formatted="false">"版本已更新，文件夹名保持不变"</string>
     <string name="msg_metadata_repair_needed" formatted="false">"需要修复版本描述"</string>
     <string name="msg_has_invalid_version_metadata_download_and_verify" formatted="false">" 缺少有效的版本描述，无法安全生成启动参数。是否重新获取并校验？"</string>
     <string name="msg_repair" formatted="false">"修复"</string>
@@ -482,6 +475,7 @@
     <string name="extra14" formatted="false">"App 特供"</string>
     <string name="unlisted14" formatted="false">"App 特供来自 zkitefly 社区归档，非官方列表。早期版本兼容性仍在测试。"</string>
     <string name="remove14" formatted="false">"删除实例"</string>
+    <string name="instance_deleting">正在删除实例…</string>
     <string name="worlds14" formatted="false">"将永久删除所有玩家在此实例中的存档、模组和设置。其他实例和共享资源会保留。"</string>
     <string name="delete14" formatted="false">"删除"</string>
     <string name="deletefail14" formatted="false">"部分文件未删除"</string>
@@ -526,11 +520,11 @@
     <string name="offline_limits">离线账号可用于单人游戏和允许离线登录的服务器，无法加入 Realms。</string>
     <string name="local_content">"实例内容"</string>
     <string name="local_packs">"资源包管理"</string>
-    <string name="local_mod_caption">"导入、启用、禁用或删除 JAR"</string>
+    <string name="local_mod_caption">"下载、导入和管理模组"</string>
     <string name="local_mod_unavailable">"该版本不支持安装模组"</string>
     <string name="local_switch_prompt">"该版本不支持安装模组，是否切换版本？"</string>
     <string name="local_switch_version">"切换版本"</string>
-    <string name="local_pack_caption">"导入或删除 ZIP 和文件夹"</string>
+    <string name="local_pack_caption">"下载、导入和管理资源包"</string>
     <string name="local_folder">"文件夹"</string>
     <string name="local_import">导入</string>
     <string name="local_zip">"导入 ZIP"</string>
@@ -568,4 +562,76 @@
     <string name="music_ok">"音乐和唱片文件已齐全。如果仍无声，请检查游戏内的音乐和唱片音量。"</string>
     <string name="music_partial">"所选目录未能补齐全部文件。请从同版本完整安装中重新复制 assets/objects，再选择该文件夹。"</string>
     <string name="music_intro">点「开始检查」查看缺失和损坏的数量。如需补全，请准备已有的同版本游戏资源文件夹 .minecraft/assets/objects。</string>
+    <string name="online_mods" formatted="false">"下载模组"</string>
+    <string name="online_packs" formatted="false">"下载资源包"</string>
+    <string name="online_search_mod" formatted="false">"搜索模组名称"</string>
+    <string name="online_search_pack" formatted="false">"搜索资源包名称"</string>
+    <string name="online_bad_file" formatted="false">"文件长度或 SHA-512 校验失败，未安装。"</string>
+    <string name="online_duplicate" formatted="false">"此模组已存在，请先处理已有文件 · "</string>
+    <string name="online_none" formatted="false">"未找到匹配的项目，试试其他关键词。"</string>
+    <string name="online_versions" formatted="false">"正在查找兼容版本"</string>
+    <string name="online_empty" formatted="false">"此项目没有适用于当前实例的下载文件。"</string>
+    <string name="online_release" formatted="false">"正式版"</string>
+    <string name="online_beta" formatted="false">"测试版"</string>
+    <string name="online_alpha" formatted="false">"预览版"</string>
+    <string name="online_dep" formatted="false">"必需依赖请另外安装"</string>
+    <string name="online_dest" formatted="false">"安装到"</string>
+    <string name="online_install" formatted="false">"下载并安装"</string>
+    <string name="online_error" formatted="false">"无法连接 Modrinth 或解析返回结果"</string>
+    <string name="online_select" formatted="false">"选择兼容版本"</string>
+    <string name="online_switch_loader">"切换加载器"</string>
+    <string name="local_import_lite">"导入 .litemod"</string>
+    <string name="local_bad_lite">"请选择包含有效 litemod.json 声明的 .litemod 文件。"</string>
+    <string name="check_title" formatted="false">"检查模组兼容性"</string>
+    <string name="check_game" formatted="false">"游戏版本不兼容 · "</string>
+    <string name="check_loader" formatted="false">"加载器不兼容 · "</string>
+    <string name="check_off" formatted="false">"前置已禁用 · "</string>
+    <string name="check_missing" formatted="false">"缺少前置 · "</string>
+    <string name="check_version" formatted="false">"版本不匹配 · "</string>
+    <string name="check_anyway" formatted="false">"忽略并启动"</string>
+    <string name="check_failed" formatted="false">"未能完成模组检查，请确认实例配置。"</string>
+    <string name="resource_hub" formatted="false">"资源下载"</string>
+    <string name="filter_mc" formatted="false">"选择游戏版本"</string>
+    <string name="dep_check" formatted="false">"检查前置模组"</string>
+    <string name="dep_title" formatted="false">"必需的前置模组"</string>
+    <string name="dep_scope" formatted="false">"检查实例"</string>
+    <string name="dep_ok" formatted="false">"已安装并启用"</string>
+    <string name="dep_off" formatted="false">"已禁用，请在模组管理中启用"</string>
+    <string name="dep_version" formatted="false">"已安装的版本不匹配"</string>
+    <string name="dep_missing" formatted="false">"未找到，点击选择版本"</string>
+    <string name="dep_unknown" formatted="false">"无法确认是否已安装"</string>
+    <string name="dep_cycle" formatted="false">"此模组已在当前依赖列表中"</string>
+    <string name="choose_folder" formatted="false">"选择文件夹"</string>
+    <string name="manual_check" formatted="false">"请自行确认模组与目标游戏版本、加载器兼容，并确认所需的前置模组已安装和启用。"</string>
+    <string name="use_instance" formatted="false">"用实例目录"</string>
+    <string name="pack_check" formatted="false">"资源包已安装，请在游戏内启用并检查材质是否正常加载。"</string>
+    <string name="resource_nav_hint" formatted="false">"此入口前往通用下载页面，如需下载游戏、针对性安装具体版本的资源，请前往实例管理。"</string>
+    <string name="switch_warning" formatted="false">"请先备份存档。切换成功后，此实例的所有模组都会被禁用，包括本次安装的模组。"</string>
+    <string name="upgrade_warning" formatted="false">"兼容的模组将保留原有启用状态，明确不兼容的模组将被禁用。"</string>
+    <string name="loader_upgraded" formatted="false">"加载器已升级，请检查模组兼容性。"</string>
+    <string name="version_applied" formatted="false">"版本已更新"</string>
+    <string name="suggest_folder" formatted="false">"建议按新版本重命名实例文件夹，存档和设置会一同保留。是否修改？"</string>
+    <string name="keep_name" formatted="false">"保留原名"</string>
+    <string name="dep_install" formatted="false">"安装前置"</string>
+    <string name="delete_mod" formatted="false">"删除模组"</string>
+    <string name="version_unknown" formatted="false">"未知"</string>
+    <string name="mc_any" formatted="false">"不限"</string>
+    <string name="mod_version_tag" formatted="false">"版本 "</string>
+    <string name="pack_format_label" formatted="false">"格式 "</string>
+    <string name="dep_pinned" formatted="false">"上级模组指定版本"</string>
+    <string name="dep_pin_hint" formatted="false">"上级模组指定了前置版本，选择其他版本可能不兼容。"</string>
+    <string name="dep_other" formatted="false">"该版本与上级模组指定的前置版本不同，可能导致加载失败。仍要选择吗？"</string>
+    <string name="dep_continue" formatted="false">"继续选择"</string>
+    <string name="dep_constraint" formatted="false">"版本要求 · "</string>
+    <string name="switch_same" formatted="false">"将重新安装当前配置，保留已有模组的启用状态。"</string>
+    <string name="switch_upgrade" formatted="false">"MC 版本不变，仅升级当前加载器。"</string>
+    <string name="switch_mc" formatted="false">"更换 MC 版本会重置 Java 和渲染器设置。降级打开存档可能损坏世界。"</string>
+    <string name="switch_add" formatted="false">"切换后将开放模组管理，残留模组需手动启用。"</string>
+    <string name="switch_remove" formatted="false">"切换后模组管理将不可用，模组文件会保留。打开模组存档可能丢失方块和物品。"</string>
+    <string name="switch_loader" formatted="false">"加载器类型或组合将改变。请确认模组适配新加载器后再逐个启用。"</string>
+    <string name="switch_loader_version" formatted="false">"加载器版本将回退或与其他组件一同变更，依赖原版本的模组可能失效。"</string>
+    <string name="switch_components" formatted="false">"附加组件将改变，依赖这些组件的模组可能失效。"</string>
+    <string name="switch_standalone" formatted="false">"新配置仍不支持模组管理。"</string>
+    <string name="switch_proceed" formatted="false">"确认切换"</string>
+    <string name="save_loader" formatted="false">"另存 JAR · "</string>
 </resources>

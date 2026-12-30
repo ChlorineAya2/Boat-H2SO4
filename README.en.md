@@ -2,21 +2,24 @@
 
 [简体中文](README.md) · **English**
 
-> **Boat_H2SO4 is still in beta, and many features are incomplete.** It’s a work in progress, so please don’t judge it by the standards of a finished product.
+> **Boat_H2SO4 is in beta. Some features are still in development, and we’ll continue to release beta updates.**
 >
 > This version may not support shader packs yet.
 
 Boat_H2SO4 is a simple launcher for playing Minecraft Java Edition on Android phones. Its backend uses code from [Fold Craft Launcher](https://github.com/FCL-Team/FoldCraftLauncher) and [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher).
 
-## What you can try so far
+## Key features
 
-For now, think of these features as a demo.
+<!-- Update both language versions for each release. Keep individual changes and fixes in the release notes. -->
 
-- Download the game, create and switch between instances, and check and repair game files.
-- Install mod loaders and choose a Java runtime and renderer for each instance.
-- Adjust memory allocation and resolution, and play using touch controls and virtual buttons.
+- **Installation and repair** — Download Minecraft Java Edition, check game files before launch, or run a manual check to repair missing or damaged files.
+- **Instances** — Keep worlds, mods and resource packs separate for each setup. Switch game versions and mod loaders within an existing instance.
+- **Resource downloads** — Download mods and resource packs from Modrinth. Start from an instance to match its game version and loader automatically, or open Downloads from the sidebar to choose your own filters.
+- **Mods and resource packs** — Import local files and enable or disable individual mods. The launcher flags incompatible mods and missing dependencies before launch. Choose and install dependency versions in the mod manager.
+- **Runtime settings** — Choose Java, a renderer, game resolution and launch arguments for each instance. Allocate memory automatically or manually.
+- **Mobile controls** — Play with touch controls, a virtual joystick and on-screen buttons.
 
-Only offline accounts are available for now. You can download the slim or full version from the [Beta 1.16 release page](https://github.com/ChlorineAya2/Boat-H2SO4/releases/tag/beta-1.16).
+You can create and switch between offline accounts. Online accounts are not yet available. Download the slim or full version from the [Beta 1.17 release page](https://github.com/ChlorineAya2/Boat-H2SO4/releases/tag/beta-1.17).
 
 ## A couple of things before you start testing
 

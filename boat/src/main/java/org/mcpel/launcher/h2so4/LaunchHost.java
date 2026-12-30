@@ -1,5 +1,9 @@
 package org.mcpel.launcher.h2so4;
 
+import org.mcpel.launcher.h2so4.app.Language;
+import org.mcpel.launcher.h2so4.home.Home;
+import org.mcpel.launcher.h2so4.report.Reports;
+
 import android.app.*;
 import android.content.*;
 import android.os.*;

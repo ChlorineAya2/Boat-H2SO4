@@ -1,0 +1,404 @@
+package org.mcpel.launcher.h2so4.game;
+
+import org.mcpel.launcher.h2so4.account.AccountProvider;
+import org.mcpel.launcher.h2so4.account.Players;
+import org.mcpel.launcher.h2so4.app.AppVersion;
+import org.mcpel.launcher.h2so4.app.Language;
+import org.mcpel.launcher.h2so4.app.SystemLanguages;
+import org.mcpel.launcher.h2so4.download.GameStore;
+import org.mcpel.launcher.h2so4.download.VerifiedFiles;
+import org.mcpel.launcher.h2so4.instance.Profiles;
+import org.mcpel.launcher.h2so4.loader.ActivePack;
+import org.mcpel.launcher.h2so4.report.ReportText;
+import org.mcpel.launcher.h2so4.report.Reports;
+import org.mcpel.launcher.h2so4.runtime.RuntimeDepot;
+import org.mcpel.launcher.h2so4.settings.DisplaySettings;
+import org.mcpel.launcher.h2so4.settings.HeapPolicy;
+import org.mcpel.launcher.h2so4.settings.MemorySettings;
+import org.mcpel.launcher.h2so4.settings.Resolution;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.system.Os;
+import android.util.Log;
+import android.view.*;
+import android.graphics.SurfaceTexture;
+import android.widget.*;
+import java.io.*;
+
+import java.nio.file.*;
+
+import java.util.*;
+
+import org.lwjgl.glfw.CallbackBridge;
+import net.kdt.pojavlaunch.utils.JREUtils;
+import net.kdt.pojavlaunch.Logger;
+import com.oracle.dalvik.VMLauncher;
+
+public class Menu extends Activity implements SurfaceHolder.Callback {
+    static final String TAG="BoatGame";
+    File home,game,rt;
+    String version,index,logfile,jna,profile,localName;
+    int jdk,renderer;
+    VersionSpec spec;
+    GameStore.Plan plan;
+    Profiles.Profile instance;
+    ActivePack pack;
+    List<String> modernJars;
+    boolean verifiedLog;
+    boolean modern;
+    boolean sdl;
+    com.tungsten.fclauncher.bridge.FCLBridge fcl;
+    TextView label;
+    TouchPad pad;
+    volatile boolean started,attached;
+    int W,H;
+    Resolution requested;
+    public void onCreate(Bundle b) {
+        super.onCreate(b);
+        home=getFilesDir();
+        try{
+            GameStore store=new GameStore(home,n->getAssets().open(n));
+            instance=new Profiles(store).get(getIntent().getStringExtra("version"));
+            plan=store.plan(instance.base);pack=new ActivePack(home,instance);
+            spec=plan.spec;
+        }catch(Exception ex){Reports.exception(true,ex);Toast.makeText(this,Language.get("msg_invalid_version_data_repair_this_instance"),Toast.LENGTH_LONG).show();finish();return;}
+        version=spec.id;index=spec.index;
+        jdk=getIntent().getIntExtra("java",spec.java);
+        jdk=Math.max(jdk,pack.minimum);
+        renderer=getIntent().getIntExtra("r",spec.renderer);
+        if(!spec.supports(jdk,renderer)){Reports.exception(true,new IOException("Java "+jdk+" / "+renderer));finish();return;}
+        modern=spec.modern;
+        sdl=spec.sdl;
+        profile=getIntent().getStringExtra("profile");
+        if(profile!=null&&!profile.matches("(?i)[0-9a-f]{32}")){finish();return;}
+        localName=getIntent().getStringExtra("localName");
+        String pid=profile==null?getIntent().getStringExtra("localId"):profile;
+        if(pid==null||!pid.matches("(?i)[0-9a-f]{32}")||profile==null&&!Players.valid(localName)){finish();return;}
+        try{
+            game=Profiles.gameDir(home,pid,instance);java.nio.file.Files.createDirectories(game.toPath());
+            File options=new File(game,"options.txt");
+            Resolution.restore(options,spec);
+            requested=Resolution.read(options);
+        }catch(IOException ex){
+            Toast.makeText(this,Language.get("msg_cannot_read_options_txt"),Toast.LENGTH_LONG).show();finish();return;
+        }
+        Resolution screen=DisplaySettings.screen(this);
+        if(requested==null)requested=screen;
+        int percent=Resolution.scale(getIntent().getIntExtra(DisplaySettings.SCALE,DisplaySettings.recommend(this)));
+        // Classic draws inside the fixed 854 x 480 applet created by AlphaVanillaTweakInjector.
+        // Match the EGL buffer to that viewport and let SurfaceView scale it to the device.
+        Resolution buffer=plan.alpha&&version.startsWith("c0.")?new Resolution(854,480):requested.buffer(percent);
+        W=CallbackBridge.windowWidth=buffer.w;H=CallbackBridge.windowHeight=buffer.h;
+        Log.i("Boat_H2SO4Display",version+" screen="+screen+" game="+requested+" scale="+percent+" buffer="+buffer);
+        rt=new File(home,"runtime/"+jdk);rt.mkdirs();
+        logfile=spec.log;jna=spec.jna;
+        Log.i(TAG,"Profile "+version+" Java "+jdk+" "+VersionSpec.RENDER[renderer]);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        WindowManager.LayoutParams params=getWindow().getAttributes();
+        params.layoutInDisplayCutoutMode=WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        getWindow().setAttributes(params);
+        immersive();
+        SurfaceView s=new SurfaceView(this);
+        if(sdl){
+            TextureView view=new TextureView(this);
+            view.setSurfaceTextureListener(new TextureView.SurfaceTextureListener(){
+                public void onSurfaceTextureAvailable(SurfaceTexture t,int w,int h){
+                    t.setDefaultBufferSize(W,H);
+                    Surface surface=new Surface(t);
+                    if(!started)begin(surface);
+                    else if(attached){org.libsdl.app.SDLSurface.setNativeSurface(surface);CallbackBridge.setupBridgeWindow(surface);}
+                }
+                public boolean onSurfaceTextureDestroyed(SurfaceTexture t){return true;}
+                public void onSurfaceTextureSizeChanged(SurfaceTexture t,int w,int h){}
+                public void onSurfaceTextureUpdated(SurfaceTexture t){}
+            });
+            setContentView(view);
+        }else setContentView(s);
+        pad=new TouchPad(this,W,H);
+        pad.setVisibility(View.GONE);
+        addContentView(pad,new FrameLayout.LayoutParams(-1,-1));
+        label=new TextView(this);
+        label.setBackgroundColor(0xff111d21);
+        label.setTextColor(0xffb7f3d2);
+        label.setGravity(Gravity.CENTER);
+        label.setTextSize(19);
+        addContentView(label,new FrameLayout.LayoutParams(-1,-1));
+        TextView mark=new TextView(this);
+        mark.setText(AppVersion.label());mark.setTextSize(10);mark.setTextColor(0x70ffffff);
+        mark.setShadowLayer(2f,0,1,0x88000000);mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        FrameLayout.LayoutParams corner=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.LEFT);
+        mark.setIncludeFontPadding(false);
+        mark.setPadding(0,0,0,0);
+        addContentView(mark,corner);
+        CallbackBridge.listener=grab->runOnUiThread(()->pad.setGrab(grab));
+        status(Language.get("msg_preparing_to_launch"));
+        if(!sdl){s.getHolder().setFixedSize(W,H);s.getHolder().addCallback(this);}
+    }
+    void immersive(){getWindow().getDecorView().setSystemUiVisibility(5894);}
+    public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)immersive();}
+    void status(String msg){
+        Log.i(TAG,msg);
+        runOnUiThread(()->{label.setText(version+"   /   JAVA EDITION"+"\n\n"+msg);label.setVisibility(View.VISIBLE);});
+    }
+    public void surfaceCreated(SurfaceHolder h){
+        if(attached){
+            if(sdl){org.libsdl.app.SDLSurface.setNativeSurface(h.getSurface());CallbackBridge.setupBridgeWindow(h.getSurface());}
+            else JREUtils.setupBridgeWindow(h.getSurface());
+        }
+    }
+    public void surfaceDestroyed(SurfaceHolder h){if(attached&&!sdl)JREUtils.releaseBridgeWindow();}
+    public void surfaceChanged(SurfaceHolder h,int fmt,int w,int height){
+        Log.i("Boat_H2SO4Display","surface="+w+"x"+height);
+        if(w==W&&height==H)begin(h.getSurface());
+    }
+    void begin(Surface screen){
+        if(started)return;
+        started=true;
+        if(sdl){
+            org.libsdl.app.SDL.initialize();
+            org.libsdl.app.SDL.setContext(this);
+            org.libsdl.app.SDLActivity.externalInitialize(new org.libsdl.app.SDLSurface(this),findViewById(android.R.id.content),screen);
+        }
+        new Thread(()->{
+            try{
+                prepareRuntime();
+                List<String> cp=prepareGame();
+                start(screen,cp);
+            }catch(Throwable e){
+                Reports.exception(true,e);
+                runOnUiThread(this::finish);
+            }
+        },"MenuBoot").start();
+    }
+    void done(){setResult(RESULT_OK);finish();}
+    public void onBackPressed(){
+        if(pad.playing){pad.escape();return;}
+        if(label.getVisibility()==View.VISIBLE){done();return;}
+        new android.app.AlertDialog.Builder(this)
+            .setTitle(Language.get("msg_return_to_launcher"))
+            .setMessage(Language.get("msg_the_game_process_will_end_save_and"))
+            .setNegativeButton(Language.get("msg_cancel"),null)
+            .setNeutralButton(Language.get("msg_send_esc"),(d,i)->pad.escape())
+            .setPositiveButton(Language.get("msg_return"),(d,i)->done()).show();
+    }
+    protected void onPause(){
+        if(pad==null){super.onPause();return;}
+        pad.releaseAll();
+        if(pad.playing)pad.escape();
+        super.onPause();
+    }
+    public void onDestroy(){
+        if(sdl&&game!=null)try{Resolution.restore(new File(game,"options.txt"),spec);}
+        catch(IOException ex){Log.w(TAG,"Deferred resolution restore");}
+        super.onDestroy();android.os.Process.killProcess(android.os.Process.myPid());
+    }
+
+    void prepareRuntime() throws Exception {
+        status(Language.get("msg_verifying_java")+jdk+Language.get("msg_and_graphics_components"));
+        modernJars=RuntimeDepot.javaFiles(this,jdk);
+    }
+    List<String> prepareGame() throws Exception {
+        status(Language.get("msg_preparing_launch_arguments"));
+        List<String> cp=new ArrayList<>();
+        File bridge=new File(home,"session-entry.jar");
+        try(InputStream entry=getAssets().open("session-entry.jar")){
+            Files.copy(entry,bridge.toPath(),StandardCopyOption.REPLACE_EXISTING);
+        }
+        cp.add(bridge.toString());
+        if(modern){
+            if(modernJars.isEmpty())throw new IOException(Language.get("msg_lwjgl_components_missing"));
+            cp.addAll(modernJars);
+        }else cp.add(rt+"/lwjgl-glfw-classes.jar");
+        // Only the secondary button opts out for this launch. Runtime integrity
+        // and the trusted version recipe remain independent of the game file scan.
+        boolean skip=getIntent().getBooleanExtra("skipGameCheck",false);
+        Reports.log("MC "+version+" · "+pack.main+" · Java "+jdk+" · "+VersionSpec.RENDER[renderer]+
+            " · SDK "+android.os.Build.VERSION.SDK_INT+" · page "+Os.sysconf(android.system.OsConstants._SC_PAGESIZE));
+        pack.stage(game);
+        pack.append("cp",cp);
+        for(VerifiedFiles.Item item:plan.core.values()){
+            if(item.name.equals("assets/log_configs/"+logfile))
+                verifiedLog=VerifiedFiles.valid(VerifiedFiles.child(home,item.name),item.hash);
+            if(!item.name.endsWith(".jar"))continue;
+            File f=VerifiedFiles.child(home,item.name);
+            if(skip||VerifiedFiles.valid(f,item.hash))cp.add(f.getAbsolutePath());
+        }
+        File options=new File(game,"options.txt");
+        if(!options.exists())Resolution.write(options,spec,null,SystemLanguages.forFirstWrite(this,instance,spec,options));
+        // SDL maps mouse events to the requested window but clamps them to the
+        // swapchain. Use matching sizes while playing, then restore the two fields.
+        if(sdl)Resolution.prepareSdl(options,spec,new Resolution(W,H));
+        return cp;
+    }
+    static void env(String key,String val)throws Exception{Os.setenv(key,val,true);}
+    boolean load(String path){return sdl?fcl.dlopen(path)!=0:JREUtils.dlopen(path);}
+    void start(Surface surface,List<String> cp)throws Exception{
+        status(Language.get("msg_starting_java")+jdk+"  ·  "+(sdl?"SDL3 / Vulkan":VersionSpec.RENDER[renderer]));
+        String nat=getApplicationInfo().nativeLibraryDir, jre=rt+"/jre", lib=jre+(jdk==8?"/lib/aarch64":"/lib");
+        String gfx=RuntimeDepot.graphics(this,renderer);
+        String gfxPath=nat.equals(gfx)?"":":"+gfx;
+        String natives=(sdl?rt+"/sdl:":"")+(modern?rt+"/modern:":"")+nat+gfxPath;
+        String jnaPath=jna.isEmpty()?nat:rt+"/jna/"+jna;
+        String tmp=getCacheDir().getAbsolutePath();
+        String path=lib+"/jli:"+lib+":/system/lib64:/vendor/lib64:/vendor/lib64/hw:"+nat+gfxPath;
+        env("LD_LIBRARY_PATH",path);env("POJAV_NATIVEDIR",nat);
+        env("JAVA_HOME",jre);env("HOME",home.toString());env("TMPDIR",tmp);
+        env("PATH",jre+"/bin:"+Os.getenv("PATH"));
+        env("FORCE_VSYNC","false");
+        env("LIBGL_ES","3");env("POJAV_RENDERER",renderer==1?"opengles3_ltw":"opengles3");
+        if(renderer==1)env("POJAVEXEC_EGL","libltw.so");
+        env("LIBGL_MIPMAP","3");env("LIBGL_NOERROR","1");env("LIBGL_NOINTOVLHACK","1");env("LIBGL_NORMALIZE","1");
+        env("AWTSTUB_WIDTH",""+W);env("AWTSTUB_HEIGHT",""+H);
+        try(FileOutputStream log=new FileOutputStream(new File(game,"boot.log"))){log.flush();}
+        if(sdl){
+            if(renderer==2){
+                env("POJAV_RENDERER","opengles3_mobileglues");
+                env("LIBGL_EGL","libmobileglues.so");
+                env("POJAVEXEC_EGL","libmobileglues.so");
+                env("SDL_EGL_LIBRARY",gfx+"/libmobileglues.so");
+                env("SDL_OPENGL_LIBRARY",gfx+"/libmobileglues.so");
+            }
+            env("VULKAN_DRIVER_SYSTEM","1");
+            env("SDL_VIDEO_DRIVER","android");
+            System.loadLibrary("fcl");
+            System.load(rt+"/sdl/libpojavexec.so");
+            System.loadLibrary("SDL3");
+            fcl=new com.tungsten.fclauncher.bridge.FCLBridge();
+            fcl.setLdLibraryPath(lib+"/server:"+path);
+            fcl.redirectStdio(game+"/boot.log");
+            fcl.chdir(game.toString());
+            CallbackBridge.setupBridgeWindow(surface);
+        }else{
+            JREUtils.setLdLibraryPath(lib+"/server:"+path);
+            Logger.begin(game+"/boot.log");
+            JREUtils.chdir(game.toString());
+            JREUtils.setupBridgeWindow(surface);
+        }
+        attached=true;
+        CallbackBridge.nativeSetUseInputStackQueue(spec.inputQueue);
+        CallbackBridge.nativeSendScreenSize(W,H);
+        String gl=new String[]{"libgl4es_114.so","libltw.so","libmobileglues.so"}[renderer];
+        if(!load(gfx+"/"+gl))throw new IOException(gl);
+        for(String name:new String[]{"jli","server/libjvm","verify","java","net","nio","awt","awt_headless","freetype","fontmanager"}){
+            String so=lib+(jdk==8&&name.equals("jli")?"/jli/":"/")+(name.contains("/")?name:"lib"+name)+".so";
+            if(!load(so))Log.w(TAG,"load "+so);
+        }
+        for(File f:new File(lib).listFiles())if(f.getName().endsWith(".so"))load(f.getAbsolutePath());
+        load(nat+"/libopenal.so");
+        if(sdl){
+            fcl.setupExitTrap(fcl);
+            com.tungsten.fclauncher.bridge.FCLBridge.initializeHooks();
+        }else{
+            JREUtils.setupExitMethod(getApplicationContext());
+            JREUtils.initializeHooks();
+        }
+        int manualMb=getIntent().getIntExtra(MemorySettings.EXTRA,0);
+        HeapPolicy memory=MemorySettings.sample(this,spec);
+        String[] heap=memory.flags(manualMb);
+        Log.i("Boat_H2SO4Heap",(manualMb>0?"manual":"auto")+" "+heap[0]+" "+heap[1]+
+            " available="+memory.available+" recommended="+memory.recommended);
+        ArrayList<String> args=new ArrayList<>(Arrays.asList("java",heap[0],heap[1],"-XX:ActiveProcessorCount=6",
+            "-Dminecraft.launcher.brand=Boat","-Dminecraft.launcher.version="+AppVersion.name.replace(" ",""),
+            "-Djava.home="+jre,"-Djava.io.tmpdir="+tmp,"-Duser.home="+home,"-Duser.language=en","-Dos.name=Linux",
+            "-Dos.version=Android-"+android.os.Build.VERSION.RELEASE,"-Djava.library.path="+natives+":"+lib,
+            "-Djna.boot.library.path="+jnaPath,"-Dpojav.path.minecraft="+game,"-Dpojav.path.private.account="+home+"/empty",
+            "-Dorg.lwjgl.opengl.libname="+gl,"-Dorg.lwjgl.freetype.libname="+(modern?rt+"/modern":nat)+"/libfreetype.so",
+            "-Dorg.lwjgl.vulkan.libname=libvulkan.so","-Dglfwstub.windowWidth="+W,"-Dglfwstub.windowHeight="+H,
+            "-Dglfwstub.initEgl=false",
+            "-Djava.awt.headless=false","-Dcacio.managed.screensize="+W+"x"+H,
+            "-Dcacio.font.fontmanager=sun.awt.X11FontManager","-Dcacio.font.fontscaler=sun.font.FreetypeFontScaler",
+            "-Dlog4j2.formatMsgNoLookups=true"));
+        if(verifiedLog)args.add("-Dlog4j.configurationFile="+home+"/assets/log_configs/"+logfile);
+        if(jdk==8){
+            Collections.addAll(args,"-Dawt.toolkit=net.java.openjdk.cacio.ctc.CTCToolkit",
+                "-Djava.awt.graphicsenv=net.java.openjdk.cacio.ctc.CTCGraphicsEnvironment",
+                "-Xbootclasspath/p:"+rt+"/cacio-shared-1.10-SNAPSHOT.jar:"+rt+"/cacio-androidnw-1.10-SNAPSHOT.jar:"+rt+"/ResConfHack.jar");
+        }else{
+        // LaunchWrapper and transformer libraries access the app class loader reflectively.
+        if(!instance.parts.isEmpty()){
+            for(String pkg:new String[]{"java.lang","java.io","java.nio","java.util.jar","java.util.zip","jdk.internal.loader"})
+                args.add("--add-opens=java.base/"+pkg+"=ALL-UNNAMED");
+        }
+        if(jdk>=21)args.add("--enable-native-access=ALL-UNNAMED");
+        if(jdk>=25)args.add("--sun-misc-unsafe-memory-access=allow");
+        String cacio=jdk==25?"1.19.1":"1.18";
+        Collections.addAll(args,"-Dawt.toolkit=com.github.caciocavallosilano.cacio.ctc.CTCToolkit",
+            "-Djava.awt.graphicsenv=com.github.caciocavallosilano.cacio.ctc.CTCGraphicsEnvironment",
+            "-Djava.system.class.loader=com.github.caciocavallosilano.cacio.ctc.CTCPreloadClassLoader",
+            "-Xbootclasspath/a:"+rt+"/cacio-shared-"+cacio+"-SNAPSHOT.jar:"+rt+"/cacio-tta-"+cacio+"-SNAPSHOT.jar");
+        for(String s:"java.awt java.awt.peer sun.awt.image sun.java2d java.awt.dnd.peer sun.awt sun.awt.event sun.awt.datatransfer sun.font".split(" "))
+            args.add("--add-exports=java.desktop/"+s+"=ALL-UNNAMED");
+        if(jdk<25)args.add("--add-exports=java.base/sun.security.action=ALL-UNNAMED");
+        for(String s:"java.base/java.util java.desktop/java.awt java.desktop/sun.font java.desktop/sun.java2d java.base/java.lang.reflect java.base/java.net".split(" "))
+            args.add("--add-opens="+s+"=ALL-UNNAMED");
+        }
+        if(pack.main.startsWith("net.fabricmc.loader.")){
+            args.add("-Dfabric.gameJarPath.client="+VerifiedFiles.child(home,plan.client.name));
+            if("release".equals(spec.type))args.add("-Dfabric.gameVersion="+version);
+        }
+        pack.append("jvm",args);
+        List<String> extraJvm=instance.extras.jvmArgs(),extraGame=instance.extras.gameArgs();
+        args.addAll(extraJvm);
+        if(modern)args.add("-Dorg.mcpel.launcher.h2so4.boot.modEntry="+pack.main);
+        Bundle session=null;
+        if(profile!=null){
+            session=getContentResolver().call(AccountProvider.URI,"play",profile,null);
+            if(session==null)throw new IOException(Language.get("msg_session_expired_sign_in_again_398"));
+        }
+        android.os.ParcelFileDescriptor[] pipe=android.os.ParcelFileDescriptor.createPipe();
+        final String ticket=session==null?"0":session.getString("access");
+        Thread writer=new Thread(()->{
+            try(DataOutputStream out=new DataOutputStream(new android.os.ParcelFileDescriptor.AutoCloseOutputStream(pipe[1]))){
+                out.writeUTF(ticket);
+            }catch(IOException ignored){}
+        },"SessionPipe");
+        writer.setDaemon(true);writer.start();
+        // Bootstrap launchers use the unmodified version as a library lookup key.
+        String displayVersion=instance.parts.isEmpty()?"Boat "+version:version;
+        String entry=instance.parts.isEmpty()?plan.main:pack.main;
+        String player=session==null?localName:session.getString("name");
+        String uuid=session==null?UUID.nameUUIDFromBytes(("OfflinePlayer:"+localName).getBytes("UTF-8")).toString().replace("-",""):profile;
+        Collections.addAll(args,"-Dorg.mcpel.launcher.h2so4.boot.fd="+pipe[0].getFd(),"-Dorg.mcpel.launcher.h2so4.boot.entry="+(modern?"org.mcpel.launcher.h2so4.boot.Start":entry),
+            "-cp",String.join(":",cp),"org.mcpel.launcher.h2so4.boot.SessionStart");
+        if(plan.virtual){
+            File assets=new GameStore(home,n->getAssets().open(n)).legacyAssets(plan,game);
+            if(plan.positional)Collections.addAll(args,player,"via-pipe");
+            else Collections.addAll(args,"--username",player,"--version",displayVersion);
+            if(plan.session)Collections.addAll(args,"--session","via-pipe");
+            else if(!plan.positional)Collections.addAll(args,"--uuid",uuid,"--accessToken","via-pipe");
+            if(!entry.equals("com.mojang.rubydung.RubyDung"))
+                Collections.addAll(args,"--gameDir",game.toString(),"--assetsDir",assets.toString());
+            if(plan.alpha)Collections.addAll(args,"--tweakClass","net.minecraft.launchwrapper.AlphaVanillaTweaker");
+        }else{
+        Collections.addAll(args,"--username",player,"--version",displayVersion,"--gameDir",game.toString(),"--assetsDir",home+"/assets",
+            "--assetIndex",index,"--uuid",uuid,
+            "--accessToken","via-pipe","--width",""+(sdl?W:requested.w),"--height",""+(sdl?H:requested.h));
+        if(session!=null&&spec.clientId){
+            Collections.addAll(args,"--clientId",session.getString("client"));
+            if(!session.getString("xuid","").isEmpty())Collections.addAll(args,"--xuid",session.getString("xuid"));
+        }
+        if(spec.userType)Collections.addAll(args,"--userType",session==null?"mojang":"msa");
+        if(spec.legacy)Collections.addAll(args,"--userProperties","{}");
+        else Collections.addAll(args,"--versionType","Boat");
+        }
+        pack.append("game",args);
+        if(session==null)extraGame.removeIf(a->a.equalsIgnoreCase("--disableMultiplayer")||a.equalsIgnoreCase("--disableMultiplayer=true"));
+        args.addAll(extraGame);
+        Log.i(TAG,"Extra arguments JVM="+extraJvm.size()+" game="+extraGame.size());
+        Log.i(TAG,"Starting Minecraft "+entry);
+        runOnUiThread(()->{label.setVisibility(View.GONE);pad.setVisibility(View.VISIBLE);});
+        args.add(1,"-Dorg.mcpel.launcher.h2so4.boot.normal="+Reports.f("game-exit").getAbsolutePath());
+        int exit;
+        try{exit=VMLauncher.launchJVM(args.toArray(new String[0]));}
+        finally{pipe[0].close();}
+        if(exit==0&&plan.virtual){
+            String tail=ReportText.tail(new File(game,"boot.log"),24576);
+            if(ReportText.wrapperFailed(tail))exit=1;
+        }
+        Reports.nativeExit(exit);
+        if(exit==0)runOnUiThread(this::done);
+        else runOnUiThread(this::finish);
+    }
+}
+

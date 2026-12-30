@@ -1,6 +1,6 @@
 # 运行组件
 
-Boat_H2SO4 beta 1.16 使用 [beta-1.14 组件包](https://github.com/ChlorineAya2/Boat-H2SO4-Runtimes/releases/tag/beta-1.14)，组件版本独立于启动器版本。
+Boat_H2SO4 beta 1.17 使用 [beta-1.14 组件包](https://github.com/ChlorineAya2/Boat-H2SO4-Runtimes/releases/tag/beta-1.14)，组件版本独立于启动器版本。
 
 完整版内置 Java 8、17、21、25 以及 GL4ES、LTW、MobileGlues。精简版保留启动桥、依赖库和校验清单，首次使用时按需安装 Java 和渲染器。
 
