@@ -1,0 +1,24 @@
+package org.mcpel.launcher.h2so4;
+
+import android.app.*;
+import android.content.*;
+import android.os.*;
+/** Owns the task independently of the launcher UI and the native game JVM. */
+public final class LaunchHost extends Activity {
+    long last;
+    protected void onCreate(Bundle saved){
+        super.onCreate(saved);
+        if(!isTaskRoot()&&Intent.ACTION_MAIN.equals(getIntent().getAction())){finish();return;}
+        if(saved==null)open();
+    }
+    void open(){startActivityForResult(new Intent(this,Home.class),1);overridePendingTransition(0,0);}
+    protected void onActivityResult(int code,int result,Intent data){
+        super.onActivityResult(code,result,data);
+        if(code!=1||result==RESULT_OK){finish();return;}
+        long now=SystemClock.elapsedRealtime();
+        if(last!=0&&now-last<6000){finish();return;}
+        last=now;
+        if(!Reports.pending())Reports.record(false,Language.get("msg_the_launcher_interface_closed_unexpectedly"),"",false);
+        open();
+    }
+}

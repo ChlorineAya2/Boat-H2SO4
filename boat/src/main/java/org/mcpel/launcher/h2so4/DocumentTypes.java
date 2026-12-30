@@ -1,0 +1,39 @@
+package org.mcpel.launcher.h2so4;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.OpenableColumns;
+import java.util.Locale;
+
+/** SAF filtering is MIME-based. Check the provider's displayed filename before consuming any bytes. */
+final class DocumentTypes {
+    static Intent choose(String... types){
+        String common=types[0].startsWith("image/")?"image/*":"application/*";
+        return new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(common).putExtra(Intent.EXTRA_MIME_TYPES,types)
+            .putExtra(Intent.EXTRA_ALLOW_MULTIPLE,false);
+    }
+    static Intent jar(){return choose("application/java-archive","application/x-java-archive","application/x-jar","application/jar");}
+    static Intent zip(){return choose("application/zip","application/x-zip","application/x-zip-compressed");}
+    static Intent image(){return choose("image/jpeg","image/png","image/webp","image/heic","image/heif","image/avif","image/bmp","image/gif");}
+
+    static void check(Home ui,int request,Uri uri)throws java.io.IOException{
+        String allowed;
+        switch(request){
+        case 71:allowed="jar";break;
+        case 85:allowed="zip";break;
+        case 84:allowed="jpg jpeg png webp heic heif avif bmp gif";break;
+        default:return;
+        }
+        try(Cursor c=ui.getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){
+            if(c!=null&&c.moveToFirst()){
+                String name=c.getString(c.getColumnIndexOrThrow(OpenableColumns.DISPLAY_NAME));
+                if(name!=null){
+                    String lower=name.toLowerCase(Locale.ROOT);
+                    for(String ext:allowed.split(" "))if(lower.length()>ext.length()+1&&lower.endsWith("."+ext))return;
+                }
+            }
+        }catch(RuntimeException unavailable){/* unnamed and inaccessible files cannot be imported */}
+        throw new java.io.IOException(Language.get("file_types")+"."+allowed.replace(" ","  ."));
+    }
+}

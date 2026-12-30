@@ -1,0 +1,522 @@
+<resources>
+    <string name="msg_02d_02d_left_verify_the_app_name" formatted="false">"%02d:%02d left  ·  Verify the app name. Never share this code."</string>
+    <string name="msg_signed_out_saved_authorization_removed" formatted="false">"Signed out. Saved authorization removed."</string>
+    <string name="msg_could_not_remove_saved_authorization_try_signing" formatted="false">"Could not remove saved authorization. Try signing out again."</string>
+    <string name="msg_session_expired_sign_in_again" formatted="false">"Session expired. Sign in again."</string>
+    <string name="msg_minecraft_accounts" formatted="false">"MINECRAFT    /    Accounts"</string>
+    <string name="msg_saved_microsoft_account" formatted="false">"Saved Microsoft account"</string>
+    <string name="msg_ownership_and_profile_will_be_checked_on" formatted="false">"Ownership and profile will be checked on launch."</string>
+    <string name="msg_java_edition_verified_separate_game_folder" formatted="false">"Java Edition verified    ·    Separate game folder"</string>
+    <string name="msg_authorization_is_encrypted_on_this_device_signing" formatted="false">"Authorization is encrypted on this device. Signing out clears it and keeps your worlds."</string>
+    <string name="msg_signed_in_for_this_session_only_sign" formatted="false">"Signed in for this session only. Sign in again after restarting the app."</string>
+    <string name="msg_sign_out" formatted="false">"Sign out"</string>
+    <string name="msg_refresh" formatted="false">"Refresh"</string>
+    <string name="msg_done" formatted="false">"Done"</string>
+    <string name="msg_microsoft_sign_in" formatted="false">"Microsoft sign-in"</string>
+    <string name="msg_authorize_on_the_microsoft_website_only_enter" formatted="false">"Authorize on the Microsoft website. Only enter your app ID here. Never enter passwords or secrets."</string>
+    <string name="msg_application_client_id_guid" formatted="false">"Application (client) ID  ·  GUID"</string>
+    <string name="msg_remember_me_encrypt_locally_and_refresh_on" formatted="false">"Remember me  ·  Encrypt locally and refresh on launch"</string>
+    <string name="msg_only_use_a_client_id_registered_for" formatted="false">"Only use a client ID registered for Boat_H2SO4. Remembering an account requests offline access."</string>
+    <string name="msg_refresh_credentials_will_not_be_saved" formatted="false">"Refresh credentials will not be saved."</string>
+    <string name="msg_checking_android_keystore" formatted="false">"Checking Android Keystore…"</string>
+    <string name="msg_keystore_verified_sign_out_to_remove_local" formatted="false">"Keystore verified. Sign out to remove local authorization."</string>
+    <string name="msg_keystore_unavailable_sign_in_will_last_for" formatted="false">"Keystore unavailable. Sign-in will last for this session only."</string>
+    <string name="msg_back" formatted="false">"Back"</string>
+    <string name="msg_setup_guide" formatted="false">"Setup guide"</string>
+    <string name="msg_register_a_microsoft_entra_app_for_personal" formatted="false">"Register a Microsoft Entra app for personal accounts and enable public client flows.\nEnter its application ID and request Minecraft Java API access."</string>
+    <string name="msg_sign_in" formatted="false">"Sign in"</string>
+    <string name="msg_enter_an_application_id_in_8_4" formatted="false">"Enter an application ID in 8-4-4-4-12 hexadecimal format."</string>
+    <string name="msg_microsoft_restore_session" formatted="false">"MICROSOFT    /    Restore session"</string>
+    <string name="msg_microsoft_device_sign_in" formatted="false">"MICROSOFT    /    Device sign-in"</string>
+    <string name="msg_connecting_to_microsoft" formatted="false">"Connecting to Microsoft…"</string>
+    <string name="msg_checking_saved_authorization" formatted="false">"Checking saved authorization…"</string>
+    <string name="msg_the_code_is_displayed_on_this_device" formatted="false">"The code is displayed on this device only."</string>
+    <string name="msg_cancel" formatted="false">"Cancel"</string>
+    <string name="msg_sign_in_canceled" formatted="false">"Sign-in canceled."</string>
+    <string name="msg_open_microsoft" formatted="false">"Open Microsoft"</string>
+    <string name="msg_visit_microsoft_com_devicelogin_in_your_browser" formatted="false">"Visit microsoft.com/devicelogin in your browser"</string>
+    <string name="msg_authorized" formatted="false">"Authorized"</string>
+    <string name="msg_checking_ownership_and_player_profile" formatted="false">"Checking ownership and player profile."</string>
+    <string name="msg_enter_this_code_at_microsoft_com_devicelogin" formatted="false">"Enter this code at microsoft.com/devicelogin"</string>
+    <string name="msg_cannot_read_saved_authorization_sign_out_and" formatted="false">"Cannot read saved authorization. Sign out and sign in again."</string>
+    <string name="msg_signed_in_but_authorization_could_not_be" formatted="false">"Signed in, but authorization could not be saved. Sign in again next time."</string>
+    <string name="msg_sign_in_41" formatted="false">"Sign-in"</string>
+    <string name="msg_failed_check_the_network_and_app_configuration" formatted="false">" failed. Check the network and app configuration."</string>
+    <string name="msg_loader_and_game_versions_do_not_match" formatted="false">"Loader and game versions do not match"</string>
+    <string name="msg_damaged_component" formatted="false">"Damaged component "</string>
+    <string name="msg_a_mod_with_this_name_already_exists" formatted="false">"A mod with this name already exists "</string>
+    <string name="msg_authorization_expired_sign_in_again" formatted="false">"Authorization expired. Sign in again."</string>
+    <string name="msg_incomplete_sign_in_data_sign_in_again" formatted="false">"Incomplete sign-in data. Sign in again."</string>
+    <string name="msg_unexpected_redirect_check_the_network" formatted="false">"Unexpected redirect. Check the network."</string>
+    <string name="msg_microsoft_authorization" formatted="false">"Microsoft authorization"</string>
+    <string name="msg_create_an_xbox_profile_on_the_xbox" formatted="false">"Create an Xbox profile on the Xbox website first."</string>
+    <string name="msg_complete_the_family_or_age_check_on" formatted="false">"Complete the family or age check on the Xbox website."</string>
+    <string name="msg_xbox_services_are_unavailable_in_this_region" formatted="false">"Xbox services are unavailable in this region."</string>
+    <string name="msg_authorization_declined_try_again" formatted="false">"Authorization declined. Try again."</string>
+    <string name="msg_device_code_expired_start_over" formatted="false">"Device code expired. Start over."</string>
+    <string name="msg_check_the_app_id_personal_account_support" formatted="false">"Check the app ID, personal account support and public client flow settings."</string>
+    <string name="msg_this_app_cannot_request_xboxlive_signin_check" formatted="false">"This app cannot request XboxLive.signin. Check the registration."</string>
+    <string name="msg_too_many_requests_try_again_later" formatted="false">"Too many requests. Try again later."</string>
+    <string name="msg_minecraft_denied_access_check_api_approval_and" formatted="false">"Minecraft denied access. Check API approval and account permissions."</string>
+    <string name="msg_profile" formatted="false">"profile"</string>
+    <string name="msg_set_up_your_java_edition_profile_on" formatted="false">"Set up your Java Edition profile on the Minecraft website first."</string>
+    <string name="msg_failed_http" formatted="false">" failed (HTTP "</string>
+    <string name="msg_xbox" formatted="false">", Xbox "</string>
+    <string name="msg_separator" formatted="false">")"</string>
+    <string name="msg_incomplete_sign_in_response" formatted="false">"Incomplete sign-in response."</string>
+    <string name="msg_enter_the_microsoft_entra_application_id_guid" formatted="false">"Enter the Microsoft Entra application ID (GUID) for this app."</string>
+    <string name="msg_requesting_device_code" formatted="false">"Requesting device code"</string>
+    <string name="msg_invalid_microsoft_device_code_response" formatted="false">"Invalid Microsoft device code response."</string>
+    <string name="msg_waiting_for_microsoft_authorization" formatted="false">"Waiting for Microsoft authorization"</string>
+    <string name="msg_refreshing_microsoft_authorization" formatted="false">"Refreshing Microsoft authorization"</string>
+    <string name="msg_the_account_changed_sign_out_and_sign" formatted="false">"The account changed. Sign out and sign in again."</string>
+    <string name="msg_xbox_live_authentication" formatted="false">"Xbox Live authentication"</string>
+    <string name="msg_xbox_xsts_authentication" formatted="false">"Xbox XSTS authentication"</string>
+    <string name="msg_xbox_identity_mismatch_sign_in_again" formatted="false">"Xbox identity mismatch. Sign in again."</string>
+    <string name="msg_minecraft_sign_in" formatted="false">"Minecraft sign-in"</string>
+    <string name="msg_minecraft_ownership" formatted="false">"Minecraft ownership"</string>
+    <string name="msg_java_edition_ownership_could_not_be_verified" formatted="false">"Java Edition ownership could not be verified. Check your purchase or subscription."</string>
+    <string name="msg_minecraft_profile" formatted="false">"Minecraft profile"</string>
+    <string name="msg_invalid_player_profile" formatted="false">"Invalid player profile."</string>
+    <string name="msg_session_expires_soon_sign_in_again" formatted="false">"Session expires soon. Sign in again."</string>
+    <string name="msg_you_triggered_this_crash_for_testing_please" formatted="false">"You triggered this crash for testing. Please do not share this report."</string>
+    <string name="msg_match_screen" formatted="false">"Match screen"</string>
+    <string name="msg_only_applies_to" formatted="false">"Only applies to "</string>
+    <string name="msg_lower_resolutions_still_fill_the_screen" formatted="false">". Lower resolutions still fill the screen."</string>
+    <string name="msg_match_screen_84" formatted="false">"Match screen  ·  "</string>
+    <string name="msg_render_at" formatted="false">"Render at "</string>
+    <string name="msg_cannot_save_options_txt_check_storage_and" formatted="false">"Cannot save options.txt. Check storage and permissions."</string>
+    <string name="msg_game_resolution" formatted="false">"Game resolution"</string>
+    <string name="msg_launcher_settings" formatted="false">"Launcher settings"</string>
+    <string name="msg_all_instances" formatted="false">"All instances"</string>
+    <string name="msg_game_memory" formatted="false">"Game memory"</string>
+    <string name="msg_automatic" formatted="false">"Automatic"</string>
+    <string name="msg_manual" formatted="false">"Manual  ·  "</string>
+    <string name="msg_render_resolution" formatted="false">"Render resolution"</string>
+    <string name="msg_recommended" formatted="false">"  ·  Recommended"</string>
+    <string name="msg_render_scale_all_instances" formatted="false">"Render scale  ·  All instances"</string>
+    <string name="msg_render_scale" formatted="false">"Render scale"</string>
+    <string name="msg_screen" formatted="false">"Screen"</string>
+    <string name="msg_preview" formatted="false">"Preview  ·  "</string>
+    <string name="msg_rendered_size" formatted="false">"Rendered size"</string>
+    <string name="msg_increase" formatted="false">"Increase"</string>
+    <string name="msg_decrease" formatted="false">"Decrease"</string>
+    <string name="msg_by_5_percentage_points" formatted="false">" by 5 percentage points"</string>
+    <string name="msg_recommended_103" formatted="false">"Recommended  "</string>
+    <string name="msg_use_recommended" formatted="false">"Use recommended  "</string>
+    <string name="msg_a_lower_scale_reduces_gpu_load_while" formatted="false">"A lower scale reduces GPU load while keeping the game full screen. Takes effect on next launch."</string>
+    <string name="msg_nfor_readable_menus_minimum_render_height_is" formatted="false">"\nFor readable menus, minimum render height is "</string>
+    <string name="msg_px" formatted="false">" px."</string>
+    <string name="msg_dependency_verification_failed" formatted="false">"Dependency verification failed "</string>
+    <string name="msg_installer_targets_another_game_version" formatted="false">"Installer targets another game version"</string>
+    <string name="msg_unknown_installer_argument" formatted="false">"Unknown installer argument "</string>
+    <string name="msg_patching_client" formatted="false">"Patching client  "</string>
+    <string name="msg_patch_verification_failed" formatted="false">"Patch verification failed "</string>
+    <string name="msg_missing_patched_client" formatted="false">"Missing patched client"</string>
+    <string name="msg_invalid_version_id" formatted="false">"Invalid version ID"</string>
+    <string name="msg_invalid_metadata_source" formatted="false">"Invalid metadata source"</string>
+    <string name="msg_empty_official_version_list" formatted="false">"Empty official version list"</string>
+    <string name="msg_canceled" formatted="false">"Canceled"</string>
+    <string name="msg_version_list_too_large" formatted="false">"Version list too large"</string>
+    <string name="msg_conflicting_manifest_entries" formatted="false">"Conflicting manifest entries"</string>
+    <string name="msg_invalid_library_path" formatted="false">"Invalid library path"</string>
+    <string name="msg_unsupported_game_entry_point" formatted="false">"Unsupported game entry point"</string>
+    <string name="msg_requires_java" formatted="false">"Requires Java "</string>
+    <string name="msg_maximum_supported_version_is_java_25" formatted="false">". Maximum supported version is Java 25"</string>
+    <string name="msg_legacy_asset_directories_are_unsupported" formatted="false">"Legacy asset directories are unsupported"</string>
+    <string name="msg_unsupported_sdl_runtime" formatted="false">"Unsupported SDL runtime"</string>
+    <string name="msg_missing_supported_logging_configuration" formatted="false">"Missing supported logging configuration"</string>
+    <string name="msg_invalid_legacy_manifest" formatted="false">"Invalid legacy manifest"</string>
+    <string name="msg_version_record_mismatch" formatted="false">"Version record mismatch"</string>
+    <string name="msg_missing_or_damaged_metadata_run_repair" formatted="false">"Missing or damaged metadata. Run repair."</string>
+    <string name="msg_checked" formatted="false">"Checked "</string>
+    <string name="msg_files_missing" formatted="false">" files, missing "</string>
+    <string name="msg_damaged" formatted="false">", damaged "</string>
+    <string name="msg_separator_133" formatted="false">"."</string>
+    <string name="msg_nassets_will_be_checked_after_the_index" formatted="false">"\nAssets will be checked after the index is repaired."</string>
+    <string name="msg_invalid_asset_hash" formatted="false">"Invalid asset hash"</string>
+    <string name="msg_checking_client_libraries_and_logging_configuration" formatted="false">"Checking client, libraries and logging configuration…"</string>
+    <string name="msg_checking_assets" formatted="false">"Checking assets  "</string>
+    <string name="msg_repairing_asset_index" formatted="false">"Repairing asset index…"</string>
+    <string name="msg_downloading_0" formatted="false">"Downloading  0 / "</string>
+    <string name="msg_downloading" formatted="false">"Downloading  "</string>
+    <string name="msg_download_failed" formatted="false">"Download failed  "</string>
+    <string name="msg_repair_incomplete" formatted="false">"Repair incomplete."</string>
+    <string name="msg_fetching_metadata_for" formatted="false">"Fetching metadata for "</string>
+    <string name="msg_separator_144" formatted="false">"…"</string>
+    <string name="msg_official_version_not_found" formatted="false">"Official version not found"</string>
+    <string name="msg_launch_bedrock_edition" formatted="false">"Launch Bedrock Edition"</string>
+    <string name="msg_bedrock_edition_not_found" formatted="false">"Bedrock Edition not found"</string>
+    <string name="msg_could_not_open_minecraft_bedrock_edition_check" formatted="false">"Could not open Minecraft Bedrock Edition. Check that it is installed."</string>
+    <string name="msg_ok" formatted="false">"OK"</string>
+    <string name="msg_welcome" formatted="false">"Welcome, "</string>
+    <string name="msg_microsoft_account" formatted="false">"Microsoft account"</string>
+    <string name="msg_offline" formatted="false">"Offline"</string>
+    <string name="msg_signed_in" formatted="false">"Signed in"</string>
+    <string name="msg_saved_account" formatted="false">"Saved account"</string>
+    <string name="msg_expired" formatted="false">"Expired"</string>
+    <string name="msg_select_version" formatted="false">"Select version"</string>
+    <string name="msg_repair_needed" formatted="false">"Repair needed"</string>
+    <string name="msg_add_instance" formatted="false">"Add instance"</string>
+    <string name="msg_install_a_game_in_instances" formatted="false">"Install a game in Instances"</string>
+    <string name="msg_version_unavailable" formatted="false">"Version unavailable"</string>
+    <string name="msg_install_game" formatted="false">"Install game"</string>
+    <string name="msg_repair_instance" formatted="false">"Repair instance"</string>
+    <string name="msg_vanilla" formatted="false">"  ·  Vanilla"</string>
+    <string name="msg_select_game_version_current" formatted="false">"Select game version, current "</string>
+    <string name="msg_separator_165" formatted="false">", "</string>
+    <string name="msg_installed" formatted="false">"Installed"</string>
+    <string name="msg_check_runtime_settings" formatted="false">"Check runtime settings"</string>
+    <string name="msg_sign_in_again" formatted="false">"Sign in again"</string>
+    <string name="msg_refresh_and_play" formatted="false">"Refresh and play"</string>
+    <string name="msg_play" formatted="false">"Play"</string>
+    <string name="msg_verify_files_before_launch" formatted="false">", verify files before launch"</string>
+    <string name="msg_open_navigation" formatted="false">"Open navigation"</string>
+    <string name="msg_accounts" formatted="false">"Accounts"</string>
+    <string name="msg_play_without_checking_files" formatted="false">"Play without checking files"</string>
+    <string name="msg_skip_game_file_checks_once" formatted="false">"Skip game file checks once"</string>
+    <string name="msg_back_to_instances" formatted="false">"Back to instances"</string>
+    <string name="msg_back_to_home" formatted="false">"Back to home"</string>
+    <string name="msg_back_to_launcher_settings" formatted="false">"Back to launcher settings"</string>
+    <string name="msg_close" formatted="false">"Close"</string>
+    <string name="msg_coming_soon" formatted="false">"Coming soon"</string>
+    <string name="msg_home" formatted="false">"Home"</string>
+    <string name="msg_instances" formatted="false">"Instances"</string>
+    <string name="msg_mods" formatted="false">"Mods"</string>
+    <string name="msg_touch_controls" formatted="false">"Touch controls"</string>
+    <string name="msg_manage_instances" formatted="false">"Manage instances"</string>
+    <string name="msg_cannot_restore_resolution_check_available_storage" formatted="false">"Cannot restore resolution. Check available storage."</string>
+    <string name="msg_create_instance" formatted="false">"Create instance"</string>
+    <string name="msg_change_version_and_loaders" formatted="false">"Change version and loaders"</string>
+    <string name="msg_change" formatted="false">"Change"</string>
+    <string name="msg_change_game_version" formatted="false">"Change game version"</string>
+    <string name="msg_instance_folder_name" formatted="false">"Instance folder name"</string>
+    <string name="msg_leave_blank_to_name_automatically" formatted="false">"Leave blank to name automatically"</string>
+    <string name="msg_keep_folder" formatted="false">"Keep folder  ·  "</string>
+    <string name="msg_mod_loaders" formatted="false">"Mod loaders"</string>
+    <string name="msg_import_jar" formatted="false">"Import JAR"</string>
+    <string name="msg_import_loader_jar" formatted="false">"Import loader JAR"</string>
+    <string name="msg_file_picker_unavailable" formatted="false">"File picker unavailable"</string>
+    <string name="msg_leave_loaders_empty_for_vanilla_tap_the" formatted="false">"Leave loaders empty for vanilla. Tap the download icon next to a version to save its JAR."</string>
+    <string name="msg_vanilla_199" formatted="false">"Vanilla"</string>
+    <string name="msg_changes_apply_after_confirmation_back_up_your" formatted="false">"Changes apply after confirmation. Back up your worlds first."</string>
+    <string name="msg_automatic_201" formatted="false">"Automatic  ·  "</string>
+    <string name="msg_a_separate_game_folder_will_be_created" formatted="false">"A separate game folder will be created"</string>
+    <string name="msg_apply_changes" formatted="false">"Apply changes"</string>
+    <string name="msg_install_vanilla" formatted="false">"Install vanilla"</string>
+    <string name="msg_install_instance" formatted="false">"Install instance"</string>
+    <string name="msg_optional" formatted="false">"  ·  Optional"</string>
+    <string name="msg_tap_to_retry" formatted="false">"Tap to retry"</string>
+    <string name="msg_checking" formatted="false">"Checking…"</string>
+    <string name="msg_unavailable_for_this_version" formatted="false">"Unavailable for this version"</string>
+    <string name="msg_versions" formatted="false">" versions"</string>
+    <string name="msg_install_as_a_mod" formatted="false">"Install as a mod"</string>
+    <string name="msg_mod" formatted="false">"  ·  Mod"</string>
+    <string name="msg_remove" formatted="false">"Remove "</string>
+    <string name="msg_other_loaders" formatted="false">"Other loaders"</string>
+    <string name="msg_checking_215" formatted="false">"Checking…"</string>
+    <string name="msg_failed_retry" formatted="false">"Failed · Retry"</string>
+    <string name="msg_no_versions_available" formatted="false">"No versions available"</string>
+    <string name="msg_retry" formatted="false">"Retry "</string>
+    <string name="msg_ncombining_optifine_with_other_loaders_is_not" formatted="false">"\nCombining OptiFine with other loaders is not recommended."</string>
+    <string name="msg_search" formatted="false">"Search "</string>
+    <string name="msg_versions_221" formatted="false">" versions"</string>
+    <string name="msg_combination_not_recommended" formatted="false">"Combination not recommended"</string>
+    <string name="msg_requires_forge" formatted="false">"Requires Forge "</string>
+    <string name="msg_download" formatted="false">"Download "</string>
+    <string name="msg_load_more" formatted="false">"Load more"</string>
+    <string name="msg_no_matching_versions" formatted="false">"No matching versions"</string>
+    <string name="msg_folder" formatted="false">"Folder  ·  "</string>
+    <string name="msg_n_nthe_folder_name_stays_the_same" formatted="false">"\n\nThe folder name stays the same. Back up your worlds and check mod compatibility before changing versions."</string>
+    <string name="msg_n_nloaders_run_third_party_code_install" formatted="false">"\n\nLoaders run third-party code. Install trusted components only."</string>
+    <string name="msg_compatibility_warning" formatted="false">"Compatibility warning"</string>
+    <string name="msg_confirm_installation" formatted="false">"Confirm installation"</string>
+    <string name="msg_confirm_changes" formatted="false">"Confirm changes"</string>
+    <string name="msg_install_anyway" formatted="false">"Install anyway"</string>
+    <string name="msg_install" formatted="false">"Install"</string>
+    <string name="msg_no_file_picker_found" formatted="false">"No file picker found"</string>
+    <string name="msg_invalid_jar" formatted="false">"Invalid JAR"</string>
+    <string name="msg_cannot_write_file" formatted="false">"Cannot write file"</string>
+    <string name="msg_jar_saved" formatted="false">"JAR saved"</string>
+    <string name="msg_identify_jar" formatted="false">"Identify JAR"</string>
+    <string name="msg_cannot_open_file" formatted="false">"Cannot open file"</string>
+    <string name="msg_this_jar_requires_minecraft" formatted="false">"This JAR requires Minecraft "</string>
+    <string name="msg_change_the_game_version_first" formatted="false">". Change the game version first."</string>
+    <string name="msg_select_fabric_first" formatted="false">"Select Fabric first"</string>
+    <string name="msg_loader_unavailable_for_this_version" formatted="false">"Loader unavailable for this version"</string>
+    <string name="msg_generic_installer_choose_a_version_to_install" formatted="false">"Generic installer. Choose a version to install."</string>
+    <string name="msg_checking_246" formatted="false">"Checking "</string>
+    <string name="msg_against_published_files" formatted="false">" against published files"</string>
+    <string name="msg_jar_does_not_match_a_published_release" formatted="false">"JAR does not match a published release"</string>
+    <string name="msg_modified" formatted="false">"Modified"</string>
+    <string name="msg_default" formatted="false">"Default"</string>
+    <string name="msg_separator_251" formatted="false">" ("</string>
+    <string name="msg_separator_252" formatted="false">") · "</string>
+    <string name="msg_unsupported_runtime_combination" formatted="false">"Unsupported runtime combination"</string>
+    <string name="msg_could_not_import_instances_check_available_storage" formatted="false">"Could not import instances. Check available storage."</string>
+    <string name="msg_preparing" formatted="false">"Preparing…"</string>
+    <string name="msg_task_incomplete" formatted="false">"Task incomplete"</string>
+    <string name="msg_n_nverified_files_were_kept_for_the" formatted="false">"\n\nVerified files were kept for the next attempt."</string>
+    <string name="msg_retry_258" formatted="false">"Retry"</string>
+    <string name="msg_install_online" formatted="false">"Install online"</string>
+    <string name="msg_select_minecraft_and_mod_loaders" formatted="false">"Select Minecraft and mod loaders"</string>
+    <string name="msg_installed_261" formatted="false">"Installed  ·  "</string>
+    <string name="msg_no_instances_yet_install_a_game_to" formatted="false">"No instances yet. Install a game to start."</string>
+    <string name="msg_instance_details" formatted="false">"Instance details"</string>
+    <string name="msg_rename_folder" formatted="false">"Rename folder"</string>
+    <string name="msg_keep_the_folder_and_worlds" formatted="false">"Keep the folder and worlds"</string>
+    <string name="msg_runtime_settings" formatted="false">"Runtime settings"</string>
+    <string name="msg_java_runtime" formatted="false">"Java runtime"</string>
+    <string name="msg_renderer" formatted="false">"Renderer"</string>
+    <string name="msg_fixed" formatted="false">" (fixed)"</string>
+    <string name="msg_check_and_repair" formatted="false">"Check and repair"</string>
+    <string name="msg_verify_game_files" formatted="false">"Verify game files"</string>
+    <string name="msg_restore_metadata_and_verify_files" formatted="false">"Restore metadata and verify files"</string>
+    <string name="msg_client_libraries_and_assets" formatted="false">"Client, libraries and assets"</string>
+    <string name="msg_requires_at_least_java" formatted="false">"Requires at least Java "</string>
+    <string name="msg_recommended_277" formatted="false">"Recommended"</string>
+    <string name="msg_select_java_runtime" formatted="false">"Select Java runtime"</string>
+    <string name="msg_select_renderer" formatted="false">"Select renderer"</string>
+    <string name="msg_fetch_game_versions" formatted="false">"Fetch game versions"</string>
+    <string name="msg_connecting_to_mojang" formatted="false">"Connecting to Mojang…"</string>
+    <string name="msg_cannot_fetch_official_versions_check_your_network" formatted="false">"Cannot fetch official versions. Check your network. "</string>
+    <string name="msg_install_online_283" formatted="false">"Install online"</string>
+    <string name="msg_search_versions_e_g_1_20" formatted="false">"Search versions, e.g. 1.20"</string>
+    <string name="msg_releases" formatted="false">"Releases"</string>
+    <string name="msg_snapshots" formatted="false">"Snapshots"</string>
+    <string name="msg_refresh_287" formatted="false">"Refresh"</string>
+    <string name="msg_series" formatted="false">" series"</string>
+    <string name="msg_versions_latest" formatted="false">" versions  ·  Latest "</string>
+    <string name="msg_cached_list" formatted="false">"Cached list"</string>
+    <string name="msg_official_list" formatted="false">"Official list"</string>
+    <string name="msg_series_292" formatted="false">" series"</string>
+    <string name="msg_install_293" formatted="false">"Install "</string>
+    <string name="msg_installed_and_selected" formatted="false">" installed and selected"</string>
+    <string name="msg_version_updated_folder_name_unchanged" formatted="false">"Version updated. Folder name unchanged."</string>
+    <string name="msg_metadata_repair_needed" formatted="false">"Metadata repair needed"</string>
+    <string name="msg_has_invalid_version_metadata_download_and_verify" formatted="false">" has invalid version metadata. Download and verify it again?"</string>
+    <string name="msg_repair" formatted="false">"Repair"</string>
+    <string name="msg_restore" formatted="false">"Restore "</string>
+    <string name="msg_repair_complete" formatted="false">"Repair complete"</string>
+    <string name="msg_verify_instance" formatted="false">"Verify instance  "</string>
+    <string name="msg_pre_launch_check" formatted="false">"Pre-launch check  "</string>
+    <string name="msg_loader_repair_needed" formatted="false">"Loader repair needed"</string>
+    <string name="msg_reinstall_the_current_components_and_keep_the" formatted="false">"Reinstall the current components and keep the instance folder."</string>
+    <string name="msg_repair_loaders" formatted="false">"Repair loaders"</string>
+    <string name="msg_all_files_verified" formatted="false">"  ·  All files verified"</string>
+    <string name="msg_repair_308" formatted="false">"Repair "</string>
+    <string name="msg_repaired_and_verified" formatted="false">" repaired and verified"</string>
+    <string name="msg_example" formatted="false">"Example "</string>
+    <string name="msg_missing_files" formatted="false">"  ·  Missing files"</string>
+    <string name="msg_repair_files" formatted="false">"Repair files"</string>
+    <string name="msg_repair_and_play" formatted="false">"Repair and play"</string>
+    <string name="msg_launching_anyway_may_cause_crashes_or_missing" formatted="false">"Launching anyway may cause crashes or missing assets."</string>
+    <string name="msg_play_anyway" formatted="false">"Play anyway"</string>
+    <string name="msg_current_version" formatted="false">"  ·  Current version"</string>
+    <string name="msg_selected" formatted="false">", selected"</string>
+    <string name="msg_enter_a_folder_name" formatted="false">"Enter a folder name"</string>
+    <string name="msg_worlds_and_settings_move_with_this_folder" formatted="false">"Worlds and settings move with this folder."</string>
+    <string name="msg_save" formatted="false">"Save"</string>
+    <string name="msg_unrecognized_jar_select_a_supported_loader_or" formatted="false">"Unrecognized JAR. Select a supported loader or installer."</string>
+    <string name="msg_the_launcher_interface_closed_unexpectedly" formatted="false">"The launcher interface closed unexpectedly"</string>
+    <string name="msg_combination_not_recommended_recent_optifine_builds_and" formatted="false">"Combination not recommended. Recent OptiFine builds and "</string>
+    <string name="msg_may_conflict_causing_crashes_or_visual_glitches" formatted="false">" may conflict, causing crashes or visual glitches."</string>
+    <string name="msg_choose_one_version_per_component" formatted="false">"Choose one version per component"</string>
+    <string name="msg_fabric_api_requires_fabric" formatted="false">"Fabric API requires Fabric"</string>
+    <string name="msg_and" formatted="false">" and "</string>
+    <string name="msg_cannot_run_together" formatted="false">" cannot run together"</string>
+    <string name="msg_cannot_be_combined_directly_with_the_selected" formatted="false">" cannot be combined directly with the selected components"</string>
+    <string name="msg_no_compatible_forge_version_declared_for_this" formatted="false">"No compatible Forge version declared for this OptiFine build"</string>
+    <string name="msg_this_optifine_build_requires_forge" formatted="false">"This OptiFine build requires Forge "</string>
+    <string name="msg_choose_the_matching_version" formatted="false">". Choose the matching version."</string>
+    <string name="msg_liteloader_is_not_available_for_this_game" formatted="false">"LiteLoader is not available for this game version"</string>
+    <string name="msg_file_too_large" formatted="false">"File too large"</string>
+    <string name="msg_unverified_source" formatted="false">"Unverified source "</string>
+    <string name="msg_invalid_mirror_address" formatted="false">"Invalid mirror address"</string>
+    <string name="msg_too_many_redirects" formatted="false">"Too many redirects"</string>
+    <string name="msg_verification_failed" formatted="false">"Verification failed "</string>
+    <string name="msg_invalid_dependency" formatted="false">"Invalid dependency "</string>
+    <string name="msg_invalid_library_path_340" formatted="false">"Invalid library path"</string>
+    <string name="msg_diagnostics" formatted="false">"Diagnostics"</string>
+    <string name="msg_logs" formatted="false">"Logs"</string>
+    <string name="msg_minecraft_and_launcher" formatted="false">"Minecraft and launcher"</string>
+    <string name="msg_crash_history" formatted="false">"Crash history"</string>
+    <string name="msg_review_and_share_recent_reports" formatted="false">"Review and share recent reports"</string>
+    <string name="msg_test_crash" formatted="false">"Test crash"</string>
+    <string name="msg_trigger_a_test_error_and_return_home" formatted="false">"Trigger a test error and return home"</string>
+    <string name="msg_about" formatted="false">"About"</string>
+    <string name="msg_system_default" formatted="false">"System default"</string>
+    <string name="msg_separator_350" formatted="false">"简体中文"</string>
+    <string name="msg_language" formatted="false">"Language"</string>
+    <string name="msg_minecraft_log" formatted="false">"Minecraft log"</string>
+    <string name="msg_latest_game_startup_and_runtime_log" formatted="false">"Latest game startup and runtime log"</string>
+    <string name="msg_launcher_log" formatted="false">"Launcher log"</string>
+    <string name="msg_startup_installation_and_errors" formatted="false">"Startup, installation and errors"</string>
+    <string name="msg_no_crash_reports_yet" formatted="false">"No crash reports yet"</string>
+    <string name="msg_game_crash" formatted="false">"Game crash"</string>
+    <string name="msg_launcher_crash" formatted="false">"Launcher crash"</string>
+    <string name="msg_see_crash_history" formatted="false">"See crash history"</string>
+    <string name="msg_crash_report" formatted="false">"Crash report"</string>
+    <string name="msg_reading" formatted="false">"Reading…"</string>
+    <string name="msg_no_log_yet" formatted="false">"No log yet"</string>
+    <string name="msg_check_for_personal_information_before_sharing" formatted="false">"Check for personal information before sharing."</string>
+    <string name="msg_save_txt" formatted="false">"Save TXT"</string>
+    <string name="msg_share_txt" formatted="false">"Share TXT"</string>
+    <string name="msg_cannot_save_file" formatted="false">"Cannot save file"</string>
+    <string name="msg_txt_saved" formatted="false">"TXT saved"</string>
+    <string name="msg_cannot_share_file" formatted="false">"Cannot share file"</string>
+    <string name="msg_allocation_mode" formatted="false">"Allocation mode"</string>
+    <string name="msg_manual_371" formatted="false">"Manual"</string>
+    <string name="msg_java_heap_limit_in_mb" formatted="false">"Java heap limit in MB"</string>
+    <string name="msg_available_memory" formatted="false">"Available memory"</string>
+    <string name="msg_changes_are_saved_automatically_and_apply_on" formatted="false">"Changes are saved automatically and apply on next launch."</string>
+    <string name="msg_increase_375" formatted="false">"Increase"</string>
+    <string name="msg_decrease_376" formatted="false">"Decrease"</string>
+    <string name="msg_low_available_memory_close_other_apps_first" formatted="false">"Low available memory. Close other apps first."</string>
+    <string name="msg_high_allocation_android_may_close_the_game" formatted="false">"High allocation. Android may close the game."</string>
+    <string name="msg_low_allocation_may_cause_stuttering_or_startup" formatted="false">"Low allocation may cause stuttering or startup failure."</string>
+    <string name="msg_java_heap_limit" formatted="false">"Java heap limit"</string>
+    <string name="msg_estimated_limit" formatted="false">"Estimated limit"</string>
+    <string name="msg_128_mb_steps_up_to" formatted="false">"128 MB steps, up to "</string>
+    <string name="msg_mb" formatted="false">" MB."</string>
+    <string name="msg_adjusts_the_java_heap_limit_on_each" formatted="false">"Adjusts the Java heap limit on each launch using available memory and game version."</string>
+    <string name="msg_invalid_version_data_repair_this_instance" formatted="false">"Invalid version data. Repair this instance."</string>
+    <string name="msg_cannot_read_options_txt" formatted="false">"Cannot read options.txt"</string>
+    <string name="msg_preparing_to_launch" formatted="false">"Preparing to launch"</string>
+    <string name="msg_return_to_launcher" formatted="false">"Return to launcher?"</string>
+    <string name="msg_the_game_process_will_end_save_and" formatted="false">"The game process will end. Save and quit your world first."</string>
+    <string name="msg_send_esc" formatted="false">"Send Esc"</string>
+    <string name="msg_return" formatted="false">"Return"</string>
+    <string name="msg_verifying_java" formatted="false">"Verifying Java "</string>
+    <string name="msg_and_graphics_components" formatted="false">" and graphics components"</string>
+    <string name="msg_installing_or_repairing_java" formatted="false">"Installing or repairing Java "</string>
+    <string name="msg_preparing_launch_arguments" formatted="false">"Preparing launch arguments"</string>
+    <string name="msg_lwjgl_components_missing" formatted="false">"LWJGL components missing"</string>
+    <string name="msg_starting_java" formatted="false">"Starting Java "</string>
+    <string name="msg_session_expired_sign_in_again_398" formatted="false">"Session expired. Sign in again."</string>
+    <string name="msg_missing_installer_entry" formatted="false">"Missing installer entry "</string>
+    <string name="msg_missing" formatted="false">"Missing "</string>
+    <string name="msg_download_401" formatted="false">"Download "</string>
+    <string name="msg_empty_jar" formatted="false">"Empty JAR"</string>
+    <string name="msg_invalid_fabric_api_archive" formatted="false">"Invalid Fabric API archive"</string>
+    <string name="msg_this_fabric_api_requires_fabric" formatted="false">"This Fabric API requires Fabric "</string>
+    <string name="msg_or_later_selected" formatted="false">" or later. Selected "</string>
+    <string name="msg_missing_component" formatted="false">"Missing component "</string>
+    <string name="msg_unsupported_loader_entry_point" formatted="false">"Unsupported loader entry point"</string>
+    <string name="msg_labymod_version_mismatch" formatted="false">"LabyMod version mismatch"</string>
+    <string name="msg_applying_optifine_client_patch" formatted="false">"Applying OptiFine client patch"</string>
+    <string name="msg_incomplete_optifine_patch" formatted="false">"Incomplete OptiFine patch"</string>
+    <string name="msg_invalid_processor_entry_point" formatted="false">"Invalid processor entry point"</string>
+    <string name="msg_installer_processor_timed_out" formatted="false">"Installer processor timed out"</string>
+    <string name="msg_failed" formatted="false">" failed "</string>
+    <string name="msg_corrupt_instance_record" formatted="false">"Corrupt instance record "</string>
+    <string name="msg_folder_name_is_empty_too_long_or" formatted="false">"Folder name is empty, too long or invalid"</string>
+    <string name="msg_folder_name_already_in_use" formatted="false">"Folder name already in use"</string>
+    <string name="msg_folder_conflict_existing_files_were_preserved" formatted="false">"Folder conflict. Existing files were preserved."</string>
+    <string name="msg_the_game_process_ended_without_an_exit" formatted="false">"The game process ended without an exit code"</string>
+    <string name="msg_game_exited_with_code" formatted="false">"Game exited with code "</string>
+    <string name="msg_options_txt_is_too_large" formatted="false">"options.txt is too large"</string>
+    <string name="msg_restore_the_game_resolution_first" formatted="false">"Restore the game resolution first"</string>
+    <string name="msg_cannot_read_previous_resolution" formatted="false">"Cannot read previous resolution"</string>
+    <string name="msg_language_files" formatted="false">"Language files"</string>
+    <string name="msg_game_sounds" formatted="false">"Game sounds"</string>
+    <string name="msg_fonts_and_other_assets" formatted="false">"Fonts and other assets"</string>
+    <string name="msg_asset_check" formatted="false">"  ·  Asset check"</string>
+    <string name="msg_get_languages_and_sounds" formatted="false">"Get languages and sounds"</string>
+    <string name="msg_repair_asset_index" formatted="false">"Repair asset index"</string>
+    <string name="msg_downloading_and_verifying_the_asset_index" formatted="false">"Downloading and verifying the asset index…"</string>
+    <string name="msg_index_repair_failed" formatted="false">"Index repair failed  "</string>
+    <string name="msg_checking_asset_index" formatted="false">"Checking asset index…"</string>
+    <string name="msg_asset_index_missing_or_damaged_local_assets" formatted="false">"Asset index missing or damaged. Local assets will be checked after repair."</string>
+    <string name="msg_invalid_asset_index" formatted="false">"Invalid asset index"</string>
+    <string name="msg_verifying" formatted="false">"Verifying  "</string>
+    <string name="msg_download_438" formatted="false">"Download "</string>
+    <string name="msg_files_about" formatted="false">" files, about "</string>
+    <string name="msg_verification_failed_441" formatted="false">"Verification failed  "</string>
+    <string name="msg_downloading_missing_files_close_this_window_to" formatted="false">"Downloading missing files. Close this window to stop."</string>
+    <string name="msg_downloading_443" formatted="false">"Downloading  "</string>
+    <string name="msg_failed_444" formatted="false">"     Failed "</string>
+    <string name="msg_inventory" formatted="false">"Inventory"</string>
+    <string name="msg_sprint" formatted="false">"Sprint"</string>
+    <string name="msg_sneak" formatted="false">"Sneak"</string>
+    <string name="msg_attack" formatted="false">"Attack"</string>
+    <string name="msg_use" formatted="false">"Use"</string>
+    <string name="msg_jump" formatted="false">"Jump"</string>
+    <string name="msg_edit_username" formatted="false">"Edit username"</string>
+    <string name="msg_add_offline_player" formatted="false">"＋  Add offline player"</string>
+    <string name="msg_sign_in_or_manage_authorization" formatted="false">"Sign in or manage authorization"</string>
+    <string name="msg_username" formatted="false">"Username"</string>
+    <string name="msg_use_3_16_letters_digits_or_underscores" formatted="false">"Use 3–16 letters, digits or underscores"</string>
+    <string name="msg_add_offline_player_456" formatted="false">"Add offline player"</string>
+    <string name="msg_save_and_switch" formatted="false">"Save and switch"</string>
+    <string name="msg_username_already_exists_names_are_case_insensitive" formatted="false">"Username already exists. Names are case-insensitive."</string>
+    <string name="msg_invalid_file_path" formatted="false">"Invalid file path"</string>
+    <string name="msg_file_outside_allowed_directory" formatted="false">"File outside allowed directory"</string>
+    <string name="msg_invalid_download_manifest" formatted="false">"Invalid download manifest"</string>
+    <string name="msg_invalid_download_url" formatted="false">"Invalid download URL"</string>
+    <string name="msg_missing_asset_index" formatted="false">"Missing asset index "</string>
+    <string name="msg_invalid_checksum" formatted="false">"Invalid checksum"</string>
+    <string name="msg_file_verification_failed" formatted="false">"File verification failed"</string>
+    <string name="msg_damaged_java_manifest" formatted="false">"Damaged Java manifest"</string>
+    <string name="msg_empty_java_manifest" formatted="false">"Empty Java manifest"</string>
+    <string name="msg_missing_java_component" formatted="false">"Missing Java component "</string>
+    <string name="arg_title" formatted="false">"Launch arguments"</string>
+    <string name="arg_caption" formatted="false">"JVM and Minecraft arguments"</string>
+    <string name="arg_jvm" formatted="false">"JVM arguments"</string>
+    <string name="arg_game" formatted="false">"Minecraft arguments"</string>
+    <string name="arg_help" formatted="false">"Separate arguments with spaces or line breaks. Quote values containing spaces. Only use trusted options. Changes apply to this instance only."</string>
+    <string name="arg_clear" formatted="false">"Clear"</string>
+    <string name="arg_unclosed" formatted="false">"Unclosed quote"</string>
+    <string name="arg_too_long" formatted="false">"Each field supports up to 16,384 characters"</string>
+    <string name="arg_invalid" formatted="false">"Invalid character"</string>
+    <string name="arg_reserved" formatted="false">"Managed by the launcher. Remove "</string>
+    <string name="arg_jvm_flag" formatted="false">"JVM options must start with a dash. Check spaces and quotes."</string>
+    <string name="arg_value" formatted="false">"Missing value for "</string>
+    <string name="april14" formatted="false">"April Fools"</string>
+    <string name="old14" formatted="false">"Early"</string>
+    <string name="extra14" formatted="false">"Extras"</string>
+    <string name="unlisted14" formatted="false">"Community archive from zkitefly. This version is unlisted. Early version support is experimental."</string>
+    <string name="remove14" formatted="false">"Delete instance"</string>
+    <string name="worlds14" formatted="false">"This permanently deletes worlds, mods and settings for all players in this instance. Other instances and shared files are kept."</string>
+    <string name="delete14" formatted="false">"Delete"</string>
+    <string name="deletefail14" formatted="false">"Some files could not be deleted"</string>
+    <string name="batch14" formatted="false">"Delete multiple"</string>
+    <string name="permanent14" formatted="false">"Permanently delete the selected files? This cannot be undone."</string>
+    <string name="all14" formatted="false">"Toggle all"</string>
+    <string name="sources14" formatted="false">"Download source"</string>
+    <string name="official14" formatted="false">"Official"</string>
+    <string name="auto14" formatted="false">"Automatic"</string>
+    <string name="routes14" formatted="false">"Automatic mode switches on stalls and slow transfers. Unmirrored components use their original source. OptiFine and LiteLoader use BMCLAPI listings."</string>
+    <string name="wall14" formatted="false">"Home background"</string>
+    <string name="daily14" formatted="false">"Time of day"</string>
+    <string name="cover14" formatted="false">"Fill without stretching"</string>
+    <string name="stretch14" formatted="false">"Stretch to fill"</string>
+    <string name="crop14" formatted="false">"Crop manually"</string>
+    <string name="drag14" formatted="false">"Drag to move, pinch to zoom"</string>
+    <string name="imgerr14" formatted="false">"Unable to read image"</string>
+    <string name="pic14" formatted="false">"Choose image"</string>
+    <string name="sheet14" formatted="false">"Collapse or expand launch panel"</string>
+    <string name="runtime14" formatted="false">"Runtime required"</string>
+    <string name="import14" formatted="false">"Import ZIP"</string>
+    <string name="fetch14" formatted="false">"Download from GitHub"</string>
+    <string name="badzip14" formatted="false">"Package verification failed. Check the version and file integrity."</string>
+    <string name="repo14" formatted="false">"GitHub runtime repository"</string>
+    <string name="needrepo14" formatted="false">"Enter a public GitHub repository in owner/repository format or import a ZIP file."</string>
+    <string name="ready14" formatted="false">"Installed. You can continue."</string>
+    <string name="runtimehint14" formatted="false">"Import the ZIP named above or download it directly from GitHub. Use Wi-Fi as fallback downloads may require another 322 MB."</string>
+    <string name="ui_language14" formatted="false">"en-US"</string>
+    <string name="realms14" formatted="false">"Offline players can open multiplayer menus in versions that support them. Sign in with Microsoft to join Realms or authenticated servers."</string>
+    <string name="history14" formatted="false">"Launch failed. Review crash history."</string>
+    <string name="boot14" formatted="false">"Game preparation failed"</string>
+    <string name="hide_home" formatted="false">"Hide home controls"</string>
+    <string name="show_home" formatted="false">"Show home controls"</string>
+    <string name="file_types" formatted="false">"Allowed file types · "</string>
+    <string name="project_home">Project homepage</string>
+    <string name="project_feedback">Report an issue</string>
+    <string name="open_projects" formatted="false">"Open source projects"</string>
+    <string name="open_failed" formatted="false">"Could not open this link"</string>
+    <string name="checked_local" formatted="false">" · Verification complete"</string>
+    <string name="local_only" formatted="false">"\nSome optional files must be supplied locally. You can still play."</string>
+    <string name="swipe_up">Swipe up to expand</string>
+    <string name="offline_limits">Offline players can play solo or join servers that allow offline access. Realms is unavailable.</string>
+</resources>

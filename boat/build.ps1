@@ -1,0 +1,20 @@
+$ErrorActionPreference = 'Stop'
+function Invoke-BuildStep($exe, [string[]]$params) {
+    & $exe @params
+    if ($LASTEXITCODE -ne 0) { throw "$exe failed" }
+}
+$jar = 'android-36/android.jar'
+New-Item -Type Directory -Force dex,boatclasses15,boatboot15 | Out-Null
+Invoke-BuildStep javac @('-encoding','UTF-8','--release','8','-Xlint:-options','-d','boatboot15','boat/boot/org/mcpel/launcher/h2so4/boot/SessionStart.java')
+Invoke-BuildStep jar @('cf','session-entry.jar','-C','boatboot15','.')
+Invoke-BuildStep javac (@('-encoding','UTF-8','-source','11','-target','11','-Xlint:-options','-cp',($jar+';xz14.jar'),'-d','boatclasses15') + (Get-ChildItem boat/src/main/java -Recurse -File -Filter *.java).FullName)
+Invoke-BuildStep jar @('cf','boat-code.jar','-C','boatclasses15','.')
+Invoke-BuildStep java @('-cp','r8.jar','com.android.tools.r8.D8','--min-api','28','--lib',$jar,'--output','dex','boat-code.jar','classes.jar','xz14.jar')
+Invoke-BuildStep .\android-15\aapt2.exe @('compile','--dir','boat/res','-o','boat-res.zip')
+Invoke-BuildStep .\android-15\aapt2.exe @('link','-I',$jar,'--manifest','boat/AndroidManifest.xml','-o','unsigned.apk','boat-res.zip')
+Invoke-BuildStep python @('boat/assemble.py')
+Invoke-BuildStep .\android-15\zipalign.exe @('-f','4','unsigned.apk','align.apk')
+Invoke-BuildStep java @('-jar','android-15/lib/apksigner.jar','sign','--ks','test.p12','--ks-pass','pass:android','--out','Boat_H2SO4.apk','align.apk')
+
+
+

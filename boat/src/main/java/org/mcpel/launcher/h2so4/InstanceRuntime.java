@@ -1,0 +1,56 @@
+package org.mcpel.launcher.h2so4;
+
+/** Persist only departures from a version's recommended settings. */
+final class InstanceRuntime {
+    interface Storage {
+        String get(String key);
+        void put(String key,String value);
+    }
+    final VersionSpec spec;
+    final int java,renderer;
+    final boolean customJava,customRenderer;
+    final String rendererName;
+    private InstanceRuntime(VersionSpec spec,int jdk,String driver){
+        this.spec=spec;
+        java=spec.supports(jdk,spec.renderer)?jdk:spec.java;
+        int chosen=spec.renderer;
+        for(int i=0;i<VersionSpec.RENDER.length;i++){
+            if(VersionSpec.RENDER[i].equals(driver)&&spec.supports(java,i))chosen=i;
+        }
+        renderer=chosen;
+        customJava=java!=spec.java;customRenderer=renderer!=spec.renderer;
+        rendererName=spec.sdl?"SDL3 / Vulkan":VersionSpec.RENDER[renderer];
+    }
+    static String note(boolean changed){return changed?Language.get("msg_modified"):Language.get("msg_default");}
+    String description(){
+        return "Java "+java+Language.get("msg_separator_251")+note(customJava)+Language.get("msg_separator_252")+rendererName+Language.get("msg_separator_251")+note(customRenderer)+Language.get("msg_separator");
+    }
+    private static String key(String id){return "runtime.v1."+id;}
+    static InstanceRuntime read(Storage db,VersionSpec spec){
+        String saved=db.get(key(spec.id));
+        int jdk=0;String driver="";
+        if(saved!=null){
+            String[] fields=saved.split("/",-1);
+            if(fields.length==2){
+                try{jdk=Integer.parseInt(fields[0]);}catch(NumberFormatException ignored){}
+                driver=fields[1];
+            }
+        }
+        return new InstanceRuntime(spec,jdk,driver);
+    }
+    static void initialize(Storage db,String id){db.put(key(id),null);}
+    static void migrate(Storage db,VersionSpec spec,int oldJavaIndex,int oldRenderIndex){
+        if(spec==null||db.get(key(spec.id))!=null)return;
+        int j=VersionSpec.bounded(oldJavaIndex,VersionSpec.JAVA.length,0);
+        int r=VersionSpec.bounded(oldRenderIndex,VersionSpec.RENDER.length+1,0);
+        new InstanceRuntime(spec,VersionSpec.JAVA[j],r==0?"":VersionSpec.RENDER[r-1]).save(db);
+    }
+    void choose(Storage db,int jdk,int driver){
+        if(!spec.supports(jdk,driver))throw new IllegalArgumentException(Language.get("msg_unsupported_runtime_combination"));
+        new InstanceRuntime(spec,jdk,VersionSpec.RENDER[driver]).save(db);
+    }
+    private void save(Storage db){
+        String value=(customJava?java:0)+"/"+(customRenderer?rendererName:"");
+        db.put(key(spec.id),customJava||customRenderer?value:null);
+    }
+}

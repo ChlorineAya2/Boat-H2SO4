@@ -1,0 +1,522 @@
+<resources>
+    <string name="msg_02d_02d_left_verify_the_app_name" formatted="false">"剩余 %02d:%02d    ·    核对应用名称后再授权，勿向他人发送代码"</string>
+    <string name="msg_signed_out_saved_authorization_removed" formatted="false">"已退出，设备上保存的登录已清除。"</string>
+    <string name="msg_could_not_remove_saved_authorization_try_signing" formatted="false">"本地清理失败，请重试退出登录。"</string>
+    <string name="msg_session_expired_sign_in_again" formatted="false">"会话已过期，请重新登录。"</string>
+    <string name="msg_minecraft_accounts" formatted="false">"MINECRAFT    /    账号管理"</string>
+    <string name="msg_saved_microsoft_account" formatted="false">"已记住微软账号"</string>
+    <string name="msg_ownership_and_profile_will_be_checked_on" formatted="false">"启动前会重新验证游戏权益和角色。"</string>
+    <string name="msg_java_edition_verified_separate_game_folder" formatted="false">"Java 版权益已确认    ·    独立游戏目录"</string>
+    <string name="msg_authorization_is_encrypted_on_this_device_signing" formatted="false">"本机已加密保存授权。退出账号会清除本地授权，保留游戏存档。"</string>
+    <string name="msg_signed_in_for_this_session_only_sign" formatted="false">"仅本次登录，应用进程结束后需要重新授权。"</string>
+    <string name="msg_sign_out" formatted="false">"退出账号"</string>
+    <string name="msg_refresh" formatted="false">"刷新登录"</string>
+    <string name="msg_done" formatted="false">"完成"</string>
+    <string name="msg_microsoft_sign_in" formatted="false">"登录微软账号"</string>
+    <string name="msg_authorize_on_the_microsoft_website_only_enter" formatted="false">"在微软官方页面完成授权。下方只填应用 ID，请勿填写密码或密钥。"</string>
+    <string name="msg_application_client_id_guid" formatted="false">"应用程序（客户端）ID   ·   GUID"</string>
+    <string name="msg_remember_me_encrypt_locally_and_refresh_on" formatted="false">"记住账号    ·    本机加密保存，启动时自动续期"</string>
+    <string name="msg_only_use_a_client_id_registered_for" formatted="false">"仅使用 Boat_H2SO4 获准使用的客户端 ID。选择记住账号会额外申请离线访问。"</string>
+    <string name="msg_refresh_credentials_will_not_be_saved" formatted="false">"本次登录不会保存续期凭据。"</string>
+    <string name="msg_checking_android_keystore" formatted="false">"正在检测 Android 密钥库…"</string>
+    <string name="msg_keystore_verified_sign_out_to_remove_local" formatted="false">"本机密钥库检测通过。退出账号会清除本地授权。"</string>
+    <string name="msg_keystore_unavailable_sign_in_will_last_for" formatted="false">"无法访问本机密钥库，已切换到仅本次登录。"</string>
+    <string name="msg_back" formatted="false">"返回"</string>
+    <string name="msg_setup_guide" formatted="false">"配置说明"</string>
+    <string name="msg_register_a_microsoft_entra_app_for_personal" formatted="false">"在 Microsoft Entra 注册应用，支持个人账号并启用公共客户端流。\n填入概述页的应用 ID，并申请 Minecraft Java API 访问。"</string>
+    <string name="msg_sign_in" formatted="false">"开始授权"</string>
+    <string name="msg_enter_an_application_id_in_8_4" formatted="false">"请填写有效的应用程序 ID，格式为 8-4-4-4-12 位十六进制字符。"</string>
+    <string name="msg_microsoft_restore_session" formatted="false">"MICROSOFT    /    恢复登录"</string>
+    <string name="msg_microsoft_device_sign_in" formatted="false">"MICROSOFT    /    设备授权"</string>
+    <string name="msg_connecting_to_microsoft" formatted="false">"正在连接微软…"</string>
+    <string name="msg_checking_saved_authorization" formatted="false">"请稍候，正在验证已保存的授权。"</string>
+    <string name="msg_the_code_is_displayed_on_this_device" formatted="false">"授权码仅在本机显示。"</string>
+    <string name="msg_cancel" formatted="false">"取消"</string>
+    <string name="msg_sign_in_canceled" formatted="false">"已取消授权。"</string>
+    <string name="msg_open_microsoft" formatted="false">"打开微软登录页"</string>
+    <string name="msg_visit_microsoft_com_devicelogin_in_your_browser" formatted="false">"请在浏览器访问 microsoft.com/devicelogin"</string>
+    <string name="msg_authorized" formatted="false">"授权完成"</string>
+    <string name="msg_checking_ownership_and_player_profile" formatted="false">"正在验证游戏权益和角色。"</string>
+    <string name="msg_enter_this_code_at_microsoft_com_devicelogin" formatted="false">"请在 microsoft.com/devicelogin 输入此代码"</string>
+    <string name="msg_cannot_read_saved_authorization_sign_out_and" formatted="false">"无法读取已保存的授权，请退出账号后重新登录。"</string>
+    <string name="msg_signed_in_but_authorization_could_not_be" formatted="false">"已登录，但未能保存续期授权。下次需要重新登录。"</string>
+    <string name="msg_sign_in_41" formatted="false">"登录"</string>
+    <string name="msg_failed_check_the_network_and_app_configuration" formatted="false">"失败，请检查网络和应用配置后重试。"</string>
+    <string name="msg_loader_and_game_versions_do_not_match" formatted="false">"加载器与游戏不匹配"</string>
+    <string name="msg_damaged_component" formatted="false">"组件损坏 "</string>
+    <string name="msg_a_mod_with_this_name_already_exists" formatted="false">"已有同名模组 "</string>
+    <string name="msg_authorization_expired_sign_in_again" formatted="false">"授权已失效，请重新登录。"</string>
+    <string name="msg_incomplete_sign_in_data_sign_in_again" formatted="false">"登录信息不完整，请重新登录。"</string>
+    <string name="msg_unexpected_redirect_check_the_network" formatted="false">"服务返回重定向，已停止。请检查网络。"</string>
+    <string name="msg_microsoft_authorization" formatted="false">"微软授权"</string>
+    <string name="msg_create_an_xbox_profile_on_the_xbox" formatted="false">"请先在 Xbox 官网为此账号创建 Xbox 档案。"</string>
+    <string name="msg_complete_the_family_or_age_check_on" formatted="false">"Xbox 要求完成家庭或年龄验证，请在官方页面处理。"</string>
+    <string name="msg_xbox_services_are_unavailable_in_this_region" formatted="false">"此账号所在地区暂不支持 Xbox 服务。"</string>
+    <string name="msg_authorization_declined_try_again" formatted="false">"已拒绝授权，可重新开始。"</string>
+    <string name="msg_device_code_expired_start_over" formatted="false">"设备代码已过期，请重新开始。"</string>
+    <string name="msg_check_the_app_id_personal_account_support" formatted="false">"请检查应用 ID、个人微软账号支持和公共客户端设置。"</string>
+    <string name="msg_this_app_cannot_request_xboxlive_signin_check" formatted="false">"此应用无法申请 XboxLive.signin，请检查应用配置。"</string>
+    <string name="msg_too_many_requests_try_again_later" formatted="false">"请求过于频繁，请稍后重试。"</string>
+    <string name="msg_minecraft_denied_access_check_api_approval_and" formatted="false">"Minecraft 拒绝访问，请核对应用 API 审批和账号权限。"</string>
+    <string name="msg_profile" formatted="false">"角色"</string>
+    <string name="msg_set_up_your_java_edition_profile_on" formatted="false">"未找到 Java 版角色，请先在 Minecraft 官网完成角色设置。"</string>
+    <string name="msg_failed_http" formatted="false">"未通过（HTTP "</string>
+    <string name="msg_xbox" formatted="false">"，Xbox "</string>
+    <string name="msg_separator" formatted="false">"）"</string>
+    <string name="msg_incomplete_sign_in_response" formatted="false">"服务未返回完整的登录信息。"</string>
+    <string name="msg_enter_the_microsoft_entra_application_id_guid" formatted="false">"请输入此应用自己的 Microsoft Entra 应用 ID（GUID）。"</string>
+    <string name="msg_requesting_device_code" formatted="false">"申请微软设备代码"</string>
+    <string name="msg_invalid_microsoft_device_code_response" formatted="false">"微软返回的设备代码格式异常。"</string>
+    <string name="msg_waiting_for_microsoft_authorization" formatted="false">"等待微软授权"</string>
+    <string name="msg_refreshing_microsoft_authorization" formatted="false">"更新微软授权"</string>
+    <string name="msg_the_account_changed_sign_out_and_sign" formatted="false">"登录角色发生变化，已停止本次续期。请退出后重新授权。"</string>
+    <string name="msg_xbox_live_authentication" formatted="false">"Xbox Live 验证"</string>
+    <string name="msg_xbox_xsts_authentication" formatted="false">"Xbox XSTS 验证"</string>
+    <string name="msg_xbox_identity_mismatch_sign_in_again" formatted="false">"Xbox 身份不一致，请重新授权。"</string>
+    <string name="msg_minecraft_sign_in" formatted="false">"Minecraft 登录"</string>
+    <string name="msg_minecraft_ownership" formatted="false">"Minecraft 游戏权益"</string>
+    <string name="msg_java_edition_ownership_could_not_be_verified" formatted="false">"未确认 Java 版游戏权益，请检查购买或订阅状态。"</string>
+    <string name="msg_minecraft_profile" formatted="false">"Minecraft 角色"</string>
+    <string name="msg_invalid_player_profile" formatted="false">"角色资料格式不正确。"</string>
+    <string name="msg_session_expires_soon_sign_in_again" formatted="false">"会话即将过期，请重新授权。"</string>
+    <string name="msg_you_triggered_this_crash_for_testing_please" formatted="false">"用户主动点击，请不要分享此报错，仅为测试"</string>
+    <string name="msg_match_screen" formatted="false">"跟随屏幕"</string>
+    <string name="msg_only_applies_to" formatted="false">"仅对 "</string>
+    <string name="msg_lower_resolutions_still_fill_the_screen" formatted="false">" 生效。低分辨率也会铺满屏幕。"</string>
+    <string name="msg_match_screen_84" formatted="false">"跟随屏幕  ·  "</string>
+    <string name="msg_render_at" formatted="false">"渲染 "</string>
+    <string name="msg_cannot_save_options_txt_check_storage_and" formatted="false">"无法保存 options.txt，请检查文件和存储空间"</string>
+    <string name="msg_game_resolution" formatted="false">"游戏分辨率"</string>
+    <string name="msg_launcher_settings" formatted="false">"启动器设置"</string>
+    <string name="msg_all_instances" formatted="false">"所有实例"</string>
+    <string name="msg_game_memory" formatted="false">"游戏内存"</string>
+    <string name="msg_automatic" formatted="false">"动态分配"</string>
+    <string name="msg_manual" formatted="false">"手动设置  ·  "</string>
+    <string name="msg_render_resolution" formatted="false">"渲染分辨率"</string>
+    <string name="msg_recommended" formatted="false">"  ·  推荐"</string>
+    <string name="msg_render_scale_all_instances" formatted="false">"渲染比例  ·  所有实例"</string>
+    <string name="msg_render_scale" formatted="false">"渲染比例"</string>
+    <string name="msg_screen" formatted="false">"屏幕"</string>
+    <string name="msg_preview" formatted="false">"效果预览  ·  "</string>
+    <string name="msg_rendered_size" formatted="false">"实际渲染"</string>
+    <string name="msg_increase" formatted="false">"提高"</string>
+    <string name="msg_decrease" formatted="false">"降低"</string>
+    <string name="msg_by_5_percentage_points" formatted="false">" 5 个百分点"</string>
+    <string name="msg_recommended_103" formatted="false">"已用推荐值  "</string>
+    <string name="msg_use_recommended" formatted="false">"使用推荐值  "</string>
+    <string name="msg_a_lower_scale_reduces_gpu_load_while" formatted="false">"降低比例可减少渲染负担，画面仍会铺满屏幕。下次启动游戏时生效。"</string>
+    <string name="msg_nfor_readable_menus_minimum_render_height_is" formatted="false">"\n为保证菜单可用，渲染高度最低为 "</string>
+    <string name="msg_px" formatted="false">" 像素。"</string>
+    <string name="msg_dependency_verification_failed" formatted="false">"依赖校验失败 "</string>
+    <string name="msg_installer_targets_another_game_version" formatted="false">"安装器游戏版本不匹配"</string>
+    <string name="msg_unknown_installer_argument" formatted="false">"未知安装参数 "</string>
+    <string name="msg_patching_client" formatted="false">"处理客户端补丁  "</string>
+    <string name="msg_patch_verification_failed" formatted="false">"补丁校验失败 "</string>
+    <string name="msg_missing_patched_client" formatted="false">"未生成客户端补丁"</string>
+    <string name="msg_invalid_version_id" formatted="false">"版本标识无效"</string>
+    <string name="msg_invalid_metadata_source" formatted="false">"版本信息来源无效"</string>
+    <string name="msg_empty_official_version_list" formatted="false">"官方版本列表为空"</string>
+    <string name="msg_canceled" formatted="false">"已取消"</string>
+    <string name="msg_version_list_too_large" formatted="false">"版本列表过大"</string>
+    <string name="msg_conflicting_manifest_entries" formatted="false">"清单存在冲突"</string>
+    <string name="msg_invalid_library_path" formatted="false">"依赖路径无效"</string>
+    <string name="msg_unsupported_game_entry_point" formatted="false">"该版本使用了暂不支持的游戏入口"</string>
+    <string name="msg_requires_java" formatted="false">"需要 Java "</string>
+    <string name="msg_maximum_supported_version_is_java_25" formatted="false">"，当前最高支持 Java 25"</string>
+    <string name="msg_legacy_asset_directories_are_unsupported" formatted="false">"不支持旧式资源目录"</string>
+    <string name="msg_unsupported_sdl_runtime" formatted="false">"暂不支持此 SDL 运行环境"</string>
+    <string name="msg_missing_supported_logging_configuration" formatted="false">"缺少受支持的日志配置"</string>
+    <string name="msg_invalid_legacy_manifest" formatted="false">"旧版本清单无效"</string>
+    <string name="msg_version_record_mismatch" formatted="false">"版本记录不匹配"</string>
+    <string name="msg_missing_or_damaged_metadata_run_repair" formatted="false">"版本描述缺失或损坏，请修复"</string>
+    <string name="msg_checked" formatted="false">"已检查 "</string>
+    <string name="msg_files_missing" formatted="false">" 个文件，缺少 "</string>
+    <string name="msg_damaged" formatted="false">" 个，损坏 "</string>
+    <string name="msg_separator_133" formatted="false">" 个。"</string>
+    <string name="msg_nassets_will_be_checked_after_the_index" formatted="false">"\n索引修复后会继续检查资源。"</string>
+    <string name="msg_invalid_asset_hash" formatted="false">"资源哈希无效"</string>
+    <string name="msg_checking_client_libraries_and_logging_configuration" formatted="false">"检查客户端、依赖和日志配置…"</string>
+    <string name="msg_checking_assets" formatted="false">"检查游戏资源  "</string>
+    <string name="msg_repairing_asset_index" formatted="false">"正在修复资源索引…"</string>
+    <string name="msg_downloading_0" formatted="false">"正在下载  0 / "</string>
+    <string name="msg_downloading" formatted="false">"正在下载  "</string>
+    <string name="msg_download_failed" formatted="false">"下载失败  "</string>
+    <string name="msg_repair_incomplete" formatted="false">"修复后仍有异常。"</string>
+    <string name="msg_fetching_metadata_for" formatted="false">"读取 "</string>
+    <string name="msg_separator_144" formatted="false">" 的官方版本信息…"</string>
+    <string name="msg_official_version_not_found" formatted="false">"没有找到对应的官方版本"</string>
+    <string name="msg_launch_bedrock_edition" formatted="false">"启动基岩版"</string>
+    <string name="msg_bedrock_edition_not_found" formatted="false">"找不到基岩版"</string>
+    <string name="msg_could_not_open_minecraft_bedrock_edition_check" formatted="false">"未找到可启动的 Minecraft 基岩版，请检查是否已安装。"</string>
+    <string name="msg_ok" formatted="false">"确定"</string>
+    <string name="msg_welcome" formatted="false">"欢迎，"</string>
+    <string name="msg_microsoft_account" formatted="false">"微软账号"</string>
+    <string name="msg_offline" formatted="false">"离线用户"</string>
+    <string name="msg_signed_in" formatted="false">"已登录"</string>
+    <string name="msg_saved_account" formatted="false">"已记住账号"</string>
+    <string name="msg_expired" formatted="false">"登录已过期"</string>
+    <string name="msg_select_version" formatted="false">"选择游戏版本"</string>
+    <string name="msg_repair_needed" formatted="false">"待修复"</string>
+    <string name="msg_add_instance" formatted="false">"添加实例"</string>
+    <string name="msg_install_a_game_in_instances" formatted="false">"从实例管理安装游戏"</string>
+    <string name="msg_version_unavailable" formatted="false">"版本信息不可用"</string>
+    <string name="msg_install_game" formatted="false">"安装游戏"</string>
+    <string name="msg_repair_instance" formatted="false">"修复实例"</string>
+    <string name="msg_vanilla" formatted="false">"  ·  原版"</string>
+    <string name="msg_select_game_version_current" formatted="false">"选择游戏版本，当前 "</string>
+    <string name="msg_separator_165" formatted="false">"，"</string>
+    <string name="msg_installed" formatted="false">"已安装"</string>
+    <string name="msg_check_runtime_settings" formatted="false">"检查运行设置"</string>
+    <string name="msg_sign_in_again" formatted="false">"重新登录"</string>
+    <string name="msg_refresh_and_play" formatted="false">"续期并启动"</string>
+    <string name="msg_play" formatted="false">"启动游戏"</string>
+    <string name="msg_verify_files_before_launch" formatted="false">"，启动前检测完整性"</string>
+    <string name="msg_open_navigation" formatted="false">"打开导航栏"</string>
+    <string name="msg_accounts" formatted="false">"账号管理"</string>
+    <string name="msg_play_without_checking_files" formatted="false">"不检测完整性启动"</string>
+    <string name="msg_skip_game_file_checks_once" formatted="false">"仅跳过本次游戏文件检查"</string>
+    <string name="msg_back_to_instances" formatted="false">"返回实例管理"</string>
+    <string name="msg_back_to_home" formatted="false">"返回首页"</string>
+    <string name="msg_back_to_launcher_settings" formatted="false">"返回启动器设置"</string>
+    <string name="msg_close" formatted="false">"关闭"</string>
+    <string name="msg_coming_soon" formatted="false">"待开放"</string>
+    <string name="msg_home" formatted="false">"首页"</string>
+    <string name="msg_instances" formatted="false">"实例管理"</string>
+    <string name="msg_mods" formatted="false">"模组管理"</string>
+    <string name="msg_touch_controls" formatted="false">"触屏布局"</string>
+    <string name="msg_manage_instances" formatted="false">"前往实例管理"</string>
+    <string name="msg_cannot_restore_resolution_check_available_storage" formatted="false">"无法恢复游戏分辨率，请检查存储空间"</string>
+    <string name="msg_create_instance" formatted="false">"创建实例"</string>
+    <string name="msg_change_version_and_loaders" formatted="false">"更换版本与加载器"</string>
+    <string name="msg_change" formatted="false">"更换"</string>
+    <string name="msg_change_game_version" formatted="false">"更换游戏版本"</string>
+    <string name="msg_instance_folder_name" formatted="false">"实例文件夹名称"</string>
+    <string name="msg_leave_blank_to_name_automatically" formatted="false">"留空自动命名"</string>
+    <string name="msg_keep_folder" formatted="false">"保留文件夹  ·  "</string>
+    <string name="msg_mod_loaders" formatted="false">"模组加载器"</string>
+    <string name="msg_import_jar" formatted="false">"导入 JAR"</string>
+    <string name="msg_import_loader_jar" formatted="false">"导入加载器 JAR"</string>
+    <string name="msg_file_picker_unavailable" formatted="false">"没有可用的文件选择器"</string>
+    <string name="msg_leave_loaders_empty_for_vanilla_tap_the" formatted="false">"不选加载器即安装原版。点版本右侧的下载图标可单独保存 JAR。"</string>
+    <string name="msg_vanilla_199" formatted="false">"原版"</string>
+    <string name="msg_changes_apply_after_confirmation_back_up_your" formatted="false">"仅在确认后修改。请先备份重要存档。"</string>
+    <string name="msg_automatic_201" formatted="false">"自动命名  ·  "</string>
+    <string name="msg_a_separate_game_folder_will_be_created" formatted="false">"将新建独立的游戏目录"</string>
+    <string name="msg_apply_changes" formatted="false">"确认修改"</string>
+    <string name="msg_install_vanilla" formatted="false">"安装原版"</string>
+    <string name="msg_install_instance" formatted="false">"安装实例"</string>
+    <string name="msg_optional" formatted="false">"  ·  可选"</string>
+    <string name="msg_tap_to_retry" formatted="false">"加载失败，点按重试"</string>
+    <string name="msg_checking" formatted="false">"正在查询…"</string>
+    <string name="msg_unavailable_for_this_version" formatted="false">"此版本不可用"</string>
+    <string name="msg_versions" formatted="false">" 个版本"</string>
+    <string name="msg_install_as_a_mod" formatted="false">"作为模组安装"</string>
+    <string name="msg_mod" formatted="false">"  ·  模组"</string>
+    <string name="msg_remove" formatted="false">"移除 "</string>
+    <string name="msg_other_loaders" formatted="false">"其他加载器"</string>
+    <string name="msg_checking_215" formatted="false">"查询中…"</string>
+    <string name="msg_failed_retry" formatted="false">"加载失败 · 重试"</string>
+    <string name="msg_no_versions_available" formatted="false">"暂无可用版本"</string>
+    <string name="msg_retry" formatted="false">"重新查询 "</string>
+    <string name="msg_ncombining_optifine_with_other_loaders_is_not" formatted="false">"\n不建议一起安装 OptiFine 和其他加载器"</string>
+    <string name="msg_search" formatted="false">"搜索 "</string>
+    <string name="msg_versions_221" formatted="false">" 版本"</string>
+    <string name="msg_combination_not_recommended" formatted="false">"不建议一起安装"</string>
+    <string name="msg_requires_forge" formatted="false">"对应 Forge "</string>
+    <string name="msg_download" formatted="false">"单独下载 "</string>
+    <string name="msg_load_more" formatted="false">"加载更多"</string>
+    <string name="msg_no_matching_versions" formatted="false">"没有匹配的版本"</string>
+    <string name="msg_folder" formatted="false">"文件夹  ·  "</string>
+    <string name="msg_n_nthe_folder_name_stays_the_same" formatted="false">"\n\n文件夹名称不变。切换或降级前请备份存档，并确认已有模组兼容。"</string>
+    <string name="msg_n_nloaders_run_third_party_code_install" formatted="false">"\n\n加载器会运行第三方代码。请仅安装可信组件。"</string>
+    <string name="msg_compatibility_warning" formatted="false">"兼容性提醒"</string>
+    <string name="msg_confirm_installation" formatted="false">"确认安装"</string>
+    <string name="msg_confirm_changes" formatted="false">"确认更换版本"</string>
+    <string name="msg_install_anyway" formatted="false">"仍要安装"</string>
+    <string name="msg_install" formatted="false">"安装"</string>
+    <string name="msg_no_file_picker_found" formatted="false">"未找到文件选择器"</string>
+    <string name="msg_invalid_jar" formatted="false">"无效 JAR"</string>
+    <string name="msg_cannot_write_file" formatted="false">"无法写入文件"</string>
+    <string name="msg_jar_saved" formatted="false">"JAR 已保存"</string>
+    <string name="msg_identify_jar" formatted="false">"识别 JAR"</string>
+    <string name="msg_cannot_open_file" formatted="false">"无法打开文件"</string>
+    <string name="msg_this_jar_requires_minecraft" formatted="false">"此 JAR 对应 Minecraft "</string>
+    <string name="msg_change_the_game_version_first" formatted="false">"，请先切换游戏版本"</string>
+    <string name="msg_select_fabric_first" formatted="false">"请先选择 Fabric"</string>
+    <string name="msg_loader_unavailable_for_this_version" formatted="false">"该加载器不支持当前版本"</string>
+    <string name="msg_generic_installer_choose_a_version_to_install" formatted="false">"通用安装器，请选择要安装的版本"</string>
+    <string name="msg_checking_246" formatted="false">"核对 "</string>
+    <string name="msg_against_published_files" formatted="false">" 与发布文件"</string>
+    <string name="msg_jar_does_not_match_a_published_release" formatted="false">"无法匹配此 JAR 与上游发布版本"</string>
+    <string name="msg_modified" formatted="false">"修改过"</string>
+    <string name="msg_default" formatted="false">"默认"</string>
+    <string name="msg_separator_251" formatted="false">"（"</string>
+    <string name="msg_separator_252" formatted="false">"） · "</string>
+    <string name="msg_unsupported_runtime_combination" formatted="false">"当前版本不支持该运行组合"</string>
+    <string name="msg_could_not_import_instances_check_available_storage" formatted="false">"导入旧实例失败，请检查存储空间"</string>
+    <string name="msg_preparing" formatted="false">"正在准备…"</string>
+    <string name="msg_task_incomplete" formatted="false">"任务未完成"</string>
+    <string name="msg_n_nverified_files_were_kept_for_the" formatted="false">"\n\n已校验的文件会保留，重试时可复用。"</string>
+    <string name="msg_retry_258" formatted="false">"重试"</string>
+    <string name="msg_install_online" formatted="false">"在线安装游戏"</string>
+    <string name="msg_select_minecraft_and_mod_loaders" formatted="false">"选择 Minecraft 版本与加载器"</string>
+    <string name="msg_installed_261" formatted="false">"已安装  ·  "</string>
+    <string name="msg_no_instances_yet_install_a_game_to" formatted="false">"还没有实例，请先在线安装游戏。"</string>
+    <string name="msg_instance_details" formatted="false">"实例详情"</string>
+    <string name="msg_rename_folder" formatted="false">"重命名文件夹"</string>
+    <string name="msg_keep_the_folder_and_worlds" formatted="false">"保留文件夹和存档"</string>
+    <string name="msg_runtime_settings" formatted="false">"运行设置"</string>
+    <string name="msg_java_runtime" formatted="false">"Java 运行环境"</string>
+    <string name="msg_renderer" formatted="false">"渲染器"</string>
+    <string name="msg_fixed" formatted="false">"（固定）"</string>
+    <string name="msg_check_and_repair" formatted="false">"检查与修复"</string>
+    <string name="msg_verify_game_files" formatted="false">"检查游戏完整性"</string>
+    <string name="msg_restore_metadata_and_verify_files" formatted="false">"恢复版本描述并重新校验"</string>
+    <string name="msg_client_libraries_and_assets" formatted="false">"客户端、依赖库和资源文件"</string>
+    <string name="msg_requires_at_least_java" formatted="false">"此版本至少需要 Java "</string>
+    <string name="msg_recommended_277" formatted="false">"默认推荐"</string>
+    <string name="msg_select_java_runtime" formatted="false">"选择 Java 运行环境"</string>
+    <string name="msg_select_renderer" formatted="false">"选择渲染器"</string>
+    <string name="msg_fetch_game_versions" formatted="false">"获取游戏版本"</string>
+    <string name="msg_connecting_to_mojang" formatted="false">"连接 Mojang 版本服务…"</string>
+    <string name="msg_cannot_fetch_official_versions_check_your_network" formatted="false">"无法获取官方版本列表，请检查网络。"</string>
+    <string name="msg_install_online_283" formatted="false">"在线安装"</string>
+    <string name="msg_search_versions_e_g_1_20" formatted="false">"搜索版本号，例如 1.20"</string>
+    <string name="msg_releases" formatted="false">"正式版"</string>
+    <string name="msg_snapshots" formatted="false">"快照"</string>
+    <string name="msg_refresh_287" formatted="false">"刷新"</string>
+    <string name="msg_series" formatted="false">" 系列"</string>
+    <string name="msg_versions_latest" formatted="false">" 个版本  ·  最新 "</string>
+    <string name="msg_cached_list" formatted="false">"离线列表"</string>
+    <string name="msg_official_list" formatted="false">"官方列表"</string>
+    <string name="msg_series_292" formatted="false">" 个系列"</string>
+    <string name="msg_install_293" formatted="false">"安装 "</string>
+    <string name="msg_installed_and_selected" formatted="false">" 已安装并选中"</string>
+    <string name="msg_version_updated_folder_name_unchanged" formatted="false">"版本已更新，文件夹名保持不变"</string>
+    <string name="msg_metadata_repair_needed" formatted="false">"需要修复版本描述"</string>
+    <string name="msg_has_invalid_version_metadata_download_and_verify" formatted="false">" 缺少有效的版本描述，无法安全生成启动参数。是否重新获取并校验？"</string>
+    <string name="msg_repair" formatted="false">"修复"</string>
+    <string name="msg_restore" formatted="false">"恢复 "</string>
+    <string name="msg_repair_complete" formatted="false">"修复完成"</string>
+    <string name="msg_verify_instance" formatted="false">"检查实例  "</string>
+    <string name="msg_pre_launch_check" formatted="false">"启动前检查  "</string>
+    <string name="msg_loader_repair_needed" formatted="false">"加载器需要修复"</string>
+    <string name="msg_reinstall_the_current_components_and_keep_the" formatted="false">"按当前配置重新安装组件，保留实例文件夹。"</string>
+    <string name="msg_repair_loaders" formatted="false">"修复加载器"</string>
+    <string name="msg_all_files_verified" formatted="false">"  ·  文件完整"</string>
+    <string name="msg_repair_308" formatted="false">"修复 "</string>
+    <string name="msg_repaired_and_verified" formatted="false">" 已完成修复和复检"</string>
+    <string name="msg_example" formatted="false">"例如 "</string>
+    <string name="msg_missing_files" formatted="false">"  ·  文件不完整"</string>
+    <string name="msg_repair_files" formatted="false">"修复文件"</string>
+    <string name="msg_repair_and_play" formatted="false">"修复并启动"</string>
+    <string name="msg_launching_anyway_may_cause_crashes_or_missing" formatted="false">"强行进入可能导致闪退或资源缺失。"</string>
+    <string name="msg_play_anyway" formatted="false">"强行进入"</string>
+    <string name="msg_current_version" formatted="false">"  ·  当前版本"</string>
+    <string name="msg_selected" formatted="false">"，当前实例"</string>
+    <string name="msg_enter_a_folder_name" formatted="false">"输入文件夹名称"</string>
+    <string name="msg_worlds_and_settings_move_with_this_folder" formatted="false">"存档和设置会随文件夹一起移动。"</string>
+    <string name="msg_save" formatted="false">"保存"</string>
+    <string name="msg_unrecognized_jar_select_a_supported_loader_or" formatted="false">"无法识别这个 JAR，请选择支持的加载器安装包或本体"</string>
+    <string name="msg_the_launcher_interface_closed_unexpectedly" formatted="false">"启动器界面意外退出"</string>
+    <string name="msg_combination_not_recommended_recent_optifine_builds_and" formatted="false">"不建议一起安装。高版本 OptiFine 与 "</string>
+    <string name="msg_may_conflict_causing_crashes_or_visual_glitches" formatted="false">" 可能不兼容，导致闪退或画面异常。"</string>
+    <string name="msg_choose_one_version_per_component" formatted="false">"每个组件只能选择一个版本"</string>
+    <string name="msg_fabric_api_requires_fabric" formatted="false">"Fabric API 需要先选择 Fabric"</string>
+    <string name="msg_and" formatted="false">" 与 "</string>
+    <string name="msg_cannot_run_together" formatted="false">" 不能同时加载"</string>
+    <string name="msg_cannot_be_combined_directly_with_the_selected" formatted="false">" 与所选组件不能直接组合"</string>
+    <string name="msg_no_compatible_forge_version_declared_for_this" formatted="false">"该 OptiFine 未声明兼容的 Forge 版本"</string>
+    <string name="msg_this_optifine_build_requires_forge" formatted="false">"该 OptiFine 对应 Forge "</string>
+    <string name="msg_choose_the_matching_version" formatted="false">"，请改选匹配版本"</string>
+    <string name="msg_liteloader_is_not_available_for_this_game" formatted="false">"该版本不支持 LiteLoader"</string>
+    <string name="msg_file_too_large" formatted="false">"文件过大"</string>
+    <string name="msg_unverified_source" formatted="false">"无法验证来源 "</string>
+    <string name="msg_invalid_mirror_address" formatted="false">"镜像地址无效"</string>
+    <string name="msg_too_many_redirects" formatted="false">"下载重定向次数过多"</string>
+    <string name="msg_verification_failed" formatted="false">"校验不通过 "</string>
+    <string name="msg_invalid_dependency" formatted="false">"无效依赖 "</string>
+    <string name="msg_invalid_library_path_340" formatted="false">"依赖路径异常"</string>
+    <string name="msg_diagnostics" formatted="false">"诊断"</string>
+    <string name="msg_logs" formatted="false">"日志"</string>
+    <string name="msg_minecraft_and_launcher" formatted="false">"Minecraft 和启动器"</string>
+    <string name="msg_crash_history" formatted="false">"报错历史"</string>
+    <string name="msg_review_and_share_recent_reports" formatted="false">"查看与分享最近的报错"</string>
+    <string name="msg_test_crash" formatted="false">"测试崩溃"</string>
+    <string name="msg_trigger_a_test_error_and_return_home" formatted="false">"触发一次测试报错并返回首页"</string>
+    <string name="msg_about" formatted="false">"关于启动器"</string>
+    <string name="msg_system_default" formatted="false">"跟随系统"</string>
+    <string name="msg_separator_350" formatted="false">"简体中文"</string>
+    <string name="msg_language" formatted="false">"语言"</string>
+    <string name="msg_minecraft_log" formatted="false">"Minecraft 日志"</string>
+    <string name="msg_latest_game_startup_and_runtime_log" formatted="false">"最近一次游戏的启动和运行记录"</string>
+    <string name="msg_launcher_log" formatted="false">"启动器日志"</string>
+    <string name="msg_startup_installation_and_errors" formatted="false">"启动、安装和异常记录"</string>
+    <string name="msg_no_crash_reports_yet" formatted="false">"暂无报错记录"</string>
+    <string name="msg_game_crash" formatted="false">"游戏异常"</string>
+    <string name="msg_launcher_crash" formatted="false">"启动器异常"</string>
+    <string name="msg_see_crash_history" formatted="false">"请查看报错历史"</string>
+    <string name="msg_crash_report" formatted="false">"报错详情"</string>
+    <string name="msg_reading" formatted="false">"正在读取…"</string>
+    <string name="msg_no_log_yet" formatted="false">"暂无日志"</string>
+    <string name="msg_check_for_personal_information_before_sharing" formatted="false">"分享前请检查是否包含个人信息。"</string>
+    <string name="msg_save_txt" formatted="false">"保存 TXT"</string>
+    <string name="msg_share_txt" formatted="false">"分享 TXT"</string>
+    <string name="msg_cannot_save_file" formatted="false">"无法保存文件"</string>
+    <string name="msg_txt_saved" formatted="false">"TXT 已保存"</string>
+    <string name="msg_cannot_share_file" formatted="false">"无法分享文件"</string>
+    <string name="msg_allocation_mode" formatted="false">"分配模式"</string>
+    <string name="msg_manual_371" formatted="false">"手动设置"</string>
+    <string name="msg_java_heap_limit_in_mb" formatted="false">"Java 内存上限，单位 MB"</string>
+    <string name="msg_available_memory" formatted="false">"可用内存"</string>
+    <string name="msg_changes_are_saved_automatically_and_apply_on" formatted="false">"设置自动保存，下次启动游戏时生效。"</string>
+    <string name="msg_increase_375" formatted="false">"增加"</string>
+    <string name="msg_decrease_376" formatted="false">"减少"</string>
+    <string name="msg_low_available_memory_close_other_apps_first" formatted="false">"可用内存偏低，建议先关闭其他应用。"</string>
+    <string name="msg_high_allocation_android_may_close_the_game" formatted="false">"当前设置偏高，游戏可能被系统关闭。"</string>
+    <string name="msg_low_allocation_may_cause_stuttering_or_startup" formatted="false">"内存较少，游戏可能卡顿或启动失败。"</string>
+    <string name="msg_java_heap_limit" formatted="false">"Java 内存上限"</string>
+    <string name="msg_estimated_limit" formatted="false">"预计内存上限"</string>
+    <string name="msg_128_mb_steps_up_to" formatted="false">"每次调节 128 MB，最高 "</string>
+    <string name="msg_mb" formatted="false">" MB。"</string>
+    <string name="msg_adjusts_the_java_heap_limit_on_each" formatted="false">"每次启动时，根据可用内存和游戏版本自动调整 Java 内存上限。"</string>
+    <string name="msg_invalid_version_data_repair_this_instance" formatted="false">"版本信息异常，请在实例管理中修复。"</string>
+    <string name="msg_cannot_read_options_txt" formatted="false">"无法读取实例的 options.txt"</string>
+    <string name="msg_preparing_to_launch" formatted="false">"准备启动"</string>
+    <string name="msg_return_to_launcher" formatted="false">"返回版本选择？"</string>
+    <string name="msg_the_game_process_will_end_save_and" formatted="false">"这会结束当前游戏进程。如果已进入世界，请先在游戏内保存并退出。"</string>
+    <string name="msg_send_esc" formatted="false">"发送 Esc"</string>
+    <string name="msg_return" formatted="false">"返回选版页"</string>
+    <string name="msg_verifying_java" formatted="false">"校验 Java "</string>
+    <string name="msg_and_graphics_components" formatted="false">" 和渲染组件"</string>
+    <string name="msg_installing_or_repairing_java" formatted="false">"正在安装或修复 Java "</string>
+    <string name="msg_preparing_launch_arguments" formatted="false">"准备游戏启动参数"</string>
+    <string name="msg_lwjgl_components_missing" formatted="false">"缺少 LWJGL 组件"</string>
+    <string name="msg_starting_java" formatted="false">"启动 Java "</string>
+    <string name="msg_session_expired_sign_in_again_398" formatted="false">"会话已失效，请返回重新登录。"</string>
+    <string name="msg_missing_installer_entry" formatted="false">"安装包缺少 "</string>
+    <string name="msg_missing" formatted="false">"缺少 "</string>
+    <string name="msg_download_401" formatted="false">"下载 "</string>
+    <string name="msg_empty_jar" formatted="false">"空 JAR"</string>
+    <string name="msg_invalid_fabric_api_archive" formatted="false">"无法识别 Fabric API"</string>
+    <string name="msg_this_fabric_api_requires_fabric" formatted="false">"此 Fabric API 要求 Fabric "</string>
+    <string name="msg_or_later_selected" formatted="false">" 或更高版本，当前选择了 "</string>
+    <string name="msg_missing_component" formatted="false">"缺少组件 "</string>
+    <string name="msg_unsupported_loader_entry_point" formatted="false">"不支持此加载入口"</string>
+    <string name="msg_labymod_version_mismatch" formatted="false">"LabyMod 版本不匹配"</string>
+    <string name="msg_applying_optifine_client_patch" formatted="false">"应用 OptiFine 客户端补丁"</string>
+    <string name="msg_incomplete_optifine_patch" formatted="false">"OptiFine 补丁不完整"</string>
+    <string name="msg_invalid_processor_entry_point" formatted="false">"处理器没有有效入口"</string>
+    <string name="msg_installer_processor_timed_out" formatted="false">"安装处理器超时"</string>
+    <string name="msg_failed" formatted="false">" 处理失败 "</string>
+    <string name="msg_corrupt_instance_record" formatted="false">"实例记录损坏 "</string>
+    <string name="msg_folder_name_is_empty_too_long_or" formatted="false">"文件夹名为空、过长或含有非法字符"</string>
+    <string name="msg_folder_name_already_in_use" formatted="false">"此文件夹名称已被使用"</string>
+    <string name="msg_folder_conflict_existing_files_were_preserved" formatted="false">"目录冲突，未覆盖原文件"</string>
+    <string name="msg_the_game_process_ended_without_an_exit" formatted="false">"游戏进程意外退出，未返回退出码"</string>
+    <string name="msg_game_exited_with_code" formatted="false">"游戏异常退出，退出码 "</string>
+    <string name="msg_options_txt_is_too_large" formatted="false">"options.txt 过大"</string>
+    <string name="msg_restore_the_game_resolution_first" formatted="false">"请先恢复游戏分辨率"</string>
+    <string name="msg_cannot_read_previous_resolution" formatted="false">"无法读取上次分辨率"</string>
+    <string name="msg_language_files" formatted="false">"语言文件"</string>
+    <string name="msg_game_sounds" formatted="false">"游戏音效"</string>
+    <string name="msg_fonts_and_other_assets" formatted="false">"字体和其他资源"</string>
+    <string name="msg_asset_check" formatted="false">"  ·  资源检查"</string>
+    <string name="msg_get_languages_and_sounds" formatted="false">"补齐语言和音效"</string>
+    <string name="msg_repair_asset_index" formatted="false">"修复资源索引"</string>
+    <string name="msg_downloading_and_verifying_the_asset_index" formatted="false">"正在下载并校验资源索引…"</string>
+    <string name="msg_index_repair_failed" formatted="false">"修复索引失败  "</string>
+    <string name="msg_checking_asset_index" formatted="false">"正在检查资源索引…"</string>
+    <string name="msg_asset_index_missing_or_damaged_local_assets" formatted="false">"资源索引缺失或损坏。修复后将自动检查本地资源。"</string>
+    <string name="msg_invalid_asset_index" formatted="false">"资源索引格式错误"</string>
+    <string name="msg_verifying" formatted="false">"正在校验  "</string>
+    <string name="msg_download_438" formatted="false">"可补齐 "</string>
+    <string name="msg_files_about" formatted="false">" 个文件，约 "</string>
+    <string name="msg_verification_failed_441" formatted="false">"校验失败  "</string>
+    <string name="msg_downloading_missing_files_close_this_window_to" formatted="false">"正在补齐资源，关闭窗口可停止。"</string>
+    <string name="msg_downloading_443" formatted="false">"正在补齐  "</string>
+    <string name="msg_failed_444" formatted="false">"     失败 "</string>
+    <string name="msg_inventory" formatted="false">"背包"</string>
+    <string name="msg_sprint" formatted="false">"疾跑"</string>
+    <string name="msg_sneak" formatted="false">"潜行"</string>
+    <string name="msg_attack" formatted="false">"攻击"</string>
+    <string name="msg_use" formatted="false">"使用"</string>
+    <string name="msg_jump" formatted="false">"跳跃"</string>
+    <string name="msg_edit_username" formatted="false">"编辑用户名"</string>
+    <string name="msg_add_offline_player" formatted="false">"＋  添加离线用户"</string>
+    <string name="msg_sign_in_or_manage_authorization" formatted="false">"登录或管理授权"</string>
+    <string name="msg_username" formatted="false">"用户名"</string>
+    <string name="msg_use_3_16_letters_digits_or_underscores" formatted="false">"使用 3–16 位英文字母、数字或下划线"</string>
+    <string name="msg_add_offline_player_456" formatted="false">"添加离线用户"</string>
+    <string name="msg_save_and_switch" formatted="false">"保存并切换"</string>
+    <string name="msg_username_already_exists_names_are_case_insensitive" formatted="false">"用户名已存在，不区分大小写"</string>
+    <string name="msg_invalid_file_path" formatted="false">"文件路径无效"</string>
+    <string name="msg_file_outside_allowed_directory" formatted="false">"文件路径越界"</string>
+    <string name="msg_invalid_download_manifest" formatted="false">"下载清单格式错误"</string>
+    <string name="msg_invalid_download_url" formatted="false">"下载地址无效"</string>
+    <string name="msg_missing_asset_index" formatted="false">"清单缺少资源索引 "</string>
+    <string name="msg_invalid_checksum" formatted="false">"校验值无效"</string>
+    <string name="msg_file_verification_failed" formatted="false">"文件校验失败"</string>
+    <string name="msg_damaged_java_manifest" formatted="false">"Java 清单损坏"</string>
+    <string name="msg_empty_java_manifest" formatted="false">"Java 清单为空"</string>
+    <string name="msg_missing_java_component" formatted="false">"Java 组件缺失 "</string>
+    <string name="arg_title" formatted="false">"启动参数"</string>
+    <string name="arg_caption" formatted="false">"JVM 和 Minecraft 游戏参数"</string>
+    <string name="arg_jvm" formatted="false">"JVM 参数"</string>
+    <string name="arg_game" formatted="false">"Minecraft 游戏参数"</string>
+    <string name="arg_help" formatted="false">"用空格或换行分隔参数，含空格的值用引号包住。仅对当前实例生效，请只使用可信参数。"</string>
+    <string name="arg_clear" formatted="false">"清空"</string>
+    <string name="arg_unclosed" formatted="false">"引号未闭合"</string>
+    <string name="arg_too_long" formatted="false">"每个输入框最多 16384 个字符"</string>
+    <string name="arg_invalid" formatted="false">"含无效字符"</string>
+    <string name="arg_reserved" formatted="false">"由启动器管理，请移除 "</string>
+    <string name="arg_jvm_flag" formatted="false">"JVM 选项须以短横线开头，请检查空格和引号"</string>
+    <string name="arg_value" formatted="false">"请为此选项提供值 "</string>
+    <string name="april14" formatted="false">"愚人节"</string>
+    <string name="old14" formatted="false">"早期"</string>
+    <string name="extra14" formatted="false">"App 特供"</string>
+    <string name="unlisted14" formatted="false">"App 特供来自 zkitefly 社区归档，非官方列表。早期版本兼容性仍在测试。"</string>
+    <string name="remove14" formatted="false">"删除实例"</string>
+    <string name="worlds14" formatted="false">"将永久删除所有玩家在此实例中的存档、模组和设置。其他实例和共享资源会保留。"</string>
+    <string name="delete14" formatted="false">"删除"</string>
+    <string name="deletefail14" formatted="false">"部分文件未删除"</string>
+    <string name="batch14" formatted="false">"批量删除"</string>
+    <string name="permanent14" formatted="false">"所选文件将永久删除，无法恢复。"</string>
+    <string name="all14" formatted="false">"全选 / 取消"</string>
+    <string name="sources14" formatted="false">"下载源"</string>
+    <string name="official14" formatted="false">"官方源"</string>
+    <string name="auto14" formatted="false">"自动切换"</string>
+    <string name="routes14" formatted="false">"自动模式在超时或持续低速时切换。没有镜像的组件使用原站，OptiFine 和 LiteLoader 使用 BMCLAPI 目录。"</string>
+    <string name="wall14" formatted="false">"首页背景"</string>
+    <string name="daily14" formatted="false">"跟随时间"</string>
+    <string name="cover14" formatted="false">"等比填满"</string>
+    <string name="stretch14" formatted="false">"拉伸填满"</string>
+    <string name="crop14" formatted="false">"手动裁切"</string>
+    <string name="drag14" formatted="false">"拖动定位，双指缩放"</string>
+    <string name="imgerr14" formatted="false">"无法读取图片"</string>
+    <string name="pic14" formatted="false">"选择图片"</string>
+    <string name="sheet14" formatted="false">"收起或展开启动卡片"</string>
+    <string name="runtime14" formatted="false">"需要运行组件"</string>
+    <string name="import14" formatted="false">"导入 ZIP"</string>
+    <string name="fetch14" formatted="false">"从 GitHub 下载"</string>
+    <string name="badzip14" formatted="false">"组件包校验失败，请检查版本与文件是否完整。"</string>
+    <string name="repo14" formatted="false">"GitHub 资源仓库"</string>
+    <string name="needrepo14" formatted="false">"请填写发布运行组件的公开 GitHub 仓库，格式为 owner/repository。也可以直接导入 ZIP。"</string>
+    <string name="ready14" formatted="false">"安装完成，请继续"</string>
+    <string name="runtimehint14" formatted="false">"可导入上方同名 ZIP，或直接从 GitHub 下载。建议连接 Wi-Fi，直连失败时可能需要额外下载上游安装包（约 322 MB）。"</string>
+    <string name="ui_language14" formatted="false">"zh-CN"</string>
+    <string name="realms14" formatted="false">"离线用户可以打开支持离线模式的多人游戏菜单。加入 Realms 或需要验证身份的服务器请先登录微软账号。"</string>
+    <string name="history14" formatted="false">"启动失败，检查报错历史"</string>
+    <string name="boot14" formatted="false">"游戏准备阶段失败"</string>
+    <string name="hide_home" formatted="false">"隐藏主页界面"</string>
+    <string name="show_home" formatted="false">"显示主页界面"</string>
+    <string name="file_types" formatted="false">"仅支持以下后缀 · "</string>
+    <string name="project_home">项目主页</string>
+    <string name="project_feedback">问题反馈</string>
+    <string name="open_projects" formatted="false">"第三方开源项目"</string>
+    <string name="open_failed" formatted="false">"无法打开项目链接"</string>
+    <string name="checked_local" formatted="false">" · 校验完成"</string>
+    <string name="local_only" formatted="false">"\n部分可选文件需在本地补齐，不影响启动。"</string>
+    <string name="swipe_up">上滑展开</string>
+    <string name="offline_limits">离线账号可用于单人游戏和允许离线登录的服务器，无法加入 Realms。</string>
+</resources>

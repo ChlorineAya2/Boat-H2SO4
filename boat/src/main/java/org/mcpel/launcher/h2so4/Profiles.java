@@ -1,0 +1,150 @@
+package org.mcpel.launcher.h2so4;
+
+import java.util.*;
+import java.io.*;
+import java.nio.file.*;
+import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
+import org.json.*;
+import static org.mcpel.launcher.h2so4.GameStore.*;
+
+final class Profiles {
+    final GameStore store;
+    final File dir;
+    final Map<String,Profile> all=new LinkedHashMap<>();
+    static final class Profile {
+        final String key,folder,base,pack;
+        final List<Loaders.Choice> parts;
+        final String initialLanguage;
+        final LaunchExtras extras;
+        Profile(String key,String folder,String base,String pack,List<Loaders.Choice> parts)throws Exception{
+            this(key,folder,base,pack,parts,"",LaunchExtras.EMPTY);
+        }
+        Profile(String key,String folder,String base,String pack,List<Loaders.Choice> parts,String initialLanguage,LaunchExtras extras)throws Exception{
+            this.initialLanguage=initialLanguage;this.extras=extras;
+            this.key=safe(key);this.folder=name(folder);this.base=safe(base);
+            this.pack=pack.isEmpty()?"":safe(pack);this.parts=new ArrayList<>(parts);
+        }
+        String title(){return Loaders.label(base,parts);}
+        JSONObject encode()throws Exception{
+            JSONArray a=new JSONArray();
+            for(Loaders.Choice c:parts)a.put(c.json());
+            return new JSONObject().put("folder",folder).put("base",base).put("pack",pack).put("parts",a)
+                .put("initialLanguage",initialLanguage).put("jvmArgs",extras.jvm).put("gameArgs",extras.game);
+        }
+        static Profile decode(String key,JSONObject o)throws Exception{
+            List<Loaders.Choice> list=new ArrayList<>();JSONArray a=o.getJSONArray("parts");
+            for(int i=0;i<a.length();i++)list.add(new Loaders.Choice(a.getJSONObject(i)));
+            return new Profile(key,o.getString("folder"),o.getString("base"),o.getString("pack"),list,
+                o.optString("initialLanguage",""),new LaunchExtras(o.optString("jvmArgs",""),o.optString("gameArgs","")));
+        }
+    }
+    Profiles(GameStore s){store=s;dir=new File(s.root,"catalog/profiles");}
+    File file(String key)throws IOException{return VerifiedFiles.child(dir,safe(key)+".json");}
+    Profile get(String key)throws Exception{return Profile.decode(key,new JSONObject(read(file(key))));}
+    void publish(Profile p)throws Exception{save(file(p.key),p.encode().toString());}
+    void open()throws Exception{
+        File done=new File(dir,"migrated");
+        if(!done.exists()){
+            for(String key:store.installed())if(!file(key).exists())publish(new Profile(key,key,key,"",Collections.emptyList()));
+            save(done,"1");
+        }
+        File[] list=dir.listFiles();if(list==null)return;
+        Arrays.sort(list,Comparator.comparingLong(File::lastModified).reversed());
+        for(File f:list)if(f.getName().endsWith(".json")){
+            String k=f.getName().substring(0,f.getName().length()-5);
+            try{all.put(k,get(k));}catch(Exception e){throw new IOException(Language.get("msg_corrupt_instance_record")+k,e);}
+        }
+        File pending=new File(dir,"rename");
+        if(pending.exists()){
+            JSONObject op=new JSONObject(read(pending));Profile p=all.get(op.getString("id"));
+            if(p!=null&&p.folder.equals(op.getString("old")))moveAll(name(op.getString("new")),p.folder);
+            Files.delete(pending.toPath());
+        }
+    }
+    static String name(String input)throws IOException{
+        String s=Normalizer.normalize(input.trim(),Normalizer.Form.NFC);
+        if(s.isEmpty()||s.startsWith(".")||s.endsWith(".")||s.matches(".*[\\\\/:*?\"<>|\\p{Cntrl}].*")||
+            s.chars().anyMatch(Character::isISOControl)||s.getBytes(StandardCharsets.UTF_8).length>220)
+            throw new IOException(Language.get("msg_folder_name_is_empty_too_long_or"));
+        return s;
+    }
+    List<File> parents(){
+        List<File> dirs=new ArrayList<>();dirs.add(new File(store.root,"instances"));
+        File[] players=new File(store.root,"players").listFiles();
+        if(players!=null)for(File f:players)if(f.isDirectory()&&f.getName().matches("(?i)[a-f0-9]{32}"))dirs.add(f);
+        return dirs;
+    }
+    boolean used(String folder){
+        for(Profile p:all.values())if(folder.equalsIgnoreCase(p.folder))return true;
+        for(File dir:parents())if(new File(dir,folder).exists())return true;
+        return false;
+    }
+    String available(String input,String auto)throws IOException{
+        boolean empty=input.trim().isEmpty();
+        String first=name(empty?auto:input),s=first;
+        for(int i=1;used(s);i++){
+            if(!empty)throw new IOException(Language.get("msg_folder_name_already_in_use"));
+            s=name(first+"-"+i);
+        }
+        return s;
+    }
+    void moveAll(String from,String to)throws Exception{
+        for(File dir:parents()){
+            File old=new File(dir,from),next=new File(dir,to);
+            if(!old.exists())continue;
+            if(!old.isDirectory()||Files.isSymbolicLink(old.toPath())||next.exists())throw new IOException(Language.get("msg_folder_conflict_existing_files_were_preserved"));
+            Files.move(old.toPath(),next.toPath(),StandardCopyOption.ATOMIC_MOVE);
+        }
+    }
+    Profile rename(Profile old,String input)throws Exception{
+        String folder=name(input);
+        if(folder.equals(old.folder))return old;
+        available(folder,"");
+        Profile next=new Profile(old.key,folder,old.base,old.pack,old.parts,old.initialLanguage,old.extras);
+        File op=new File(dir,"rename");
+        save(op,new JSONObject().put("old",old.folder).put("new",folder).put("id",old.key).toString());
+        try{moveAll(old.folder,folder);publish(next);}
+        catch(Exception ex){moveAll(folder,old.folder);op.delete();throw ex;}
+        op.delete();all.put(old.key,next);return next;
+    }
+    Profile commit(Profile old,String name,String base,String pack,List<Loaders.Choice> parts)throws Exception{
+        return commit(old,name,base,pack,parts,"");
+    }
+    void delete(String key)throws Exception{
+        Profile p=get(key);
+        for(Profile other:all.values())if(!other.key.equals(key)&&p.folder.equalsIgnoreCase(other.folder))
+            throw new IOException(Language.get("msg_folder_conflict_existing_files_were_preserved"));
+        List<File> targets=new ArrayList<>();
+        for(File parent:parents()){
+            File folder=VerifiedFiles.child(parent,p.folder);
+            if(!folder.getCanonicalFile().equals(folder.getAbsoluteFile().toPath().normalize().toFile())||
+                    Files.isSymbolicLink(folder.toPath()))throw new IOException(Language.get("msg_invalid_file_path"));
+            if(folder.exists())targets.add(folder);
+        }
+        for(File folder:targets){
+            ModPack.remove(folder);
+            if(folder.exists())throw new IOException(Language.get("deletefail14"));
+        }
+        Files.delete(file(key).toPath());
+        if(!p.pack.isEmpty()&&all.values().stream().noneMatch(q->!q.key.equals(key)&&p.pack.equals(q.pack))){
+            File pack=VerifiedFiles.child(store.root,"packs/"+p.pack);
+            if(!Files.isSymbolicLink(pack.getParentFile().toPath()))ModPack.remove(pack);
+        }
+    }
+    void configure(String key,LaunchExtras extras)throws Exception{
+        extras.validate();
+        Profile p=get(key);
+        Profile next=new Profile(p.key,p.folder,p.base,p.pack,p.parts,p.initialLanguage,extras);
+        publish(next);all.put(key,next);
+    }
+    Profile commit(Profile old,String name,String base,String pack,List<Loaders.Choice> parts,String language)throws Exception{
+        String folder=old==null?available(name,Loaders.label(base,parts)):old.folder;
+        Profile p=new Profile(old==null?UUID.randomUUID().toString():old.key,folder,base,pack,parts,
+            old==null?language:old.initialLanguage,old==null?LaunchExtras.EMPTY:old.extras);
+        File game=new File(store.root,"instances/"+folder);
+        if(old==null){Files.createDirectories(game.getParentFile().toPath());Files.createDirectory(game.toPath());}
+        try{publish(p);}catch(Exception ex){if(old==null)game.delete();throw ex;}
+        return p;
+    }
+}
