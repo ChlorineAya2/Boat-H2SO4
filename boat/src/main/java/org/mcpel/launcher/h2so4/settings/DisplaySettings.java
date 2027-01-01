@@ -77,12 +77,19 @@ public final class DisplaySettings {
         rows.entry(group,"display",Language.get("msg_render_resolution"),p+"%"+(p==recommend(ui)?Language.get("msg_recommended"):""),null,()->new DisplaySettings(ui));
         rows.divide(group);
         String[] sources={Language.get("official14"),"BMCLAPI",Language.get("auto14")};
-        rows.entry(group,"download",Language.get("sources14"),sources[Sources.mode],null,()->
-            rows.show(rows.dialog(Language.get("sources14")).setSingleChoiceItems(sources,Sources.mode,(d,i)->{
-                Sources.mode=i;Sources.preferMirror.clear();ui.prefs.edit().putInt("source",i).apply();
-                rows.catalog=null;d.dismiss();hub(ui);
-            }).setNegativeButton(Language.get("msg_cancel"),null)));
-        ui.pad(ui.text(list,Language.get("routes14"),12,38,ui.MUTED,false),12,6,12,0);
+        rows.entry(group,"download",Language.get("sources14"),sources[Sources.mode],null,()->{
+            LinearLayout panel=ui.box(null,false,-1,-2);ui.pad(panel,12,8,12,4);
+            for(int i=0;i<sources.length;i++){
+                int choice=i;
+                ui.option(panel,sources[i],null,i==Sources.mode,true,()->{
+                    Sources.mode=choice;Sources.preferMirror.clear();ui.prefs.edit().putInt("source",choice).apply();
+                    rows.catalog=null;rows.dismiss();hub(ui);
+                });
+            }
+            ui.pad(ui.text(panel,Language.get("routes14"),13,38,ui.MUTED,false),16,10,16,0);
+            ScrollView scroll=new ScrollView(ui);scroll.addView(panel,-1,-2);
+            rows.show(rows.dialog(Language.get("sources14")).setView(scroll).setNegativeButton(Language.get("msg_cancel"),null));
+        });
         ui.wall.settings(group);ui.depot.settings(group);
         ui.logs.settings(list);
     }

@@ -29,6 +29,7 @@ public final class DocumentTypes {
     public static String check(Home ui,int request,Uri uri)throws java.io.IOException{
         String allowed;
         switch(request){
+        case org.mcpel.launcher.h2so4.game.LayoutPage.IMPORT:allowed="json";break;
         case ContentImport.LITEMOD:allowed="litemod";break;
         case ContentImport.JAR:case 71:case LoaderExport.REQUEST:allowed="jar";break;
         case ContentImport.ZIP:case 85:allowed="zip";break;

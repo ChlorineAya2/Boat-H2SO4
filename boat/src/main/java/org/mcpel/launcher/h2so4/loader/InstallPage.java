@@ -167,7 +167,8 @@ public final class InstallPage {
     void picker(Kind k){
         LinearLayout body=ui.box(null,false,-1,-2);ui.pad(body,12,8,12,0);
         EditText search=views.edit(body,Language.get("msg_search")+k.title+Language.get("msg_versions_221"));
-        ScrollView scroll=new ScrollView(ui);body.addView(scroll,new LinearLayout.LayoutParams(-1,ui.u(386)));
+        ScrollView scroll=new ScrollView(ui);
+        body.addView(scroll,new LinearLayout.LayoutParams(-1,ui.u(386),1));
         LinearLayout list=ui.box(null,false,-1,-2);scroll.addView(list,-1,-2);
         // Keep the source order within each group, including after clearing the other loader.
         List<Choice> ordered=new ArrayList<>(),blocked=new ArrayList<>();

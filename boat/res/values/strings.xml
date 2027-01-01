@@ -516,6 +516,11 @@
     <string name="checked_local" formatted="false">" · Verification complete"</string>
     <string name="local_only" formatted="false">"\nSome optional files must be supplied locally. You can still play."</string>
     <string name="swipe_up">Swipe up to expand</string>
+    <string name="account_limit">You can have up to 100 accounts across all account types.</string>
+    <string name="account_delete">Delete offline account</string>
+    <string name="account_keep_files">Worlds, mods and settings will stay on this device. Add the same offline name again to use those files.</string>
+    <string name="account_last">Deleting the last offline account will create a new default account named</string>
+    <string name="account_switch">The first remaining offline account will become active.</string>
     <string name="offline_limits">Offline players can play solo or join servers that allow offline access. Realms is unavailable.</string>
     <string name="local_content">"Instance content"</string>
     <string name="local_packs">"Resource packs"</string>
@@ -604,7 +609,7 @@
     <string name="manual_check" formatted="false">"Check that the mod supports the target game and loader and all required dependencies are installed and enabled."</string>
     <string name="use_instance" formatted="false">"Use instance"</string>
     <string name="pack_check" formatted="false">"Installed. Enable the pack in game and check the textures."</string>
-    <string name="resource_nav_hint" formatted="false">"Browse all downloads here. To download the game or install resources for a specific version, go to Instances."</string>
+    <string name="resource_nav_hint" formatted="false">"For general downloads. For version-specific resources, go to Instances."</string>
     <string name="switch_warning" formatted="false">"Back up your worlds first. All mods in this instance will be disabled after the switch, including newly installed mods."</string>
     <string name="upgrade_warning" formatted="false">"Compatible mods will keep their current state. Mods that declare an incompatible version will be disabled."</string>
     <string name="loader_upgraded" formatted="false">"Loader upgraded. Check mod compatibility."</string>
@@ -634,4 +639,185 @@
     <string name="switch_proceed" formatted="false">"Confirm switch"</string>
     <string name="save_loader" formatted="false">"Save JAR as · "</string>
     <string name="instance_deleting">Deleting instance…</string>
+    <string name="instance_files">Open instance folder</string>
+    <string name="instance_files_note">Open this account’s game folder in the system file manager</string>
+    <string name="instance_files_fail">Could not open the instance folder. Check that the system file manager is available.</string>
+    <string name="touch_pick" formatted="false">"Pick"</string>
+    <string name="touch_swap_item" formatted="false">"Swap"</string>
+    <string name="touch_camera" formatted="false">"View"</string>
+    <string name="touch_drop" formatted="false">"Drop"</string>
+    <string name="touch_center" formatted="false">"D-pad center"</string>
+    <string name="touch_grid" formatted="false">"D-pad"</string>
+    <string name="touch_stick" formatted="false">"Joystick"</string>
+    <string name="touch_swap" formatted="false">"Swap jump and sneak"</string>
+    <string name="touch_gestures" formatted="false">"Crosshair taps and holds"</string>
+    <string name="touch_gesture_help" formatted="false">"Block or air · tap to use, hold to break. Entity · tap to attack, hold to interact. Drag to look. Requires target detection."</string>
+    <string name="touch_slots" formatted="false">"Show hotbar buttons"</string>
+    <string name="touch_wheel_up" formatted="false">"Whl↑"</string>
+    <string name="touch_wheel_down" formatted="false">"Whl↓"</string>
+    <string name="touch_wheel_hint" formatted="false">"Hidden buttons still respond. Use the wheel to switch items or hold to repeat."</string>
+    <string name="touch_slots_small" formatted="false">"Slots are too small to tap. Use the wheel to switch items. Increase GUI Scale in the game to restore tapping."</string>
+    <string name="touch_slot" formatted="false">"Hotbar"</string>
+    <string name="touch_title" formatted="false">"Touch controls"</string>
+    <string name="touch_unavailable" formatted="false">"Target unavailable. Use the action buttons."</string>
+    <string name="touch_hint">"Edit in-game button layouts"</string>
+    <string name="layout_pick">"Choose an instance to edit its controls"</string>
+    <string name="layout_game">"Gameplay"</string>
+    <string name="layout_menu">"Menus / Inventory"</string>
+    <string name="layout_game_hint">"Movement, camera and actions"</string>
+    <string name="layout_menu_hint">"Inventory, settings and other screens"</string>
+    <string name="layout_bindings">"Default buttons follow your Minecraft key bindings. Resolve mod conflicts in the game settings."</string>
+    <string name="layout_default">"Default layout"</string>
+    <string name="layout_plan">"Layout"</string>
+    <string name="layout_required">"Missing touch layout"</string>
+    <string name="layout_required_hint">"Create or select a layout before launching the game."</string>
+    <string name="layout_manage">"Manage layouts"</string>
+    <string name="layout_error">"Cannot read or save the layout. Check available storage."</string>
+    <string name="layout_create">"New layout"</string>
+    <string name="layout_create_hint">"Start from the default template"</string>
+    <string name="layout_edit_hint">"Tap a custom layout to edit controls"</string>
+    <string name="layout_reset">"Reset"</string>
+    <string name="layout_locked">"Read only"</string>
+    <string name="layout_hide">"Hide controls"</string>
+    <string name="layout_edit">"Move buttons"</string>
+    <string name="layout_active">"Active"</string>
+    <string name="layout_apply">"Use layout"</string>
+    <string name="layout_remove">"Delete this layout?"</string>
+    <string name="layout_saved">"Touch layout saved"</string>
+    <string name="layout_drag">"Tap a key to edit. Tap empty space to shift tools."</string>
+    <string name="layout_discard">"Discard unsaved changes?"</string>
+    <string name="layout_leave">"Discard"</string>
+    <string name="touch_help">"Tap the floating sliders to open touch settings. Drag to move the shortcut. Double-tap Sneak to toggle it. Buttons follow saved game bindings."</string>
+    <string name="touch_double" formatted="false">"Double-tap to sneak"</string>
+    <string name="touch_movement" formatted="false">"Movement"</string>
+    <string name="touch_actions" formatted="false">"Interaction and hotbar"</string>
+    <string name="touch_follow_page" formatted="false">"Camera movement"</string>
+    <string name="touch_move_help" formatted="false">"Double-tap □ to sneak. Slide to the centre to stop on □ or keep moving and jump on ■. Tap Sprint to hold or release it."</string>
+    <string name="touch_debug" formatted="false">"Debug"</string>
+    <string name="touch_quit" formatted="false">"Quit to the launcher?"</string>
+    <string name="touch_quit_yes" formatted="false">"Quit game"</string>
+    <string name="touch_size_small" formatted="false">"Hotbar too small. Use the wheel buttons."</string>
+    <string name="touch_size_ok" formatted="false">"You can now tap to select an item."</string>
+    <string name="touch_bag" formatted="false">"Inv"</string>
+    <string name="touch_run" formatted="false">"Run"</string>
+    <string name="touch_chat" formatted="false">"Chat"</string>
+    <string name="touch_command" formatted="false">"Cmd"</string>
+    <string name="instances_nav_hint" formatted="false">"Download the game here"</string>
+    <string name="open_projects_hint" formatted="false">"Third-party projects used by Boat"</string>
+    <string name="runtime_optional" formatted="false">"Choose a component to download or import, or skip for now. Only the components required by your instance are needed at launch."</string>
+    <string name="runtime_missing" formatted="false">"Missing or damaged components"</string>
+    <string name="runtime_download" formatted="false">"Get"</string>
+    <string name="runtime_graphics" formatted="false">"Renderers"</string>
+    <string name="runtime_later" formatted="false">"Not now"</string>
+    <string name="layout_batch">"Delete keys"</string>
+    <string name="layout_add">"Add key"</string>
+    <string name="layout_confirm_delete">"Delete selected controls?"</string>
+    <string name="layout_delete_count">"Controls to remove"</string>
+    <string name="preview_left">"Left hand"</string>
+    <string name="preview_right">"Right hand"</string>
+    <string name="key_reset">"Reset style"</string>
+    <string name="key_size">"Size"</string>
+    <string name="key_round">"Corners"</string>
+    <string name="key_transparency">"Transparency"</string>
+    <string name="key_color">"Color"</string>
+    <string name="key_whole">"Move, resize or delete this control as a group."</string>
+    <string name="guard_title">"Look protection"</string>
+    <string name="guard_enable">"Protect movement area"</string>
+    <string name="guard_left">"Left edge"</string>
+    <string name="guard_right">"Right edge"</string>
+    <string name="guard_off">"Off"</string>
+    <string name="guard_follow">"Floating joystick"</string>
+    <string name="guard_grid_note">"Swipes in this area do not turn the camera. Only the D-pad moves your character."</string>
+    <string name="guard_stick_note">"Start a swipe anywhere in the protected area to move the joystick. When off, only the fixed joystick responds and swipes on empty space are ignored."</string>
+    <string name="tool_add">"Add"</string>
+    <string name="tool_batch">"Select"</string>
+    <string name="tool_reset">"Reset"</string>
+    <string name="layout_hand">"Layout handedness"</string>
+    <string name="layout_follow_game">"Auto"</string>
+    <string name="layout_left">"Lock left"</string>
+    <string name="layout_right">"Lock right"</string>
+    <string name="full_title">"Full keyboard · 104"</string>
+    <string name="full_use_ime">"Please use the system keyboard to enter text."</string>
+    <string name="full_hint">"Hold the floating button to toggle the full keyboard. Drag the top to move it or a corner to resize it. Use the system keyboard for text."</string>
+    <string name="layout_limit">"Each list can have up to 100 custom layouts."</string>
+    <string name="layout_key_limit">"Each layout can have up to 100 additional buttons."</string>
+    <string name="full_properties">"Properties"</string>
+    <string name="full_shared">"All instances"</string>
+    <string name="key_center">"Center"</string>
+    <string name="key_coord_error">"Use up to 3 decimal places within"</string>
+    <string name="pointer_title">"Mouse pointer mode"</string>
+    <string name="pointer_direct">"Direct touch"</string>
+    <string name="pointer_pad">"Trackpad"</string>
+    <string name="pointer_size">"Pointer size"</string>
+    <string name="pointer_hide">"Hide pointer"</string>
+    <string name="pointer_hidden">"Hidden"</string>
+    <string name="pointer_direct_hint">"Tap to left-click, hold to right-click, or slide to drag. Applies to menus, inventory and text screens across all instances."</string>
+    <string name="pointer_pad_hint">"Slide to move. Tap to left-click or hold to right-click. Hold a mouse button to drag. The pointer stays visible in trackpad mode across all instances."</string>
+    <string name="pointer_style">"Pointer appearance"</string>
+    <string name="pointer_style_hint">"Change color or import a .cur file"</string>
+    <string name="pointer_color">"Built-in pointer color"</string>
+    <string name="pointer_builtin_hint">"Color and size apply to all instances. Imported cursors keep their colors and default to 64 × 64 when available."</string>
+    <string name="cursor_fixed">"Original size (px) · Scale"</string>
+    <string name="launch_tip">"Hold the floating button for the full keyboard. Tap for touch settings."</string>
+    <string name="launch_wait">"Loading game"</string>
+    <string name="cursor_import">"Import .cur pointer"</string>
+    <string name="cursor_restore">"Restore built-in pointer"</string>
+    <string name="cursor_error">"Select a valid static .cur file up to 8 MB."</string>
+    <string name="key_custom">"Custom button"</string>
+    <string name="key_name">"Name"</string>
+    <string name="key_length">"5 max"</string>
+    <string name="key_name_error">"Enter 1–5 characters"</string>
+    <string name="key_picker">"Choose keys · 103"</string>
+    <string name="key_select_hint">"Tap keys to select or deselect them. Your selection appears here."</string>
+    <string name="key_five">"Choose up to 5 keys"</string>
+    <string name="key_actual">"Key name"</string>
+    <string name="key_numpad">"Numpad"</string>
+    <string name="key_left">"Left"</string>
+    <string name="key_right">"Right"</string>
+    <string name="key_codes">"Keys"</string>
+    <string name="key_trigger">"Trigger"</string>
+    <string name="key_hold">"Hold"</string>
+    <string name="key_tap">"Tap toggle"</string>
+    <string name="key_double">"Double tap"</string>
+    <string name="key_conflict">"Custom keys stay fixed. Resolve key conflicts yourself."</string>
+    <string name="key_reset_position">"Reset position"</string>
+    <string name="key_overlaps">"Overlapping controls"</string>
+    <string name="key_adjust_hint">"Move the highlighted controls in the editor or save with overlaps."</string>
+    <string name="key_adjust">"Adjust"</string>
+    <string name="key_force">"Save anyway"</string>
+    <string name="launch_lmb">"In menus, holding LMB disables long-press right-click."</string>
+    <string name="live_layout">"Touch layouts"</string>
+    <string name="live_edit">"Edit"</string>
+    <string name="live_apply">"Save to apply to this instance now"</string>
+    <string name="live_changed">"Game screen changed. Select a layout again."</string>
+    <string name="live_hidden">"Controls are hidden. Turn off Hide controls to see them."</string>
+    <string name="move_exists">"Movement controls already present. Move, resize or remove them as a group."</string>
+    <string name="layout_missing">"Layout file missing"</string>
+    <string name="layout_recover_hint">"A layout is missing or damaged. Restore the affected layout to its default and keep other valid presets."</string>
+    <string name="layout_restore_start">"Restore and launch"</string>
+    <string name="layout_restore">"Restore default layout"</string>
+    <string name="handle_transparency">"Floating button transparency"</string>
+    <string name="move_replace">"Switch to"</string>
+    <string name="move_absent">"Add a D-pad or joystick in the in-game layout editor."</string>
+    <string name="hotbar_pin_hint">"Moving this button pins it. Reset position to follow the hotbar again."</string>
+    <string name="layout_rename">"Rename"</string>
+    <string name="layout_name">"Layout name"</string>
+    <string name="layout_name_empty">"Enter a name"</string>
+    <string name="layout_rename_hint">"Duplicate names get a number in parentheses. Save the layout to keep the new name."</string>
+    <string name="layout_copy">"Copy"</string>
+    <string name="layout_copied">"Layout copied"</string>
+    <string name="layout_copy_to">"Copy to instance"</string>
+    <string name="layout_same_instance">"Current instance"</string>
+    <string name="layout_export">"Export"</string>
+    <string name="layout_import">"Import"</string>
+    <string name="layout_exported">"Layout exported as JSON"</string>
+    <string name="layout_imported">"Layout imported"</string>
+    <string name="layout_file_error">"Could not save the layout. Check the file location and JSON extension."</string>
+    <string name="layout_wrong_scene">"Wrong layout type. Import this file under"</string>
+    <string name="layout_invalid_file">"Select a valid Boat layout JSON file."</string>
+    <string name="layout_external">"New instances imported"</string>
+    <string name="layout_external_note">"Default layouts created for both gameplay and menus. Check the game version and loaders before launching."</string>
+    <string name="layout_external_unmatched">"No matching local loader configuration. Imported as vanilla."</string>
+    <string name="layout_external_unknown">"Could not identify the game version in these folders. Add a version.json file with a Minecraft version ID and reopen Boat."</string>
+    <string name="layout_import_overlap">"Some buttons may overlap on this screen. Adjust their positions in the layout editor."</string>
 </resources>

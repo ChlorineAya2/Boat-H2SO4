@@ -18,6 +18,14 @@ with zipfile.ZipFile('pj.apk') as src,zipfile.ZipFile('unsigned.apk','a',8,compr
         out.write('boat/art/'+picture,'assets/'+picture,compress_type=0)
     out.write('dex/classes.dex','classes.dex')
     out.write('session-entry.jar','assets/session-entry.jar')
+    import io,json
+    bridge=io.BytesIO()
+    with zipfile.ZipFile(bridge,"w") as early:
+        path="org/mcpel/launcher/h2so4/boot/GlfwInit.class"
+        early.write("boatglfw/"+path,path)
+        early.writestr("fabric.mod.json",json.dumps(dict(schemaVersion=1,id="boat_glfw_init",version="1.0.0",
+            name="Boat GLFW Bootstrap",environment="client",entrypoints={"preLaunch":["org.mcpel.launcher.h2so4.boot.GlfwInit::initialize"]})))
+    out.writestr("assets/boat-glfw-init.jar",bridge.getvalue())
     import os,re
     client=os.environ.get('BOAT_CLIENT_ID','').strip()
     if client:

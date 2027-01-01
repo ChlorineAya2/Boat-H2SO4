@@ -14,6 +14,8 @@ import org.mcpel.launcher.h2so4.content.ContentPage;
 import org.mcpel.launcher.h2so4.content.OnlinePage;
 import org.mcpel.launcher.h2so4.download.MusicRepair;
 import org.mcpel.launcher.h2so4.game.Menu;
+import org.mcpel.launcher.h2so4.game.LayoutPage;
+import org.mcpel.launcher.h2so4.files.InstanceDocuments;
 import org.mcpel.launcher.h2so4.game.VersionSpec;
 import org.mcpel.launcher.h2so4.instance.InstanceRuntime;
 import org.mcpel.launcher.h2so4.instance.InstanceViews;
@@ -44,6 +46,7 @@ public class Home extends Activity {
     public boolean dark;
     public String selected;
     public Instances instances;
+    final LayoutPage layouts=new LayoutPage(this);
     public final LoaderExport loaderExport=new LoaderExport(this);
     public ContentPage contentPage;
     public OnlinePage onlinePage;
@@ -54,7 +57,13 @@ public class Home extends Activity {
     TextView welcome,versionTitle;
     public LogPages logs;
     public RuntimeDepot depot;
-    public void saveUser(){prefs.edit().putString("players",users.encode()).apply();refresh();}
+    public void saveUser(){prefs.edit().putString("players",users.encode()).apply();refresh();instances.scanCopies();}
+    public boolean layoutList;
+    public void refreshInstanceLists(){
+        refresh();
+        if(sheet==2)versions();
+        if(sheet==4){if(layoutList)layouts.instances();else instances.manage();}
+    }
     public String playerId(){
         AuthFlow.Result auth=AccountProvider.current();
         return users.online&&auth!=null?auth.id:users.selected;
@@ -123,31 +132,9 @@ public class Home extends Activity {
     float unit;
     public int u(float d){return Math.round(unit*d);}
     void palette(){
-        dark=(getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;
-        sky=dark?0xff142539:0xffd0f0fb;
-        FG=dark?0xffe2ebe5:0xff17241f;MUTED=dark?0xffb6c9c0:0xff51635d;
-        BG=dark?0xff111c19:0xfff7fbf7;CARD=dark?0xff22332e:0xffe8f1ec;
-        ACC=dark?0xff72dbba:0xff006c52;ON_ACC=dark?0xff003828:0xffffffff;
-        TINT=dark?0xff124f40:0xffb9f1dc;ERROR=dark?0xffffb4ab:0xffad2720;
-        if(Build.VERSION.SDK_INT>=31){
-            ACC=getColor(dark?android.R.color.system_accent1_200:android.R.color.system_accent1_600);
-            ON_ACC=dark?getColor(android.R.color.system_accent1_800):Color.WHITE;
-            TINT=getColor(dark?android.R.color.system_accent1_700:android.R.color.system_accent1_100);
-            FG=getColor(dark?android.R.color.system_neutral1_100:android.R.color.system_neutral1_900);
-            MUTED=getColor(dark?android.R.color.system_neutral2_200:android.R.color.system_neutral2_700);
-            BG=getColor(dark?android.R.color.system_neutral1_900:android.R.color.system_neutral1_10);
-            CARD=getColor(dark?android.R.color.system_neutral2_800:android.R.color.system_neutral2_100);
-        }
-        // Keep the system hue, with quieter surfaces than the accent used for actions.
-        BG=soften(BG,.48f);CARD=soften(CARD,.30f);TINT=soften(TINT,.48f);
-        ACC=soften(ACC,.78f);ON_ACC=soften(ON_ACC,.78f);
-        FG=soften(FG,.70f);MUTED=soften(MUTED,.6f);
-    }
-    private static int soften(int color,float chroma){
-        int r=Color.red(color),g=Color.green(color),b=Color.blue(color);
-        float gray=.2126f*r+.7152f*g+.0722f*b;
-        return Color.rgb(Math.round(gray+(r-gray)*chroma),Math.round(gray+(g-gray)*chroma),
-            Math.round(gray+(b-gray)*chroma));
+        org.mcpel.launcher.h2so4.app.BoatColors colors=new org.mcpel.launcher.h2so4.app.BoatColors(this);
+        dark=colors.dark;sky=colors.sky;FG=colors.FG;MUTED=colors.MUTED;BG=colors.BG;ACC=colors.ACC;
+        ON_ACC=colors.ON_ACC;TINT=colors.TINT;CARD=colors.CARD;ERROR=colors.ERROR;
     }
     public GradientDrawable bg(int color,int radius){
         GradientDrawable b=new GradientDrawable();b.setColor(color);b.setCornerRadius(u(radius));return b;
@@ -230,12 +217,18 @@ public class Home extends Activity {
         };
         start.setOnClickListener(launchClick);quick.setOnClickListener(launchClick);
     }
+    // 两个启动按钮都从这里进入。快速启动只跳过游戏文件扫描，布局、模组提示和运行组件检查仍然有效。
     void launch(String i,int java,int render,boolean skip){
+        if(!layouts.check(i,()->launch(i,java,render,skip)))return;
         Runnable run=()->instances.checkMods(i,()->depot.before(i,java,render,()->startGame(i,java,render,skip)));
         if(skip)run.run();else instances.inspect(i,run);
     }
     void startGame(String i,int java,int render,boolean skip){
+        // Downloads can outlast the original layout check.
+        // 下载和弹窗可能让启动流程暂停很久，交给游戏进程前再确认两套布局仍可用。
+        if(!layouts.check(i,()->startGame(i,java,render,skip)))return;
         persist();
+        // 历史字段 version 传的是实例 ID。游戏进程会用它重新读取实例，不能直接填 Minecraft 版本号。
         Intent game=new Intent(this,Menu.class).putExtra("version",i).putExtra("java",java)
             .putExtra("r",render).putExtra("skipGameCheck",skip)
             .putExtra(MemorySettings.EXTRA,MemorySettings.forLaunch(prefs))
@@ -254,7 +247,7 @@ public class Home extends Activity {
         if(saved!=null)loaderExport.restore(saved);
         unit=getResources().getDisplayMetrics().density;
         vault=new SessionVault(this);prefs=getSharedPreferences("home",0);
-        users=new Players(prefs.getString("players",""));
+        users=new Players(prefs.getString("players",""),()->vault.has()||AccountProvider.active!=null?1:0);
         prefs.edit().putString("players",users.encode()).apply();
         instances=new Instances(this);logs=new LogPages(this);depot=new RuntimeDepot(this);
         if(saved!=null)instances.listPosition=saved.getInt("listPosition");
@@ -330,6 +323,7 @@ public class Home extends Activity {
         quick.setGravity(Gravity.CENTER);quick.setBackground(ripple(0,24));quick.setFocusable(true);
         quick.setTooltipText(Language.get("msg_skip_game_file_checks_once"));
         setResult(RESULT_OK);refresh();
+        if(saved!=null)layouts.restoreState(saved);
         if(saved!=null&&saved.getInt("sheet")==3)instances.detailId=saved.getString("detailId");
         if(saved!=null&&saved.getInt("sheet")==OnlinePage.PAGE)OnlinePage.restore(this,saved);
         else if(saved!=null&&saved.getInt("sheet")==ContentPage.PAGE)ContentPage.restore(this,saved);
@@ -361,6 +355,7 @@ public class Home extends Activity {
         fadeTarget.animate().alpha(0).setDuration(200).setInterpolator(out).withEndAction(()->root.removeView(old)).start();
         overlay=null;modal=null;content=null;instanceList=null;fadeTarget=null;sheet=0;
         if(replacing)return;
+        root.post(depot::suggestIfReady);
         page.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         getWindow().setStatusBarColor(Color.TRANSPARENT);statusIcons(lightStatus);
     }
@@ -456,12 +451,12 @@ public class Home extends Activity {
         LinearLayout list=open(1,"Boat_H2SO4");
         nav(list,"home",Language.get("msg_home"),this::close);
         nav(list,"user",Language.get("msg_accounts"),()->{close();new UserSheet(this);});
-        nav(list,"folder",Language.get("msg_instances"),instances::manage);
+        nav(list,"folder",Language.get("msg_instances"),Language.get("instances_nav_hint"),instances::manage);
         nav(list,"settings",Language.get("msg_launcher_settings"),this::settings);
         gap(list,0,8);box(list,false,-1,1).setBackgroundColor(CARD);gap(list,0,8);
         nav(list,"layers",Language.get("resource_hub"),Language.get("resource_nav_hint"),()->{close();OnlinePage.resources(this);});
         gap(list,0,8);box(list,false,-1,1).setBackgroundColor(CARD);gap(list,0,8);
-        nav(list,"game",Language.get("msg_touch_controls"),null);
+        nav(list,"game",Language.get("msg_touch_controls"),Language.get("touch_hint"),layouts::instances);
 
         TextView foot=text(modal,AppVersion.label(),13,54,MUTED,false);pad(foot,28,0,0,4);
     }
@@ -501,6 +496,9 @@ public class Home extends Activity {
     }
     protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
+        checkOnResume=false;
+        if(request==LayoutPage.REQUEST){layouts.returned(result,data);return;}
+        if(request==LayoutPage.IMPORT||request==LayoutPage.EXPORT){layouts.fileResult(request,result,data);return;}
         if(request==LoaderExport.REQUEST){loaderExport.result(result,data);return;}
         if(request==OnlinePage.PICK){
             if(onlinePage!=null)onlinePage.folderResult(result,data);
@@ -533,16 +531,29 @@ public class Home extends Activity {
         if(instances!=null&&instances.installPage!=null&&result==RESULT_OK&&data!=null&&data.getData()!=null)
             instances.installPage.document(request,data.getData());
     }
-    public void onBackPressed(){if(hidden&&sheet==0){toggleHome();return;}if(onlinePage!=null){onlinePage.back();return;}if(contentPage!=null){contentPage.back();return;}if(sheet>=11){logs.back();return;}if(sheet==MemorySettings.PAGE||sheet==DisplaySettings.PAGE)settings();else if(sheet==3)instances.backToList();else if(sheet==5||sheet==9){if(instances.changing!=null)instances.detail(instances.changing.key,instances.listY);else instances.manage();}else if(sheet!=0)close();else super.onBackPressed();}
+    public void onBackPressed(){if(layouts.back())return;if(hidden&&sheet==0){toggleHome();return;}if(onlinePage!=null){onlinePage.back();return;}if(contentPage!=null){contentPage.back();return;}if(sheet>=11){logs.back();return;}if(sheet==MemorySettings.PAGE||sheet==DisplaySettings.PAGE)settings();else if(sheet==3)instances.backToList();else if(sheet==5||sheet==9){if(instances.changing!=null)instances.detail(instances.changing.key,instances.listY);else instances.manage();}else if(sheet!=0)close();else super.onBackPressed();}
     protected void onSaveInstanceState(Bundle b){b.putInt("sheet",sheet);
         b.putInt("listPosition",instances.listPosition);
         loaderExport.save(b);
+        layouts.saveState(b);
         if(onlinePage!=null)onlinePage.save(b);
         if(contentPage!=null)contentPage.save(b);
         if(sheet==3){b.putString("detailId",instances.detailId);b.putInt("listY",instances.listY);}
         super.onSaveInstanceState(b);}
+    private boolean checkOnResume;
+    protected void onStart(){
+        super.onStart();
+        checkOnResume=true;
+    }
+    public void onWindowFocusChanged(boolean focus){
+        super.onWindowFocusChanged(focus);
+        if(focus&&depot!=null){instances.resumeScan();depot.suggestIfReady();}
+    }
     public void onResume(){
         super.onResume();
+        if(checkOnResume){checkOnResume=false;depot.start(true);}
+        InstanceDocuments.close(this);
+        instances.scanCopies();
         if(art!=null)art.update();
         if(start!=null){
             VersionSpec current=instances.configs.get(selected);
@@ -560,6 +571,7 @@ public class Home extends Activity {
         if(contentPage!=null)contentPage.close();
         if(wall!=null)wall.clear();
         if(BoatApp.visible==this)BoatApp.visible=null;
+        if(depot!=null)depot.stop();
         if(instances!=null)instances.destroy();
         if(panel!=null)panel.destroy();
         super.onDestroy();

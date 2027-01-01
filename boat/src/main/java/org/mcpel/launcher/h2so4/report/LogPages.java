@@ -3,6 +3,7 @@ package org.mcpel.launcher.h2so4.report;
 import org.mcpel.launcher.h2so4.app.AppVersion;
 import org.mcpel.launcher.h2so4.app.BoatApp;
 import org.mcpel.launcher.h2so4.app.Language;
+import org.mcpel.launcher.h2so4.app.DialogScroll;
 import org.mcpel.launcher.h2so4.download.GameStore;
 import org.mcpel.launcher.h2so4.download.VerifiedFiles;
 import org.mcpel.launcher.h2so4.home.Home;
@@ -54,7 +55,8 @@ public final class LogPages {
         rows.divide(group);
         rows.entry(group,"feedback",Language.get("project_feedback"),"GitHub Issues",null,()->openGitHub(PROJECT+"/issues"));
         rows.divide(group);
-        rows.entry(group,"code",Language.get("open_projects"),AppVersion.label(),null,this::projects);
+        rows.entry(group,"code",Language.get("open_projects"),Language.get("open_projects_hint"),null,this::projects);
+        ui.text(list,AppVersion.label(),13,56,ui.MUTED,false).setGravity(Gravity.CENTER);
     }
     private void openGitHub(String path){
         try{ui.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/"+path)));}
@@ -157,7 +159,7 @@ public final class LogPages {
         ui.option(view,Language.get("msg_minecraft_log"),null,false,true,()->{rows.dismiss();view(GAME,null);});
         ui.option(view,Language.get("msg_launcher_log"),null,false,true,()->{rows.dismiss();view(LAUNCHER,null);});
         ui.option(view,Language.get("msg_crash_history"),null,false,true,()->{rows.dismiss();history();});
-        rows.show(rows.dialog(game?Language.get("msg_game_crash"):Language.get("msg_launcher_crash")).setView(view).setPositiveButton(Language.get("msg_close"),null));
+        rows.show(rows.dialog(game?Language.get("msg_game_crash"):Language.get("msg_launcher_crash")).setView(DialogScroll.wrap(view)).setPositiveButton(Language.get("msg_close"),null));
     }
     void view(int which,File report){
         String title=which==GAME?Language.get("msg_minecraft_log"):which==LAUNCHER?Language.get("msg_launcher_log"):Language.get("msg_crash_report");

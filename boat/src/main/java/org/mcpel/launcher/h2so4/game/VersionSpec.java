@@ -26,6 +26,7 @@ public final class VersionSpec {
         clientId=java>=17;userType=java<21||id.equals("1.21.1");
         log=legacy?"client-1.7.xml":userType?"client-1.12.xml":"client-1.21.2.xml";
     }
+    // 这里保留早期版本的迁移信息和数据版本号。在线安装可选的版本由 GameStore 读取版本清单决定。
     public static final VersionSpec[] ALL={
         new VersionSpec("1.7.10","1.7.10",8,0,0,"",false),
         new VersionSpec("1.12.2","1.12",8,1343,0,"",false),

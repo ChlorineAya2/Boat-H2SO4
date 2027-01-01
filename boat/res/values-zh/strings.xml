@@ -517,6 +517,11 @@
     <string name="checked_local" formatted="false">" · 校验完成"</string>
     <string name="local_only" formatted="false">"\n部分可选文件需在本地补齐，不影响启动。"</string>
     <string name="swipe_up">上滑展开</string>
+    <string name="account_limit">各类账号合计已达到 100 个上限。</string>
+    <string name="account_delete">删除离线账号</string>
+    <string name="account_keep_files">存档、模组和设置将保留。重新添加同名离线账号可继续使用这些文件。</string>
+    <string name="account_last">这是最后一个离线账号。删除后将创建默认账号</string>
+    <string name="account_switch">删除后将自动切换到列表中的第一个离线账号。</string>
     <string name="offline_limits">离线账号可用于单人游戏和允许离线登录的服务器，无法加入 Realms。</string>
     <string name="local_content">"实例内容"</string>
     <string name="local_packs">"资源包管理"</string>
@@ -605,7 +610,7 @@
     <string name="manual_check" formatted="false">"请自行确认模组与目标游戏版本、加载器兼容，并确认所需的前置模组已安装和启用。"</string>
     <string name="use_instance" formatted="false">"用实例目录"</string>
     <string name="pack_check" formatted="false">"资源包已安装，请在游戏内启用并检查材质是否正常加载。"</string>
-    <string name="resource_nav_hint" formatted="false">"此入口前往通用下载页面，如需下载游戏、针对性安装具体版本的资源，请前往实例管理。"</string>
+    <string name="resource_nav_hint" formatted="false">"通用资源文件下载，如需针对版本下载资源，请前往实例管理页面"</string>
     <string name="switch_warning" formatted="false">"请先备份存档。切换成功后，此实例的所有模组都会被禁用，包括本次安装的模组。"</string>
     <string name="upgrade_warning" formatted="false">"兼容的模组将保留原有启用状态，明确不兼容的模组将被禁用。"</string>
     <string name="loader_upgraded" formatted="false">"加载器已升级，请检查模组兼容性。"</string>
@@ -634,4 +639,185 @@
     <string name="switch_standalone" formatted="false">"新配置仍不支持模组管理。"</string>
     <string name="switch_proceed" formatted="false">"确认切换"</string>
     <string name="save_loader" formatted="false">"另存 JAR · "</string>
+    <string name="instance_files">访问实例文件夹</string>
+    <string name="instance_files_note">在系统文件管理器中打开当前账号的游戏目录</string>
+    <string name="instance_files_fail">无法打开实例文件夹，请检查系统文件管理器是否可用。</string>
+    <string name="touch_pick" formatted="false">"选取"</string>
+    <string name="touch_swap_item" formatted="false">"交换"</string>
+    <string name="touch_camera" formatted="false">"视角"</string>
+    <string name="touch_drop" formatted="false">"丢弃"</string>
+    <string name="touch_center" formatted="false">"十字键中心"</string>
+    <string name="touch_grid" formatted="false">"十字键"</string>
+    <string name="touch_stick" formatted="false">"摇杆"</string>
+    <string name="touch_swap" formatted="false">"交换跳跃和潜行"</string>
+    <string name="touch_gestures" formatted="false">"准星轻点和长按"</string>
+    <string name="touch_gesture_help" formatted="false">"方块或空中轻点使用，长按破坏。实体轻点攻击，长按互动。滑动转动视角。需要游戏支持目标识别。"</string>
+    <string name="touch_slots" formatted="false">"显示快捷栏按键"</string>
+    <string name="touch_wheel_up" formatted="false">"滚轮↑"</string>
+    <string name="touch_wheel_down" formatted="false">"滚轮↓"</string>
+    <string name="touch_wheel_hint" formatted="false">"隐藏按键后仍可点选。滚轮上下切换物品，长按连续切换。"</string>
+    <string name="touch_slots_small" formatted="false">"格子太小，已暂停点选。请用滚轮上下切换物品，调大游戏 GUI 缩放后自动恢复。"</string>
+    <string name="touch_slot" formatted="false">"快捷栏"</string>
+    <string name="touch_title" formatted="false">"触控设置"</string>
+    <string name="touch_unavailable" formatted="false">"暂时无法识别目标，请使用操作按键。"</string>
+    <string name="touch_hint">"修改游戏内按键布局"</string>
+    <string name="layout_pick">"选择要修改触屏布局的实例"</string>
+    <string name="layout_game">"游戏内操作"</string>
+    <string name="layout_menu">"菜单 / 物品栏"</string>
+    <string name="layout_game_hint">"移动、视角与角色操作"</string>
+    <string name="layout_menu_hint">"背包、设置等非角色操作界面"</string>
+    <string name="layout_bindings">"默认按键跟随游戏内的键位设置。若模组造成键位冲突，请在游戏中调整。"</string>
+    <string name="layout_default">"默认方案"</string>
+    <string name="layout_plan">"方案"</string>
+    <string name="layout_required">"尚未选择触屏布局"</string>
+    <string name="layout_required_hint">"请新建或选用一个方案后再启动游戏。"</string>
+    <string name="layout_manage">"设置布局"</string>
+    <string name="layout_error">"无法读写触屏布局，请检查存储空间。"</string>
+    <string name="layout_create">"新建方案"</string>
+    <string name="layout_create_hint">"从默认布局开始"</string>
+    <string name="layout_edit_hint">"点击自定义方案名称编辑按键"</string>
+    <string name="layout_reset">"重置布局"</string>
+    <string name="layout_locked">"只读"</string>
+    <string name="layout_hide">"隐藏操作按键"</string>
+    <string name="layout_edit">"移动按键"</string>
+    <string name="layout_active">"使用中"</string>
+    <string name="layout_apply">"选用"</string>
+    <string name="layout_remove">"删除这个方案？"</string>
+    <string name="layout_saved">"已保存触屏布局"</string>
+    <string name="layout_drag">"轻点编辑，点空白处移动工具栏"</string>
+    <string name="layout_discard">"放弃未保存的修改？"</string>
+    <string name="layout_leave">"放弃"</string>
+    <string name="touch_help">"点击悬浮设置按钮分区调整触控，拖动可改变按钮位置。双击潜行键切换潜行。游戏操作键跟随当前实例保存的键位。"</string>
+    <string name="touch_double" formatted="false">"双击潜行"</string>
+    <string name="touch_movement" formatted="false">"移动控制"</string>
+    <string name="touch_actions" formatted="false">"交互与快捷栏"</string>
+    <string name="touch_follow_page" formatted="false">"视角跟随"</string>
+    <string name="touch_move_help" formatted="false">"双击 □ 切换潜行。滑到中心的 □ 时停步，滑到 ■ 时沿原方向跳跃。点一下疾跑键按住，再点一下松开。"</string>
+    <string name="touch_debug" formatted="false">"调试"</string>
+    <string name="touch_quit" formatted="false">"退出游戏并返回启动器？"</string>
+    <string name="touch_quit_yes" formatted="false">"退出游戏"</string>
+    <string name="touch_size_small" formatted="false">"物品栏过小，请点击滚轮操作"</string>
+    <string name="touch_size_ok" formatted="false">"现在可以点击选择物品了"</string>
+    <string name="touch_bag" formatted="false">"背包"</string>
+    <string name="touch_run" formatted="false">"疾跑"</string>
+    <string name="touch_chat" formatted="false">"输入"</string>
+    <string name="touch_command" formatted="false">"命令"</string>
+    <string name="instances_nav_hint" formatted="false">"请在此下载游戏"</string>
+    <string name="open_projects_hint" formatted="false">"所使用的第三方项目"</string>
+    <string name="runtime_optional" formatted="false">"选择要下载或导入的组件，也可稍后再装。启动游戏时只需补齐该实例需要的组件。"</string>
+    <string name="runtime_missing" formatted="false">"运行组件缺失或损坏"</string>
+    <string name="runtime_download" formatted="false">"下载"</string>
+    <string name="runtime_graphics" formatted="false">"渲染器组件"</string>
+    <string name="runtime_later" formatted="false">"稍后再说"</string>
+    <string name="layout_batch">"批量删除"</string>
+    <string name="layout_add">"添加按键"</string>
+    <string name="layout_confirm_delete">"删除选中的按键？"</string>
+    <string name="layout_delete_count">"将移除的控件数量"</string>
+    <string name="preview_left">"左手预览"</string>
+    <string name="preview_right">"右手预览"</string>
+    <string name="key_reset">"重置属性"</string>
+    <string name="key_size">"大小"</string>
+    <string name="key_round">"圆角"</string>
+    <string name="key_transparency">"透明度"</string>
+    <string name="key_color">"颜色"</string>
+    <string name="key_whole">"移动控件只能整体移动、调整大小或删除。"</string>
+    <string name="guard_title">"视角保护区"</string>
+    <string name="guard_enable">"开启视角保护区"</string>
+    <string name="guard_left">"屏幕左侧"</string>
+    <string name="guard_right">"屏幕右侧"</string>
+    <string name="guard_off">"未开启"</string>
+    <string name="guard_follow">"摇杆跟随手势"</string>
+    <string name="guard_grid_note">"保护区内滑动不会转动视角。只有十字键内的触摸才控制移动。"</string>
+    <string name="guard_stick_note">"开启跟随后，可从保护区空白处滑动控制摇杆。关闭后只能操作固定摇杆，空白处滑动不会移动或转动视角。"</string>
+    <string name="tool_add">"添加"</string>
+    <string name="tool_batch">"多选"</string>
+    <string name="tool_reset">"重置"</string>
+    <string name="layout_hand">"方案主手"</string>
+    <string name="layout_follow_game">"跟随游戏"</string>
+    <string name="layout_left">"固定左手"</string>
+    <string name="layout_right">"固定右手"</string>
+    <string name="full_title">"全键盘 · 104 键"</string>
+    <string name="full_use_ime">"输入文字时请使用系统键盘"</string>
+    <string name="full_hint">"长按悬浮窗开关全键盘。拖动顶部移动，拖动四角缩放。输入文字请使用系统键盘。"</string>
+    <string name="layout_limit">"每个列表最多可新建 100 个方案"</string>
+    <string name="layout_key_limit">"每个方案最多可添加 100 个自定义按键"</string>
+    <string name="full_properties">"属性"</string>
+    <string name="full_shared">"所有实例通用"</string>
+    <string name="key_center">"中心坐标"</string>
+    <string name="key_coord_error">"最多保留三位小数，可用范围为"</string>
+    <string name="pointer_title">"鼠标指针模式"</string>
+    <string name="pointer_direct">"点击定位"</string>
+    <string name="pointer_pad">"触控板"</string>
+    <string name="pointer_size">"指针大小"</string>
+    <string name="pointer_hide">"隐藏鼠标指针"</string>
+    <string name="pointer_hidden">"已隐藏"</string>
+    <string name="pointer_direct_hint">"轻点左键，长按右键，滑动可拖拽。仅在菜单、物品栏和输入界面生效，所有实例通用。"</string>
+    <string name="pointer_pad_hint">"滑动移动指针，轻点左键，长按右键。可按住鼠标键拖拽。触控板模式下指针常显，所有实例通用。"</string>
+    <string name="pointer_style">"指针外观"</string>
+    <string name="pointer_style_hint">"修改颜色或导入 .cur 文件"</string>
+    <string name="pointer_color">"内置指针颜色"</string>
+    <string name="pointer_builtin_hint">"颜色和大小适用于所有实例。导入的指针保留原色，默认优先选用 64 × 64 档。"</string>
+    <string name="cursor_fixed">"原图尺寸 (px) · 显示比例"</string>
+    <string name="launch_tip">"长按悬浮按钮打开全键盘，轻点进入触屏设置"</string>
+    <string name="launch_wait">"正在加载游戏"</string>
+    <string name="cursor_import">"导入 .cur 指针"</string>
+    <string name="cursor_restore">"恢复内置指针"</string>
+    <string name="cursor_error">"导入失败，请选择有效的静态 .cur 指针文件（最大 8 MB）。"</string>
+    <string name="key_custom">"自定义按键"</string>
+    <string name="key_name">"按键名称"</string>
+    <string name="key_length">"最多 5 字"</string>
+    <string name="key_name_error">"请输入 1–5 个字符"</string>
+    <string name="key_picker">"选择键值 · 103 键"</string>
+    <string name="key_select_hint">"点击键帽选取，再点一次取消。已选键值会显示在这里。"</string>
+    <string name="key_five">"最多选择 5 个键值"</string>
+    <string name="key_actual">"实际键名"</string>
+    <string name="key_numpad">"数字小键盘"</string>
+    <string name="key_left">"左"</string>
+    <string name="key_right">"右"</string>
+    <string name="key_codes">"组合键值"</string>
+    <string name="key_trigger">"触发模式"</string>
+    <string name="key_hold">"按住生效"</string>
+    <string name="key_tap">"单击切换"</string>
+    <string name="key_double">"双击切换"</string>
+    <string name="key_conflict">"自定义键值固定，键位冲突请自行调整。"</string>
+    <string name="key_reset_position">"重置位置"</string>
+    <string name="key_overlaps">"检测到按键重叠"</string>
+    <string name="key_adjust_hint">"返回编辑器可调整标红的按键，也可以保留重叠直接保存。"</string>
+    <string name="key_adjust">"返回调整"</string>
+    <string name="key_force">"强制保存"</string>
+    <string name="launch_lmb">"菜单中按住 LMB 时，长按屏幕不会触发右键"</string>
+    <string name="live_layout">"触屏布局"</string>
+    <string name="live_edit">"编辑"</string>
+    <string name="live_apply">"保存后立即应用到当前实例"</string>
+    <string name="live_changed">"游戏界面已切换，请重新选择方案"</string>
+    <string name="live_hidden">"操作按键已隐藏。关闭“隐藏操作按键”即可显示。"</string>
+    <string name="move_exists">"已添加方向键组。只能整体移动、缩放或删除。"</string>
+    <string name="layout_missing">"找不到布局文件"</string>
+    <string name="layout_recover_hint">"布局文件缺失或损坏。恢复后，受影响的布局会改用默认方案，其他方案将保留。"</string>
+    <string name="layout_restore_start">"恢复并启动"</string>
+    <string name="layout_restore">"恢复默认布局"</string>
+    <string name="handle_transparency">"悬浮窗按钮透明度"</string>
+    <string name="move_replace">"换为"</string>
+    <string name="move_absent">"当前方案没有移动控件，请在游戏内操作布局中添加十字键或摇杆。"</string>
+    <string name="hotbar_pin_hint">"移动后位置固定，点击“重置位置”可恢复跟随物品栏。"</string>
+    <string name="layout_rename">"命名"</string>
+    <string name="layout_name">"方案名称"</string>
+    <string name="layout_name_empty">"请输入方案名称"</string>
+    <string name="layout_rename_hint">"同名时自动追加（1）、（2）等序号。保存布局后名称生效。"</string>
+    <string name="layout_copy">"复制"</string>
+    <string name="layout_copied">"已复制方案"</string>
+    <string name="layout_copy_to">"复制到实例"</string>
+    <string name="layout_same_instance">"当前实例"</string>
+    <string name="layout_export">"导出"</string>
+    <string name="layout_import">"导入方案"</string>
+    <string name="layout_exported">"已导出方案，可分享 JSON 文件"</string>
+    <string name="layout_imported">"已导入方案"</string>
+    <string name="layout_file_error">"无法保存方案，请检查文件位置和 .json 后缀"</string>
+    <string name="layout_wrong_scene">"方案类型不匹配，请前往对应列表导入"</string>
+    <string name="layout_invalid_file">"请选择有效的 Boat 按键方案文件（.json）"</string>
+    <string name="layout_external">"已导入新实例"</string>
+    <string name="layout_external_note">"已为以下实例创建游戏内和菜单两套默认按键布局。启动前请核对游戏版本和加载器。"</string>
+    <string name="layout_external_unmatched">"本机未找到匹配的加载器配置，已按原版导入。"</string>
+    <string name="layout_external_unknown">"以下文件夹无法识别游戏版本。请在文件夹中补充包含游戏版本 id 的 version.json，再重新打开启动器。"</string>
+    <string name="layout_import_overlap">"当前布局可能会有按键重叠，请自行调整。"</string>
 </resources>

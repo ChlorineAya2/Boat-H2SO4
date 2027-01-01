@@ -1,15 +1,22 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.mcpel.launcher.h2so4" android:versionCode="19" android:versionName="beta 1.17">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.mcpel.launcher.h2so4" android:versionCode="20" android:versionName="beta 1.18">
  <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34"/>
  <uses-permission android:name="android.permission.INTERNET"/>
- <queries><package android:name="com.mojang.minecraftpe"/></queries>
+ <queries>
+  <package android:name="com.mojang.minecraftpe"/>
+  <intent><action android:name="android.intent.action.OPEN_DOCUMENT_TREE"/></intent>
+ </queries>
  <application android:name=".app.BoatApp" android:label="Boat_H2SO4" android:icon="@drawable/ic_h2so4_low_px" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:allowBackup="false" android:pageSizeCompat="enabled" android:extractNativeLibs="true" android:allowNativeHeapPointerTagging="false" android:debuggable="false">
   <provider android:name=".content.ModDestination" android:process=":ui" android:authorities="org.mcpel.launcher.h2so4.destination" android:exported="true" android:permission="android.permission.MANAGE_DOCUMENTS" android:grantUriPermissions="true">
+   <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER"/></intent-filter>
+  </provider>
+  <provider android:name=".files.InstanceDocuments" android:process=":ui" android:authorities="org.mcpel.launcher.h2so4.files" android:exported="true" android:permission="android.permission.MANAGE_DOCUMENTS" android:grantUriPermissions="true">
    <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER"/></intent-filter>
   </provider>
   <service android:name=".loader.ProcessorService" android:process=":installer" android:exported="false"/>
   <provider android:name=".report.ReportProvider" android:authorities="org.mcpel.launcher.h2so4.reports" android:grantUriPermissions="true" android:exported="false"/>
   <provider android:process=":ui" android:name=".account.AccountProvider" android:authorities="org.mcpel.launcher.h2so4.account" android:exported="false" android:grantUriPermissions="false"/>
-  <activity android:name=".game.Menu" android:process=":game" android:exported="false" android:screenOrientation="sensorLandscape" android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize|uiMode|density"/>
+  <activity android:name=".game.LayoutEditor" android:process=":ui" android:exported="false" android:screenOrientation="sensorLandscape" android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize|uiMode|density"/>
+  <activity android:name=".game.Menu" android:process=":game" android:theme="@style/GameTheme" android:exported="false" android:screenOrientation="sensorLandscape" android:windowSoftInputMode="stateAlwaysHidden|adjustNothing" android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize|uiMode|density"/>
   <activity android:name=".home.Home" android:process=":ui" android:exported="false" android:theme="@style/LauncherTheme" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"/>
   <activity android:name=".LaunchHost" android:theme="@style/LauncherTheme" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize" android:screenOrientation="portrait" android:exported="true">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>

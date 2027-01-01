@@ -65,6 +65,7 @@ final class LaunchSheet extends FrameLayout {
         position(fraction);
     }
     void position(float f){
+        // 展开为 0，收起为 1。拖动只平移抽屉和内部控件，背景始终按整屏绘制，避免岛屿随抽屉上下跳动。
         fraction=Math.max(0,Math.min(1,f));
         setTranslationY(travel*fraction);
         home.glass.invalidate();

@@ -35,6 +35,7 @@ public final class Sources {
         if(alt.equals(url)||choice==0)return task.run(url,false);
         if(choice==1)return task.run(alt,false);
         String key=new URL(url).getHost();
+        // 自动模式按源站主机记住短期偏好。切换成功后暂时优先用镜像，避免每个小文件都等待同一个慢源。
         boolean reverse=preferMirror.getOrDefault(key,0L)>System.nanoTime();
         try{return task.run(reverse?alt:url,true);}
         catch(IOException first){

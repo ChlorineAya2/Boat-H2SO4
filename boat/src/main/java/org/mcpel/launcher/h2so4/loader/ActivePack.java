@@ -109,6 +109,7 @@ public final class ActivePack {
     }
     public void stageSwitch(List<LocalContent> folders,Profiles.Profile next,Profiles.Change change,Publish publish)throws Exception{
         transact(changes->{
+            // 切换版本或加载器时禁用全部模组。兼容升级只禁用明确不兼容的模组，各账号目录分别处理。
             boolean reset=change==Profiles.Change.SWITCH;
             for(LocalContent local:folders){
                 LocalContent.check();
@@ -138,6 +139,7 @@ public final class ActivePack {
     private static void transact(Stage stage,Publish publish)throws Exception{
         Changes changes=new Changes();
         try{
+            // 先暂存模组变更，再提交实例配置。任一步失败都要回滚，避免旧配置配上新模组。
             stage.run(changes);
             LocalContent.check();
             if(publish!=null)publish.run();
@@ -147,6 +149,7 @@ public final class ActivePack {
         for(File backup:changes.backups.values())backup.delete();
     }
     private void applyMods(File game,boolean explicit,boolean keepPrevious,Changes changes)throws Exception{
+        // 分别记录启动器管理的文件和玩家主动删除的版本，避免普通启动把玩家删除的同一份模组装回来。
         File record=LocalContent.target(game,".boat-mods.json");
         File removed=LocalContent.target(game,".boat-removed.json");
         JSONObject old=record.exists()?new JSONObject(GameStore.read(record)):new JSONObject();
@@ -195,6 +198,22 @@ public final class ActivePack {
         if(!remaining.toString().equals(skipped.toString())){
             changes.preserve(removed,false);GameStore.save(removed,remaining.toString());
         }
+    }
+    // Forge 1.7.10's threaded splash leaves GL4ES without a valid framebuffer
+    // when Minecraft creates LoadingScreenRenderer. Keep in-game FBOs enabled.
+    public static void prepareLegacySplash(File game,Profiles.Profile p,int renderer)throws IOException{
+        if(renderer!=0||!"1.7.10".equals(p.base)||p.parts.stream().noneMatch(c->c.k==Loaders.Kind.FORGE))return;
+        File config=LocalContent.target(game,"config");
+        Files.createDirectories(config.toPath());
+        Path file=LocalContent.target(config,"splash.properties").toPath();
+        if(Files.exists(file)){
+            Properties splash=new Properties();
+            try(InputStream in=Files.newInputStream(file)){splash.load(in);}
+            if(!Boolean.parseBoolean(splash.getProperty("enabled","true")))return;
+        }
+        // Properties.load uses the last value. Preserve custom colors, comments and encoding.
+        Files.write(file,"\nenabled=false\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII),
+            StandardOpenOption.CREATE,StandardOpenOption.APPEND);
     }
     public void stage(File game)throws Exception{
         stageMods(game);

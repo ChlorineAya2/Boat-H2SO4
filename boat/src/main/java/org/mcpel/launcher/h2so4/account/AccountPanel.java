@@ -148,6 +148,9 @@ public final class AccountPanel {
     }
     void begin(String client,boolean resume){
         cancel();warning="";
+        if(!resume&&!ui.users.canAdd()&&AccountProvider.active==null&&!vault.has()){
+            setup(Language.get("account_limit"));return;
+        }
         root.removeAllViews();
         dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         label(resume?Language.get("msg_microsoft_restore_session"):Language.get("msg_microsoft_device_sign_in"),14,32,ui.ACC,true);
@@ -210,6 +213,9 @@ public final class AccountPanel {
                 final String sealed=encrypted;
                 ui.runOnUiThread(()->{
                     if(!live()||worker!=src)return;
+                    if(!resume&&!ui.users.canAdd()&&AccountProvider.active==null&&!vault.has()){
+                        cancel();setup(Language.get("account_limit"));return;
+                    }
                     if(persist&&(sealed==null||!vault.save(sealed))){
                         vault.clear();
                         warning=Language.get("msg_signed_in_but_authorization_could_not_be");

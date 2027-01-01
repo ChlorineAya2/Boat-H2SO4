@@ -38,6 +38,7 @@ public final class LaunchExtras {
     }
     private static final Set<String> JVM_PAIRS=new HashSet<>(Arrays.asList(
         "--add-exports","--add-opens","--add-reads","--add-modules","--limit-modules","--enable-native-access"));
+    // 额外参数分 JVM 和游戏两段校验。入口类、类路径、账号和实例目录由启动器管理，避免参数冲突破坏隔离。
     private static final Set<String> ENTRY=new HashSet<>(Arrays.asList(
         "-cp","-classpath","--class-path","-jar","-m","--module","-p","--module-path","--source",
         "-Duser.dir","-Dfabric.addMods","-Dfabric.modsFolder","-Djava.class.path","-Djava.home","-Djava.library.path","-Djava.system.class.loader"));

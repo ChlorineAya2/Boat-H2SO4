@@ -1,6 +1,7 @@
 package org.mcpel.launcher.h2so4.home;
 
 import org.mcpel.launcher.h2so4.app.Language;
+import org.mcpel.launcher.h2so4.app.DialogScroll;
 import org.mcpel.launcher.h2so4.download.VerifiedFiles;
 import org.mcpel.launcher.h2so4.files.DocumentTypes;
 import org.mcpel.launcher.h2so4.loader.Loaders;
@@ -44,7 +45,7 @@ public final class Wallpaper {
             catch(ActivityNotFoundException|SecurityException ex){ui.instances.toast(Language.get("msg_no_file_picker_found"));}
         });
         ui.pad(ui.text(list,Language.get("wall_note"),13,40,ui.MUTED,false),16,10,16,0);
-        ui.instances.show(ui.instances.dialog(Language.get("wall14")).setView(list)
+        ui.instances.show(ui.instances.dialog(Language.get("wall14")).setView(DialogScroll.wrap(list))
             .setNegativeButton(Language.get("msg_cancel"),null));
     }
     void choose(){

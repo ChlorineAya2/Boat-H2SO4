@@ -60,6 +60,7 @@ public final class Resolution {
         // Only journal the dimensions. Never replace game edits with an old copy of options.txt.
         File pending=marker(options);
         if(pending.exists())throw new IOException(Language.get("msg_restore_the_game_resolution_first"));
+        // 只记录原始宽高，避免恢复分辨率时覆盖玩家在游戏里修改的语言、键位等设置。
         write(pending,spec,source);
         write(options,spec,null);
     }

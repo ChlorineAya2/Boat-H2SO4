@@ -93,6 +93,7 @@ public final class LocalContent {
         }
         Files.createDirectories(dir.toPath());
         File dest=target(dir,name);free(name,null);
+        // 先在临时位置检查包内元数据，确认格式和名称都有效后再移入实例，避免半成品出现在列表。
         File temp=folder?Files.createTempDirectory(dir.toPath(),".import-").toFile():File.createTempFile(".import-",".part",dir);
         try{
             writer.copy(temp);check();
@@ -111,6 +112,7 @@ public final class LocalContent {
     }
     public void toggle(Entry e)throws IOException{
         if(!mods)throw invalid();
+        // 启用和禁用只切换文件后缀。改名前检查两种名称，避免覆盖玩家后来放入的同名文件。
         File from=existing(e);free(e.name,from);
         Files.move(from.toPath(),target(dir,e.disabled?e.name:e.name+OFF).toPath());
     }

@@ -49,8 +49,9 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
     boolean modern;
     boolean sdl;
     com.tungsten.fclauncher.bridge.FCLBridge fcl;
-    TextView label;
+    GameLoading loading;
     TouchPad pad;
+    GameKeyboard keyboard;
     volatile boolean started,attached;
     int W,H;
     Resolution requested;
@@ -59,6 +60,7 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
         home=getFilesDir();
         try{
             GameStore store=new GameStore(home,n->getAssets().open(n));
+            // 先按实例 ID 读取配置，再按 base 查游戏版本。相同版本的多个实例可以使用不同的加载器和参数。
             instance=new Profiles(store).get(getIntent().getStringExtra("version"));
             plan=store.plan(instance.base);pack=new ActivePack(home,instance);
             spec=plan.spec;
@@ -83,6 +85,7 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
         }catch(IOException ex){
             Toast.makeText(this,Language.get("msg_cannot_read_options_txt"),Toast.LENGTH_LONG).show();finish();return;
         }
+        // requested 是游戏窗口尺寸，W、H 是实际渲染缓冲区尺寸。触控覆盖层另按手机屏幕布局。
         Resolution screen=DisplaySettings.screen(this);
         if(requested==null)requested=screen;
         int percent=Resolution.scale(getIntent().getIntExtra(DisplaySettings.SCALE,DisplaySettings.recommend(this)));
@@ -100,6 +103,7 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
         getWindow().setAttributes(params);
         immersive();
         SurfaceView s=new SurfaceView(this);
+        View display=s;
         if(sdl){
             TextureView view=new TextureView(this);
             view.setSurfaceTextureListener(new TextureView.SurfaceTextureListener(){
@@ -111,35 +115,48 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
                 }
                 public boolean onSurfaceTextureDestroyed(SurfaceTexture t){return true;}
                 public void onSurfaceTextureSizeChanged(SurfaceTexture t,int w,int h){}
-                public void onSurfaceTextureUpdated(SurfaceTexture t){}
+                public void onSurfaceTextureUpdated(SurfaceTexture t){if(loading!=null)loading.textureUpdated();}
             });
-            setContentView(view);
+            display=view;setContentView(view);
         }else setContentView(s);
-        pad=new TouchPad(this,W,H);
+        try{
+            TouchLayouts layouts=new TouchLayouts(home,instance.key);
+            if(!layouts.ready()){Toast.makeText(this,Language.get("layout_required"),Toast.LENGTH_LONG).show();finish();return;}
+            pad=new TouchPad(this,W,H,new File(game,"options.txt"),spec.inputQueue,layouts,null,false);
+        }catch(IOException e){Toast.makeText(this,Language.get("layout_error"),Toast.LENGTH_LONG).show();finish();return;}
         pad.setVisibility(View.GONE);
         addContentView(pad,new FrameLayout.LayoutParams(-1,-1));
-        label=new TextView(this);
-        label.setBackgroundColor(0xff111d21);
-        label.setTextColor(0xffb7f3d2);
-        label.setGravity(Gravity.CENTER);
-        label.setTextSize(19);
-        addContentView(label,new FrameLayout.LayoutParams(-1,-1));
-        TextView mark=new TextView(this);
-        mark.setText(AppVersion.label());mark.setTextSize(10);mark.setTextColor(0x70ffffff);
-        mark.setShadowLayer(2f,0,1,0x88000000);mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        FrameLayout.LayoutParams corner=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.LEFT);
-        mark.setIncludeFontPadding(false);
-        mark.setPadding(0,0,0,0);
-        addContentView(mark,corner);
-        CallbackBridge.listener=grab->runOnUiThread(()->pad.setGrab(grab));
+        keyboard=new GameKeyboard(this,pad,display);
+        pad.keyboard=keyboard;
+        addContentView(keyboard,new FrameLayout.LayoutParams(1,1));
+        loading=new GameLoading(this,display,pad,version);
+        addContentView(loading,new FrameLayout.LayoutParams(-1,-1));
+        LinearLayout corner=new LinearLayout(this);corner.setOrientation(LinearLayout.VERTICAL);
+        corner.setGravity(Gravity.LEFT);corner.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        TextView mouse=watermark(),mark=watermark();
+        mark.setText(AppVersion.label());pad.mouseLabel(mouse);
+        corner.addView(mouse,-1,-2);corner.addView(mark,-2,-2);
+        addContentView(corner,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM|Gravity.LEFT));
+        CallbackBridge.listener=grab->{
+            // Stop stale input immediately, even while the UI thread is still
+            // processing a batch of Android touch events from the old screen.
+            pad.cursor.grabbed=grab;
+            runOnUiThread(()->pad.setGrab(grab));
+        };
         status(Language.get("msg_preparing_to_launch"));
         if(!sdl){s.getHolder().setFixedSize(W,H);s.getHolder().addCallback(this);}
     }
+    private TextView watermark(){
+        TextView mark=new TextView(this);
+        mark.setTextSize(10);mark.setTextColor(0x70ffffff);mark.setSingleLine();
+        mark.setShadowLayer(2f,0,1,0x88000000);mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        mark.setIncludeFontPadding(false);mark.setPadding(0,0,0,0);return mark;
+    }
     void immersive(){getWindow().getDecorView().setSystemUiVisibility(5894);}
-    public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)immersive();}
+    public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)immersive();else if(pad!=null)pad.releaseAll();}
     void status(String msg){
         Log.i(TAG,msg);
-        runOnUiThread(()->{label.setText(version+"   /   JAVA EDITION"+"\n\n"+msg);label.setVisibility(View.VISIBLE);});
+        runOnUiThread(()->loading.status(msg));
     }
     public void surfaceCreated(SurfaceHolder h){
         if(attached){
@@ -152,6 +169,7 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
         Log.i("Boat_H2SO4Display","surface="+w+"x"+height);
         if(w==W&&height==H)begin(h.getSurface());
     }
+    // 切后台或重建窗口都可能再次触发 Surface 回调。每个游戏进程只启动一次 JVM，后续只重新绑定窗口。
     void begin(Surface screen){
         if(started)return;
         started=true;
@@ -173,24 +191,27 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
     }
     void done(){setResult(RESULT_OK);finish();}
     public void onBackPressed(){
-        if(pad.playing){pad.escape();return;}
-        if(label.getVisibility()==View.VISIBLE){done();return;}
-        new android.app.AlertDialog.Builder(this)
-            .setTitle(Language.get("msg_return_to_launcher"))
-            .setMessage(Language.get("msg_the_game_process_will_end_save_and"))
-            .setNegativeButton(Language.get("msg_cancel"),null)
-            .setNeutralButton(Language.get("msg_send_esc"),(d,i)->pad.escape())
-            .setPositiveButton(Language.get("msg_return"),(d,i)->done()).show();
+        if(pad==null||loading.getVisibility()==View.VISIBLE)return;
+        if(keyboard.dismiss())return;
+        if(!pad.titleScreen()){pad.escape();return;}
+        pad.settings.confirmExit(this,this::done);
+    }
+    protected void onActivityResult(int request,int result,android.content.Intent data){
+        super.onActivityResult(request,result,data);
+        if(request==CursorArt.REQUEST&&pad!=null)
+            pad.art.result(result==RESULT_OK&&data!=null?data.getData():null);
     }
     protected void onPause(){
         if(pad==null){super.onPause();return;}
         pad.releaseAll();
+        keyboard.reset();
         if(pad.playing)pad.escape();
         super.onPause();
     }
     public void onDestroy(){
         if(sdl&&game!=null)try{Resolution.restore(new File(game,"options.txt"),spec);}
         catch(IOException ex){Log.w(TAG,"Deferred resolution restore");}
+        // 这里只结束独立的 :game 进程，让下一次启动能重新加载 JVM 和本地库。不要移到首页进程执行。
         super.onDestroy();android.os.Process.killProcess(android.os.Process.myPid());
     }
 
@@ -201,6 +222,7 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
     List<String> prepareGame() throws Exception {
         status(Language.get("msg_preparing_launch_arguments"));
         List<String> cp=new ArrayList<>();
+        // 先放启动桥接包和安卓适配的 LWJGL，再追加加载器及游戏依赖。调整类路径顺序可能让桌面版库抢先加载。
         File bridge=new File(home,"session-entry.jar");
         try(InputStream entry=getAssets().open("session-entry.jar")){
             Files.copy(entry,bridge.toPath(),StandardCopyOption.REPLACE_EXISTING);
@@ -216,7 +238,10 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
         Reports.log("MC "+version+" · "+pack.main+" · Java "+jdk+" · "+VersionSpec.RENDER[renderer]+
             " · SDK "+android.os.Build.VERSION.SDK_INT+" · page "+Os.sysconf(android.system.OsConstants._SC_PAGESIZE));
         pack.stage(game);
+        ActivePack.prepareLegacySplash(game,instance,renderer);
         pack.append("cp",cp);
+        if(pack.main.startsWith("net.fabricmc.loader."))
+            Reports.log("Fabric staging complete · "+instance.title()+" · libraries="+(cp.size()-(modern?modernJars.size():1)-1));
         for(VerifiedFiles.Item item:plan.core.values()){
             if(item.name.equals("assets/log_configs/"+logfile))
                 verifiedLog=VerifiedFiles.valid(VerifiedFiles.child(home,item.name),item.hash);
@@ -228,6 +253,7 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
         if(!options.exists())Resolution.write(options,spec,null,SystemLanguages.forFirstWrite(this,instance,spec,options));
         // SDL maps mouse events to the requested window but clamps them to the
         // swapchain. Use matching sizes while playing, then restore the two fields.
+        // SDL 的输入坐标受交换链尺寸限制。运行期间让窗口与缓冲区一致，退出时恢复玩家设置。
         if(sdl)Resolution.prepareSdl(options,spec,new Resolution(W,H));
         return cp;
     }
@@ -235,6 +261,7 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
     boolean load(String path){return sdl?fcl.dlopen(path)!=0:JREUtils.dlopen(path);}
     void start(Surface surface,List<String> cp)throws Exception{
         status(Language.get("msg_starting_java")+jdk+"  ·  "+(sdl?"SDL3 / Vulkan":VersionSpec.RENDER[renderer]));
+        // 在加载本地库前确定 Java、渲染器和依赖目录。Java 8 的 ARM64 库比新版多一层 aarch64。
         String nat=getApplicationInfo().nativeLibraryDir, jre=rt+"/jre", lib=jre+(jdk==8?"/lib/aarch64":"/lib");
         String gfx=RuntimeDepot.graphics(this,renderer);
         String gfxPath=nat.equals(gfx)?"":":"+gfx;
@@ -338,14 +365,29 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
             if("release".equals(spec.type))args.add("-Dfabric.gameVersion="+version);
         }
         pack.append("jvm",args);
+        // JVM 参数必须放在入口类之前，游戏参数放在入口类之后。两类参数混用会交给错误的解析器。
         List<String> extraJvm=instance.extras.jvmArgs(),extraGame=instance.extras.gameArgs();
         args.addAll(extraJvm);
+        if(modern&&!sdl&&pack.main.startsWith("net.fabricmc.loader.")){
+            // Keep this bootstrap out of the user's mods directory. It must run in
+            // the same class loader as the game's native GLFW bindings.
+            File init=new File(getCacheDir(),"boat-glfw-init.jar");
+            try(InputStream stream=getAssets().open(init.getName())){
+                Files.copy(stream,init.toPath(),StandardCopyOption.REPLACE_EXISTING);
+            }
+            String property="-Dfabric.addMods=",existing="";
+            for(String arg:args)if(arg.startsWith(property))existing=arg.substring(property.length());
+            args.add(property+init+(existing.isEmpty()?"":File.pathSeparator+existing));
+        }
+        File channel=new File(getCacheDir(),"boat-crosshair");
+        if(pad.connect(channel))args.add("-Dboat.touch.channel="+channel);
         if(modern)args.add("-Dorg.mcpel.launcher.h2so4.boot.modEntry="+pack.main);
         Bundle session=null;
         if(profile!=null){
             session=getContentResolver().call(AccountProvider.URI,"play",profile,null);
             if(session==null)throw new IOException(Language.get("msg_session_expired_sign_in_again_398"));
         }
+        // 通过管道把会话凭据交给 SessionStart，命令行只传描述符和占位符。不要把凭据写入日志。
         android.os.ParcelFileDescriptor[] pipe=android.os.ParcelFileDescriptor.createPipe();
         final String ticket=session==null?"0":session.getString("access");
         Thread writer=new Thread(()->{
@@ -355,6 +397,7 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
         },"SessionPipe");
         writer.setDaemon(true);writer.start();
         // Bootstrap launchers use the unmodified version as a library lookup key.
+        // 部分加载器用版本字符串定位依赖，带加载器时必须保留原始版本号。
         String displayVersion=instance.parts.isEmpty()?"Boat "+version:version;
         String entry=instance.parts.isEmpty()?plan.main:pack.main;
         String player=session==null?localName:session.getString("name");
@@ -387,11 +430,13 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
         args.addAll(extraGame);
         Log.i(TAG,"Extra arguments JVM="+extraJvm.size()+" game="+extraGame.size());
         Log.i(TAG,"Starting Minecraft "+entry);
-        runOnUiThread(()->{label.setVisibility(View.GONE);pad.setVisibility(View.VISIBLE);});
+        Reports.log("JVM start · "+entry+" · "+heap[1]+" · available="+memory.available+" MiB");
+        runOnUiThread(loading::watch);
         args.add(1,"-Dorg.mcpel.launcher.h2so4.boot.normal="+Reports.f("game-exit").getAbsolutePath());
         int exit;
         try{exit=VMLauncher.launchJVM(args.toArray(new String[0]));}
         finally{pipe[0].close();}
+        // 旧版启动包装器有时会吞掉异常并返回 0，需要结合启动日志判断是否真正正常退出。
         if(exit==0&&plan.virtual){
             String tail=ReportText.tail(new File(game,"boot.log"),24576);
             if(ReportText.wrapperFailed(tail))exit=1;

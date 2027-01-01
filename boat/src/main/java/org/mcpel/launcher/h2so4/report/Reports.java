@@ -34,6 +34,7 @@ public final class Reports {
     }
     public static void beginGame(File folder){
         try{
+            // 先清除上次的退出标记，再记录本次实例和开始时间。进程意外终止时，首页仍能找到对应日志。
             f("game-exit").delete();
             GameStore.save(f("last-game"),folder.getParentFile().getName()+"/"+folder.getName());
             GameStore.save(f("started"),""+System.currentTimeMillis());
@@ -83,6 +84,7 @@ public final class Reports {
     public static void endGame(Home ui,boolean ok){
         String result="";
         try{result=GameStore.read(f("game-exit"));}catch(Exception ignored){}
+        // 原生进程退出时可能没有 Activity 成功回调。结合退出标记和已有报告判断，避免误报或重复记录。
         if(!ok&&!"0".equals(result)&&!pending()){
             String info=gameLog(),fallback=result.isEmpty()?Language.get("msg_the_game_process_ended_without_an_exit"):Language.get("msg_game_exited_with_code")+result;
             if(result.isEmpty()&&ReportText.stopped(info)){log("Minecraft closed");return;}

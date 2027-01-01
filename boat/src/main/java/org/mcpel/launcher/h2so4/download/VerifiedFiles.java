@@ -64,11 +64,12 @@ public final class VerifiedFiles {
     private static final ThreadLocal<byte[]> READ_BUFFER=ThreadLocal.withInitial(()->new byte[BUFFER]);
     public static boolean valid(File file,String hash)throws IOException{
         if(!file.isFile())return false;
+        try(InputStream in=new FileInputStream(file)){return validStream(in,hash);}
+    }
+    public static boolean validStream(InputStream in,String hash)throws IOException{
         MessageDigest md=digest(hash);
-        try(InputStream in=new FileInputStream(file)){
-            byte[] buf=READ_BUFFER.get();
-            for(int n;(n=in.read(buf))!=-1;)md.update(buf,0,n);
-        }
+        byte[] buf=READ_BUFFER.get();
+        for(int n;(n=in.read(buf))!=-1;){check(ACTIVE);md.update(buf,0,n);}
         return equal(md,hash);
     }
     public static void install(InputStream in,File file,String hash,BooleanSupplier cancel)throws IOException{
@@ -76,6 +77,7 @@ public final class VerifiedFiles {
         MessageDigest md=digest(hash);
         File dir=file.getParentFile();
         Files.createDirectories(dir.toPath());
+        // 在目标目录写临时文件，边写边计算摘要。校验成功才原子替换，取消或断网时原文件仍可用。
         File tmp=File.createTempFile(".craft-",".part",dir);
         try{
             try(OutputStream out=new FileOutputStream(tmp)){
@@ -113,6 +115,21 @@ public final class VerifiedFiles {
         });
     }
 
+    public static final String AWT8="jre/lib/aarch64/libawt_xawt.so";
+    public static final String AWT8_HASH="5079df684faa581e89af1cfc7d575e6b551569a906171d94312111aa5e3cb6fc";
+    public static Map<String,String> manifest(InputStream input)throws IOException{
+        Map<String,String> files=new LinkedHashMap<>();
+        try(BufferedReader br=new BufferedReader(new InputStreamReader(input,"UTF-8"))){
+            for(String s;(s=br.readLine())!=null;){
+                String[] row=s.split("\t",-1);
+                if(row.length!=2||!row[1].matches("[0-9a-f]{64}")||files.put(row[0],row[1])!=null)
+                    throw new IOException(Language.get("msg_damaged_java_manifest"));
+            }
+        }
+        if(files.isEmpty())throw new IOException(Language.get("msg_empty_java_manifest"));
+        return files;
+    }
+
     // The manifest comes from the signed APK. Never trust a marker from a previous build.
     public static List<String> runtime(File root,InputStream manifest,Source archive)throws IOException{
         return runtime(root,manifest,archive,null);
@@ -120,24 +137,19 @@ public final class VerifiedFiles {
     public static List<String> runtime(File root,InputStream manifest,Source archive,File androidAwt)throws IOException{
         Map<String,String> missing=new LinkedHashMap<>();
         List<String> jars=new ArrayList<>();
-        int count=0;
-        try(BufferedReader br=new BufferedReader(new InputStreamReader(manifest,"UTF-8"))){
-            for(String s;(s=br.readLine())!=null;){
-                String[] row=s.split("\t",-1);
-                if(row.length!=2||!row[1].matches("[0-9a-f]{64}"))throw new IOException(Language.get("msg_damaged_java_manifest"));
-                File dest=child(root,row[0]);count++;
-                // JRE 8 ships an empty XAWT stub. Use the signed APK's JNI implementation instead.
-                if(androidAwt!=null&&row[0].equals("jre/lib/aarch64/libawt_xawt.so")){
-                    String hash="5079df684faa581e89af1cfc7d575e6b551569a906171d94312111aa5e3cb6fc";
-                    if(!valid(dest,hash))try(InputStream in=new FileInputStream(androidAwt)){
-                        install(in,dest,hash,ACTIVE);
-                    }
-                }else if(!valid(dest,row[1]))missing.put(row[0],row[1]);
-                if(row[0].startsWith("modern/")&&row[0].endsWith(".jar"))jars.add(dest.getAbsolutePath());
-            }
+        for(Map.Entry<String,String> entry:manifest(manifest).entrySet()){
+            String name=entry.getKey();
+            File dest=child(root,name);
+            // JRE 8 ships an empty XAWT stub. Use the signed APK's JNI implementation instead.
+            if(androidAwt!=null&&name.equals(AWT8)){
+                if(!valid(dest,AWT8_HASH))try(InputStream in=new FileInputStream(androidAwt)){
+                    install(in,dest,AWT8_HASH,ACTIVE);
+                }
+            }else if(!valid(dest,entry.getValue()))missing.put(name,entry.getValue());
+            if(name.startsWith("modern/")&&name.endsWith(".jar"))jars.add(dest.getAbsolutePath());
         }
-        if(count==0)throw new IOException(Language.get("msg_empty_java_manifest"));
         if(!missing.isEmpty()){
+            // 只提取随应用清单列出的缺失或损坏文件。压缩包里的其他路径不参与写入。
             try(ZipInputStream zip=new ZipInputStream(new BufferedInputStream(archive.open()))){
                 for(ZipEntry entry;!missing.isEmpty()&&(entry=zip.getNextEntry())!=null;){
                     String name=entry.getName(),hash=missing.remove(name);

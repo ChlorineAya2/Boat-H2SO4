@@ -8,7 +8,7 @@ public final class Glyph extends View {
     int tint;
     void color(int c){tint=c;invalidate();}
     final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
-    public Glyph(Home home,String name,int color){
+    public Glyph(android.content.Context home,String name,int color){
         super(home);icon=name;tint=color;setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
     void line(Canvas c,float... xy){
@@ -22,6 +22,10 @@ public final class Glyph extends View {
         c.translate((getWidth()-24*s)/2,(getHeight()-24*s)/2);c.scale(s,s);
         p.setColor(tint);p.setStrokeWidth(1.85f);p.setStrokeJoin(Paint.Join.ROUND);p.setStrokeCap(Paint.Cap.ROUND);p.setStyle(Paint.Style.STROKE);
         switch(icon){
+        case "reflect":line(c,3,8,21,8,17,4);line(c,21,16,3,16,7,20);break;
+        case "reset":c.drawArc(4,4,20,20,-155,300,false,p);line(c,4,3,4,9,10,9);break;
+        case "multi":rect(c,7,3,21,17);line(c,3,7,3,21,17,21);line(c,10,10,13,13,18,7);break;
+        case "add":line(c,5,12,19,12);line(c,12,5,12,19);break;
         case "back":line(c,20,12,4,12);line(c,11,5,4,12,11,19);break;
         case "next":line(c,9,6,15,12,9,18);break;
         case "java":rect(c,5,5,19,19);rect(c,9,9,15,15);for(int i=0;i<4;i++){line(c,9,2,9,5);line(c,15,2,15,5);c.rotate(90,12,12);}break;

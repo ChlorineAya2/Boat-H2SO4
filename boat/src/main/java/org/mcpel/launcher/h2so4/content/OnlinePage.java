@@ -162,7 +162,7 @@ public final class OnlinePage {
                 v.setTextColor(catalog.game.equals(getItem(position))?ui.ACC:ui.FG);return v;
             }
         };
-        choices.setAdapter(rows);wrap.addView(choices,-1,ui.u(340));
+        choices.setAdapter(rows);wrap.addView(choices,new LinearLayout.LayoutParams(-1,ui.u(340),1));
         input.addTextChangedListener(new TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int count,int after){}
             public void afterTextChanged(Editable s){}
@@ -186,23 +186,15 @@ public final class OnlinePage {
     static void line(TextView v){v.setSingleLine();v.setEllipsize(TextUtils.TruncateAt.END);}
     void switchLoader(View button){
         hideKeyboard();
-        PopupMenu menu=new PopupMenu(ui,button,Gravity.END);
         Modrinth current=catalog;
-        for(int i=0;i<current.loaders.size();i++){
-            menu.getMenu().add(1,i+1,i,current.labels.get(i)).setCheckable(true)
-                .setChecked(current.loader.equals(current.loaders.get(i)));
-        }
-        menu.getMenu().setGroupCheckable(1,true,true);
-        menu.setOnMenuItemClickListener(item->{
-            String loader=current.loaders.get(item.getItemId()-1);
+        org.mcpel.launcher.h2so4.app.BoatDialogs.choices(button,current.labels,current.loaders.indexOf(current.loader),n->{
+            String loader=current.loaders.get(n);
             if(!loader.equals(current.loader)&&ui.onlinePage==this){
                 catalog=new Modrinth(current.profile,true,loader,current.home?current.game:null);
                 updateFilters();
                 submit();
             }
-            return true;
         });
-        menu.show();
     }
     public void save(Bundle b){
         b.putString("onlineLoader",catalog.loader);
@@ -234,10 +226,7 @@ public final class OnlinePage {
     boolean active(int g){return generation==g&&ui.onlinePage==this&&!ui.isDestroyed()&&!ui.isFinishing();}
     void sources(View anchor){
         hideKeyboard();
-        PopupMenu menu=new PopupMenu(ui,anchor,Gravity.END);
-        menu.getMenu().add("Modrinth").setCheckable(true).setChecked(true);
-        menu.setOnMenuItemClickListener(item->{submit();return true;});
-        menu.show();
+        org.mcpel.launcher.h2so4.app.BoatDialogs.choices(anchor,Collections.singletonList("Modrinth"),0,n->submit());
     }
     void submit(){
         hideKeyboard();generation++;
@@ -245,6 +234,7 @@ public final class OnlinePage {
         parents.clear();thumbnails.clear();query=field.getText().toString().trim();
         body.removeAllViews();results=null;shown.clear();ui.content.scrollTo(0,0);load(0);
     }
+    // 每次刷新都更新请求序号。旧搜索即使较晚返回，也不能把结果追加到新的筛选列表。
     void load(int offset){
         int g=generation;
         String term=query;
@@ -327,7 +317,7 @@ public final class OnlinePage {
         return row;
     }
     AlertDialog.Builder dialog(Modrinth.Project p,String name){
-        return new AlertDialog.Builder(ui).setCustomTitle(heading(p,name));
+        return org.mcpel.launcher.h2so4.app.BoatDialogs.builder(ui).setCustomTitle(heading(p,name));
     }
     static void dependency(Home ui,Profiles.Profile profile,ModCheck.Info info,ModCheck.Need need){
         String preferred="";
@@ -378,7 +368,7 @@ public final class OnlinePage {
                     ui.text(row,detail,13,22,ui.MUTED,false);
                     ui.press(row,(pinned?get("dep_pinned")+" · ":"")+r.number+" · "+detail,()->{
                         if(!pin.isEmpty()&&!pinned){
-                            new AlertDialog.Builder(ui).setTitle(r.number).setMessage(get("dep_other"))
+                            org.mcpel.launcher.h2so4.app.BoatDialogs.builder(ui).setTitle(r.number).setMessage(get("dep_other"))
                                 .setNegativeButton(get("msg_cancel"),null)
                                 .setPositiveButton(get("dep_continue"),(a,b)->{db.dismiss();review(r);}).show();
                         }else{db.dismiss();review(r);}
@@ -523,6 +513,7 @@ public final class OnlinePage {
         db.task(get("online_install"),job->{
             job.show(r.filename);
             try{
+                // 写入实例时走本地安装流程。玩家在系统文件管理器选了其他目录时，按所选位置导出。
                 if(external==null)catalog.install(db.profiles,player,r,job,job);
                 else ModDestination.export(ui,external,r,job);
             }catch(IOException error){

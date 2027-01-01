@@ -37,7 +37,7 @@ def run(remote_args=None):
         lang.write_text("package "+APP+".app; public final class Language { public static String get(String s){switch(s){\n"
                         + cases + "default:throw new AssertionError(s);}}}", encoding="utf-8")
         cp = os.pathsep.join([tmp, "json.jar"] + (["xz14.jar"] if remote else []))
-        subprocess.run(["javac", "-encoding", "UTF-8", "-cp", cp, "-sourcepath", MAIN,
+        subprocess.run(["javac", "-encoding", "UTF-8", "-cp", cp, "-sourcepath", os.pathsep.join([str(MAIN), "boat/boot"]),
                         "-d", tmp, lang, *suite.values()], check=True)
         for name, path in suite.items():
             if path.stem != "CatalogTests":

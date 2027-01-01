@@ -148,6 +148,7 @@ public final class ModCheck {
             LocalContent.check();Info info=new Info(e);mods.add(info);
             
             JSONObject x=null;
+            // 先按大小减少不必要的读取，再用文件摘要匹配下载记录。重命名或禁用模组不应丢失来源信息。
             if(recordedSizes.contains(e.file.length()))try{x=all.optJSONObject(Loaders.digest(e.file,"SHA-512"));}
             catch(Exception unavailable){LocalContent.check();}
             if(x!=null&&x.optLong("size")==e.file.length()){
@@ -187,14 +188,21 @@ public final class ModCheck {
         if(p.supportsMods())new ActivePack(db.store.root,p).stageMods(c.game);
         return new ModCheck(p,c,c.list());
     }
-    public String problems(){
+    public String problems(){return problems(0);}
+    public String problems(int javaLevel){
         StringBuilder out=new StringBuilder();
         for(Info info:mods){
             LocalContent.Entry e=info.item;
-            if(e.disabled||e.warning.isEmpty())continue;
+            if(e.disabled)continue;
+            String warning=e.warning;
+            // 启动前只汇总已启用模组的问题。实际 Java 版本已知时再检查其版本约束。
+            String java=info.requires.get("java");
+            if(javaLevel>0&&java!=null&&!matches(Integer.toString(javaLevel),java))
+                warning+=(warning.isEmpty()?"":"\n")+get("check_version")+"Java "+java+" (Java "+javaLevel+")";
+            if(warning.isEmpty())continue;
             if(out.length()>12000){out.append("\n…");break;}
             if(out.length()>0)out.append("\n\n");
-            out.append(e.meta.label.isEmpty()?e.name:e.meta.label).append("\n").append(e.warning);
+            out.append(e.meta.label.isEmpty()?e.name:e.meta.label).append("\n").append(warning);
         }
         return out.toString();
     }
@@ -276,7 +284,7 @@ public final class ModCheck {
         }
         return String.join("\n",reasons);
     }
-    static String alternatives(Object value){
+    public static String alternatives(Object value){
         if(value instanceof JSONArray){
             JSONArray array=(JSONArray)value;List<String> out=new ArrayList<>();
             for(int j=0;j<array.length();j++)out.add(array.optString(j));
@@ -406,7 +414,7 @@ public final class ModCheck {
         return 0;
     }
     // Unknown syntax is inconclusive, not evidence that the file is incompatible.
-    static boolean matches(String value,String spec){
+    public static boolean matches(String value,String spec){
         if(value==null||value.isEmpty()||spec==null||spec.isEmpty()||spec.equals("*"))return true;
         if(spec.equals(value))return true;
         String v=value.split("[+-]",2)[0];

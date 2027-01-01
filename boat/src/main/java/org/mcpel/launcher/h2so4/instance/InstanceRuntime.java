@@ -16,6 +16,7 @@ public final class InstanceRuntime {
     final String rendererName;
     private InstanceRuntime(VersionSpec spec,int jdk,String driver){
         this.spec=spec;
+        // 先校验保存的 Java，再按有效 Java 验证渲染器。切换版本后不再兼容的选项回退到推荐值。
         java=spec.supports(jdk,spec.renderer)?jdk:spec.java;
         int chosen=spec.renderer;
         for(int i=0;i<VersionSpec.RENDER.length;i++){

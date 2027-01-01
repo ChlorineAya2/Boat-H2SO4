@@ -1,6 +1,7 @@
 package org.mcpel.launcher.h2so4.instance;
 
 import org.mcpel.launcher.h2so4.app.Language;
+import org.mcpel.launcher.h2so4.app.DialogScroll;
 import org.mcpel.launcher.h2so4.download.GameStore;
 import org.mcpel.launcher.h2so4.game.VersionSpec;
 import org.mcpel.launcher.h2so4.home.Home;
@@ -92,11 +93,26 @@ public final class InstanceViews {
             if(tags.getChildCount()>i)tags.removeViews(i,tags.getChildCount()-i);
         }
     }
+    public View destination(String key,boolean current,View recycled){
+        LinearLayout row=(LinearLayout)recycled;
+        if(row==null){
+            row=ui.box(null,true,-1,-2);ui.pad(row,22,10,18,10);
+            row.setTag(new Identity(row,false));
+            TextView badge=ui.text(row,Language.get("layout_same_instance"),12,30,ui.ACC,true);
+            badge.setLayoutParams(new LinearLayout.LayoutParams(-2,-2));
+            ui.pad(badge,10,0,10,0);badge.setBackground(ui.bg(ui.TINT,15));
+        }
+        row.getChildAt(row.getChildCount()-1).setVisibility(current?View.VISIBLE:View.GONE);
+        Profiles.Profile p=owner.profile(key);
+        ((Identity)row.getTag()).bind(p,owner.configs.get(key),p.parts);
+        return row;
+    }
     private Thread labels;
     public void stopLabels(){
         if(labels!=null){labels.interrupt();labels=null;}
     }
-    public void populate(boolean select){
+    public void populate(boolean select){populate(select,select?owner::select:owner::detail);}
+    public void populate(boolean select,java.util.function.Consumer<String> onChoose){
         ListView list=ui.instanceList;
         String player=ui.playerId(),selected=ui.selected;
         List<Profiles.Profile> entries=new ArrayList<>();
@@ -131,7 +147,7 @@ public final class InstanceViews {
                 ui.press(row,p.folder+Language.get("msg_separator_165")+Loaders.label(p.base,parts)
                     +(active?Language.get("msg_selected"):""),()->{
                     if(ui.instanceList!=list)return;
-                    if(select)owner.select(p.key);else owner.detail(p.key);
+                    onChoose.accept(p.key);
                 });
                 return row;
             }
@@ -157,7 +173,7 @@ public final class InstanceViews {
         },"InstanceLabels");
         labels.start();
     }
-    void header(LinearLayout list,String key){
+    public void header(LinearLayout list,String key){
         LinearLayout row=ui.box(list,true,-1,-2);ui.pad(row,6,10,4,16);
         Profiles.Profile p=owner.profile(key);
         new Identity(row,true).bind(p,owner.configs.get(key),owner.visibleParts(p));
@@ -173,7 +189,7 @@ public final class InstanceViews {
         LinearLayout body=ui.box(null,false,-1,-2);ui.pad(body,20,16,20,4);
         EditText field=edit(body,Language.get("msg_enter_a_folder_name"));field.setText(owner.folder(key));field.selectAll();
         TextView msg=ui.text(body,Language.get("msg_worlds_and_settings_move_with_this_folder"),13,40,ui.MUTED,false);
-        AlertDialog d=owner.show(owner.dialog(Language.get("msg_rename_folder")).setView(body).setNegativeButton(Language.get("msg_cancel"),null).setPositiveButton(Language.get("msg_save"),null));
+        AlertDialog d=owner.show(owner.dialog(Language.get("msg_rename_folder")).setView(DialogScroll.wrap(body)).setNegativeButton(Language.get("msg_cancel"),null).setPositiveButton(Language.get("msg_save"),null));
         d.getButton(-1).setOnClickListener(v->{
             try{owner.profiles.rename(owner.profile(key),field.getText().toString());
                 owner.dismiss();ui.refresh();owner.renderDetail(list,key);}

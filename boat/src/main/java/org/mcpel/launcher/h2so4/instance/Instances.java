@@ -1,12 +1,14 @@
 package org.mcpel.launcher.h2so4.instance;
 
 import org.mcpel.launcher.h2so4.app.Language;
+import org.mcpel.launcher.h2so4.app.DialogScroll;
 import org.mcpel.launcher.h2so4.app.SystemLanguages;
 import org.mcpel.launcher.h2so4.content.ContentPage;
 import org.mcpel.launcher.h2so4.content.ModCheck;
 import org.mcpel.launcher.h2so4.download.GameStore;
 import org.mcpel.launcher.h2so4.download.MusicRepair;
 import org.mcpel.launcher.h2so4.game.VersionSpec;
+import org.mcpel.launcher.h2so4.files.InstanceDocuments;
 import org.mcpel.launcher.h2so4.home.Home;
 import org.mcpel.launcher.h2so4.loader.ActivePack;
 import org.mcpel.launcher.h2so4.loader.InstallPage;
@@ -47,21 +49,73 @@ public final class Instances {
     public Instances(Home home){
         ui=home;store=new GameStore(home.getFilesDir(),n->home.getAssets().open(n));
         profiles=new Profiles(store);views=new InstanceViews(this);
-        try{store.migrate();profiles.open();}catch(Exception e){toast(Language.get("msg_could_not_import_instances_check_available_storage"));}
+        try{store.migrate();profiles.open();catalogReady=true;}catch(Exception e){toast(Language.get("msg_could_not_import_instances_check_available_storage"));}
         for(String id:profiles.all.keySet())load(id);
     }
     void load(String id){
         try{configs.put(id,store.plan(base(id)).spec);}catch(Exception ex){configs.put(id,null);}
     }
+    private boolean scanning,scanPending;
+    private boolean catalogReady;
+    public void scanCopies(){
+        if(!catalogReady||ui.isFinishing()||ui.isDestroyed())return;
+        if(scanning||busy()||!ui.hasWindowFocus()||Reports.pending()){scanPending=true;return;}
+        scanning=true;scanPending=false;
+        String player=ui.playerId();
+        List<Profiles.Profile> snapshot=new ArrayList<>(profiles.all.values());
+        new Thread(()->{
+            ExternalInstances result=null;
+            try{result=new ExternalInstances(store,snapshot,player);}
+            catch(Exception ex){Reports.log("Instance scan: "+ex.getClass().getSimpleName());}
+            ExternalInstances scan=result;
+            ui.runOnUiThread(()->{
+                scanning=false;
+                if(ui.isFinishing()||ui.isDestroyed())return;
+                // 扫描期间可能切换账号、删除实例或修改版本。快照过期时重新扫描，避免把结果登记到错误的账号。
+                if(!Objects.equals(player,ui.playerId())||!snapshot.equals(new ArrayList<>(profiles.all.values()))){
+                    scanCopies();return;
+                }
+                if(scan==null)return;
+                if(busy()||!ui.hasWindowFocus()||Reports.pending()){scanPending=true;return;}
+                reportCopies(scan,player);
+                resumeScan();
+            });
+        },"Boat-InstanceScan").start();
+    }
+    public void resumeScan(){if(scanPending&&!scanning)scanCopies();}
+    private void reportCopies(ExternalInstances scan,String player){
+        List<String> imported=new ArrayList<>();
+        for(ExternalInstances.Candidate item:scan.found)try{
+            if(!ExternalInstances.register(profiles,item,player))continue;
+            Profiles.Profile p=item.profile;
+            configs.put(p.key,item.spec);
+            imported.add(p.folder+" · "+p.title()+(item.missingLoader?"\n"+Language.get("layout_external_unmatched"):""));
+        }catch(Exception failure){toast(Language.get("msg_could_not_import_instances_check_available_storage"));}
+        String pref="unidentifiedInstances."+player;
+        Set<String> previous=ui.prefs.getStringSet(pref,Collections.emptySet());
+        Set<String> unknown=new LinkedHashSet<>(scan.unknown);
+        if(!previous.equals(unknown))ui.prefs.edit().putStringSet(pref,new HashSet<>(unknown)).apply();
+        unknown.removeAll(previous);
+        if(imported.isEmpty()&&unknown.isEmpty())return;
+        String message="";
+        if(!imported.isEmpty()){
+            if(ui.selected==null){ui.selected=configs.keySet().iterator().next();ui.persist();}
+            ui.refreshInstanceLists();
+            message=Language.get("layout_external_note")+"\n\n"+String.join("\n",imported);
+        }
+        if(!unknown.isEmpty())message+=(message.isEmpty()?"":"\n\n")+Language.get("layout_external_unknown")+"\n\n"+String.join("\n",unknown);
+        show(dialog(Language.get(imported.isEmpty()?"msg_instances":"layout_external")).setMessage(message)
+            .setPositiveButton(Language.get("msg_ok"),null));
+    }
     public void toast(String s){Toast.makeText(ui,s,Toast.LENGTH_SHORT).show();}
+    public boolean busy(){return running!=null||modal!=null&&modal.isShowing();}
     public void dismiss(){if(modal!=null){modal.dismiss();modal=null;}}
     public void destroy(){stopPage();views.stopLabels();if(running!=null)running.cancel();dismiss();}
     public AlertDialog show(AlertDialog.Builder b){
-        dismiss();modal=b.create();modal.show();modal.getWindow().setBackgroundDrawable(ui.bg(ui.BG,28));
-        for(int k=-3;k<=-1;k++)if(modal.getButton(k)!=null)modal.getButton(k).setTextColor(ui.ACC);
+        dismiss();modal=b.show();
         return modal;
     }
-    public AlertDialog.Builder dialog(String title){return new AlertDialog.Builder(ui).setTitle(title);}
+    public AlertDialog.Builder dialog(String title){return org.mcpel.launcher.h2so4.app.BoatDialogs.builder(ui).setTitle(title);}
     public interface Work { Runnable run(Job job)throws Exception; }
     public final class Job implements BooleanSupplier,GameStore.Progress {
         final AtomicBoolean cancelled=new AtomicBoolean();
@@ -83,7 +137,7 @@ public final class Instances {
         progress.setIndeterminate(true);progress.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(ui.ACC));
         layout.addView(progress,-1,ui.u(12));
         job.label=ui.text(layout,Language.get("msg_preparing"),15,50,ui.MUTED,false);
-        AlertDialog d=show(dialog(title).setView(layout).setNegativeButton(Language.get("msg_cancel"),(a,b)->job.cancel()));
+        AlertDialog d=show(dialog(title).setView(DialogScroll.wrap(layout)).setNegativeButton(Language.get("msg_cancel"),(a,b)->job.cancel()));
         d.setCanceledOnTouchOutside(false);d.setOnCancelListener(a->job.cancel());
         if(title.equals(Language.get("remove14"))){d.setCancelable(false);d.getButton(AlertDialog.BUTTON_NEGATIVE).setVisibility(View.GONE);}
         startJob(title,work,job);
@@ -102,7 +156,7 @@ public final class Instances {
             final Runnable next=result;
             ui.runOnUiThread(()->{
                 if(ui.isDestroyed()||ui.isFinishing()||job.getAsBoolean()||running!=job)return;
-                running=null;dismiss();next.run();
+                running=null;dismiss();next.run();resumeScan();
             });
         },"InstanceTask");job.thread.start();
     }
@@ -112,6 +166,7 @@ public final class Instances {
     };
     public String detailId;
     public int listY,listPosition;
+    // 同一游戏版本可以有多个实例。用实例 ID 隔离 Java 和渲染器偏好，避免修改一份配置影响其他实例。
     InstanceRuntime.Storage scoped(String key){
         return new InstanceRuntime.Storage(){
             public String get(String ignored){return runtimeDb.get("runtime.v1."+key);}
@@ -139,6 +194,8 @@ public final class Instances {
         return ids;
     }
     public void manage(){
+        ui.layoutList=false;
+        scanCopies();
         changing=null;
         LinearLayout list=ui.open(4,Language.get("msg_instances"));
         LinearLayout add=ui.option(list,Language.get("msg_install_online"),Language.get("msg_select_minecraft_and_mod_loaders"),false,true,()->browse(false));
@@ -206,9 +263,14 @@ public final class Instances {
     public void checkMods(String id,Runnable launch){
         Profiles.Profile p=profile(id);String player=ui.playerId();
         if(p==null){manage();return;}
+        int javaLevel=runtime(id).java;
         task(Language.get("check_title"),job->{
             String problems;
-            try{problems=ModCheck.scan(profiles,p,player).problems();}
+            try{
+                // 模组检查要使用最终启动的 Java 版本，加载器要求的最低版本可能高于玩家选择。
+                int actual=Math.max(javaLevel,new ActivePack(ui.getFilesDir(),p).minimum);
+                problems=ModCheck.scan(profiles,p,player).problems(actual);
+            }
             catch(Exception e){GameStore.check(job);problems=Language.get("check_failed")+"\n"+ContentPage.message(e);}
             if(problems.isEmpty())return launch;
             String report=problems;
@@ -226,7 +288,9 @@ public final class Instances {
         list.removeAllViews();VersionSpec v=configs.get(id);
         views.header(list,id);
         LinearLayout info=group(list);
-        entry(info,"folder",Language.get("msg_rename_folder"),folder(id),null,()->views.rename(list,id));
+        entry(info,"folder",Language.get("instance_files"),Language.get("instance_files_note"),null,()->InstanceDocuments.open(ui,profile(id)));
+        divide(info);
+        entry(info,"edit",Language.get("msg_rename_folder"),folder(id),null,()->views.rename(list,id));
         divide(info);
         entry(info,"download",Language.get("msg_change_version_and_loaders"),Language.get("msg_keep_the_folder_and_worlds"),null,()->changeVersion(id));
         section(list,Language.get("local_content"));
@@ -245,6 +309,17 @@ public final class Instances {
             divide(settings);
             entry(settings,"display",Language.get("msg_renderer"),current.rendererName+(v.sdl?Language.get("msg_fixed"):""),
                     InstanceRuntime.note(current.customRenderer),v.sdl?null:()->picker(list,v,false));
+            // Fixed SDL configurations have no renderer picker. Offer only the required package.
+            if(v.sdl){
+                LinearLayout repair=ui.box(settings,false,-1,-2);
+                ui.depot.inspect(state->{
+                    if(state!=null&&state.needs(current.java,current.renderer,false)&&id.equals(detailId)){
+                        divide(repair);
+                        entry(repair,"download",Language.get("runtime_download"),current.rendererName,null,
+                            ()->ui.depot.ask("graphics",()->renderDetail(list,id)));
+                    }
+                });
+            }
             divide(settings);
             Resolution size=DisplaySettings.selected(ui,id);
             entry(settings,"tune",Language.get("msg_game_resolution"),DisplaySettings.describe(size),InstanceRuntime.note(size!=null),
@@ -298,6 +373,7 @@ public final class Instances {
         InstanceRuntime current=runtime(detailId);
         LinearLayout choices=ui.box(null,false,-1,-2);ui.pad(choices,12,10,12,0);
         ScrollView scroll=new ScrollView(ui);scroll.addView(choices,-1,-2);
+        String owner=detailId;
         int count=javaPicker?VersionSpec.JAVA.length-1:VersionSpec.RENDER.length;
         for(int i=0;i<count;i++){
             int jdk=javaPicker?VersionSpec.JAVA[i+1]:current.java;
@@ -307,10 +383,25 @@ public final class Instances {
             boolean active=jdk==current.java&&renderer==current.renderer;
             String name=javaPicker?"Java "+jdk:VersionSpec.RENDER[renderer];
             String note=!enabled?Language.get("msg_requires_at_least_java")+v.java:recommended?Language.get("msg_recommended_277"):null;
-            ui.option(choices,name,note,active,enabled,()->{
+            LinearLayout row=ui.option(choices,name,note,active,enabled,()->{
                 current.choose(scoped(detailId),jdk,renderer);
                 dismiss();ui.refresh();renderDetail(list,detailId);
             });
+            if(enabled){
+                ui.depot.inspect(state->{
+                    if(state==null||!state.needs(jdk,renderer,javaPicker))return;
+                    String label=Language.get("runtime_download");
+                    ui.gap(row,6,0);
+                    TextView get=ui.text(row,label,14,48,ui.ACC,true);
+                    get.setLayoutParams(new LinearLayout.LayoutParams(-2,-2));
+                    get.setGravity(Gravity.CENTER);ui.pad(get,12,0,12,0);
+                    get.setBackground(ui.ripple(ui.CARD,18));
+                    ui.press(get,label+" "+name,()->ui.depot.ask(javaPicker?"java"+jdk:"graphics",()->{
+                        toast(Language.get("ready14"));
+                        if(owner.equals(detailId)&&ui.sheet==3)picker(list,v,javaPicker);
+                    }));
+                });
+            }
         }
         show(dialog(javaPicker?Language.get("msg_select_java_runtime"):Language.get("msg_select_renderer")).setView(scroll).setNegativeButton(Language.get("msg_cancel"),null));
     }
@@ -408,6 +499,7 @@ public final class Instances {
             String conflict=Loaders.conflict(e.id,parts);if(conflict!=null)throw new IOException(conflict);
             if(old==null)profiles.available(name,Loaders.label(e.id,parts));
             store.install(e,job,job);GameStore.Plan plan=store.plan(e.id);
+            Reports.log("Installing "+Loaders.label(e.id,parts));
             String pack=ModPack.install(store,plan,parts,job,job,ProcessorService.runner(ui));
             GameStore.check(job);
             String initial=old==null?SystemLanguages.initial(ui,plan.spec):old.initialLanguage;
@@ -487,7 +579,7 @@ public final class Instances {
         LinearLayout body=ui.box(null,false,-1,-2);ui.pad(body,24,12,24,0);
         ui.text(body,scan.summary()+(scan.missing+scan.broken>scan.bad.size()?Language.get("local_only"):""),15,36,ui.FG,false);
         ui.pad(ui.text(body,Language.get("msg_example")+scan.bad.get(0).name,13,34,ui.MUTED,false),0,6,0,8);
-        AlertDialog.Builder b=dialog(folder(id)+Language.get("msg_missing_files")).setView(body).setNegativeButton(Language.get("msg_cancel"),null)
+        AlertDialog.Builder b=dialog(folder(id)+Language.get("msg_missing_files")).setView(DialogScroll.wrap(body)).setNegativeButton(Language.get("msg_cancel"),null)
             .setPositiveButton(launch==null?Language.get("msg_repair_files"):Language.get("msg_repair_and_play"),(d,i)->repair.run());
         if(launch!=null){
             ui.text(body,Language.get("msg_launching_anyway_may_cause_crashes_or_missing"),14,34,ui.ERROR,false);

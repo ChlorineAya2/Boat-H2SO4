@@ -84,6 +84,17 @@ public final class ModInstallTests {
         ActivePack active=new ActivePack(home,p);active.verify();
         check(active.json.getJSONArray("game").toString().contains("FMLTweaker"));
         LocalContent content=new LocalContent(db,p,A,true);
+        File splash=new File(content.game,"config/splash.properties");
+        ActivePack.prepareLegacySplash(content.game,p,1);
+        check(!splash.exists());
+        ActivePack.prepareLegacySplash(content.game,p,0);
+        check(GameStore.read(splash).trim().equals("enabled=false"));
+        GameStore.save(splash,"# custom\nrotate=true\nenabled=true");
+        ActivePack.prepareLegacySplash(content.game,p,0);
+        String patched=GameStore.read(splash);
+        check(patched.equals("# custom\nrotate=true\nenabled=true\nenabled=false\n"));
+        ActivePack.prepareLegacySplash(content.game,p,0);
+        check(GameStore.read(splash).equals(patched));
         check(content.list().size()==1&&content.list().get(0).name.equals(o.file(MC)));
         check(VerifiedFiles.valid(content.list().get(0).file,digest(mod,"SHA-256")));
         content.toggle(content.list().get(0));active.stageMods(content.game);

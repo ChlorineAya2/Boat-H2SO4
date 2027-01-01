@@ -1,6 +1,8 @@
 package org.mcpel.launcher.h2so4.loader;
 
 import org.mcpel.launcher.h2so4.app.Language;
+import org.mcpel.launcher.h2so4.content.ModCheck;
+import org.mcpel.launcher.h2so4.game.VersionSpec;
 import org.mcpel.launcher.h2so4.download.GameStore;
 
 import java.io.*;
@@ -72,20 +74,36 @@ public final class ModPack {
         }
         if(launch)add(f);return f;
     }
-    static void checkApi(File api,String loader)throws Exception{
+    static void checkApi(File api,String loader,VersionSpec spec)throws Exception{
         try(ZipFile zip=new ZipFile(api)){
             JSONObject meta=json(zip,"fabric.mod.json");
-            if(!"fabric-api".equals(meta.optString("id"))&&!"fabric".equals(meta.optString("id")))throw new IOException(Language.get("msg_invalid_fabric_api_archive"));
+            if(!"fabric-api".equals(meta.optString("id"))&&!"fabric".equals(meta.optString("id")))
+                throw new IOException(Language.get("msg_invalid_fabric_api_archive"));
+            // Fabric API is a container. Loader discovery fails if an advertised module is missing.
+            JSONArray jars=meta.optJSONArray("jars");
+            if(jars!=null)for(int i=0;i<jars.length();i++){
+                JSONObject module=jars.optJSONObject(i);
+                String path=module==null?jars.optString(i):module.optString("file");
+                ZipEntry nested=zip.getEntry(path);
+                if(nested==null||nested.isDirectory()||nested.getSize()<=0)
+                    throw new IOException(Language.get("msg_invalid_fabric_api_archive")+" · "+path);
+            }
             JSONObject deps=meta.optJSONObject("depends");
             if(deps==null)return;
-            Matcher min=Pattern.compile(">=\\s*([0-9]+(?:\\.[0-9]+){1,3})").matcher(deps.optString("fabricloader").trim());
-            if(min.matches()&&compare(loader,min.group(1))>0)
-                throw new IOException(Language.get("msg_this_fabric_api_requires_fabric")+min.group(1)+Language.get("msg_or_later_selected")+loader);
+            String required=ModCheck.alternatives(deps.opt("fabricloader"));
+            if(!ModCheck.matches(loader,required))
+                throw new IOException("Fabric API · Fabric Loader "+required+" ("+loader+")");
+            String game=ModCheck.alternatives(deps.opt("minecraft"));
+            if(spec.id.matches("[0-9]+(?:\\.[0-9]+)+")&&!ModCheck.matches(spec.id,game))
+                throw new IOException("Fabric API · Minecraft "+game+" ("+spec.id+")");
+            String java=ModCheck.alternatives(deps.opt("java"));
+            for(int jdk:VersionSpec.JAVA)if(jdk>=spec.java&&ModCheck.matches(Integer.toString(jdk),java))return;
+            throw new IOException("Fabric API · Java "+java);
         }
     }
     void installMod(Choice choice,String fabric)throws Exception{
         File mod=acquire(choice.url,choice.hash,child(dir,"mods/"+choice.file(base)));
-        if(choice.k==API)checkApi(mod,fabric);
+        if(choice.k==API)checkApi(mod,fabric,plan.spec);
         else if(choice.k==OPTI){
             JarImport jar=JarImport.identify(mod);
             if(jar.kind!=OPTI||!base.equals(jar.mc)||!choice.ver.equals(jar.version))
@@ -99,6 +117,7 @@ public final class ModPack {
         for(Choice c:parts)if(c.k==FORGE)forge=true;else if(c.k==FABRIC)fabric=c.ver;
         for(Choice c:parts){
             check(stop);progress.show(Language.get("msg_install_293")+c.label());
+            // 先判断组件在当前组合中是否作为普通模组安装，避免给已有加载器的实例再设置一个启动入口。
             if(asMod(c.k,parts)){installMod(c,fabric);continue;}
             switch(c.k){
             case FABRIC:case LEGACY:case QUILT:knot(c);break;
@@ -113,6 +132,7 @@ public final class ModPack {
         }
         index(lib);
         for(int i=0;i<cp.length();i++)if(!hashes.has(cp.getString(i)))throw new IOException(Language.get("msg_missing_component")+cp.getString(i));
+        // 把入口、类路径、启动参数和文件摘要一起保存。游戏启动时由 ActivePack 读取这份配置。
         desc.put("main",main).put("java",javaLevel).put("cp",cp).put("jvm",jvm).put("game",game)
             .put("hashes",hashes).put("mods",mods).put("base",base);
         check(stop);save(new File(dir,"pack.json"),desc.toString());

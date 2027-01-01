@@ -1,6 +1,7 @@
 package org.mcpel.launcher.h2so4.loader;
 
 import org.mcpel.launcher.h2so4.download.GameStore;
+import org.mcpel.launcher.h2so4.game.VersionSpec;
 import org.mcpel.launcher.h2so4.instance.Profiles;
 
 import static org.mcpel.launcher.h2so4.loader.Loaders.*;
@@ -33,8 +34,15 @@ public final class ComponentTests {
             File api=sample(mods,"fabric.mod.json","{\"id\":\"fabric-api\",\"version\":\"0.1.0\"}");
             check(JarImport.identify(api).kind==API);
             File restricted=sample(home,"fabric.mod.json","{\"id\":\"fabric-api\",\"depends\":{\"fabricloader\":\">=0.16.10\"}}");
-            ModPack.checkApi(restricted,"0.16.10");ModPack.checkApi(restricted,"0.20.1");
-            try{ModPack.checkApi(restricted,"0.16.9");throw new AssertionError();}catch(IOException expected){}
+            VersionSpec spec=VersionSpec.ALL[6];
+            ModPack.checkApi(restricted,"0.16.10",spec);ModPack.checkApi(restricted,"0.20.1",spec);
+            try{ModPack.checkApi(restricted,"0.16.9",spec);throw new AssertionError();}catch(IOException expected){}
+            for(String rule:List.of("\"depends\":{\"minecraft\":\">=1.21- <1.21.2-\"}",
+                    "\"depends\":{\"fabricloader\":[\">=0.21\",\"<0.16\"]}",
+                    "\"depends\":{\"java\":\">=26\"}","\"jars\":[{\"file\":\"META-INF/jars/absent.jar\"}]")){
+                File invalid=sample(home,"fabric.mod.json","{\"id\":\"fabric-api\","+rule+"}");
+                try{ModPack.checkApi(invalid,"0.20.1",spec);throw new AssertionError(rule);}catch(IOException expected){}
+            }
             JSONObject r=new JSONObject().put("base","1.20.1").put("mods",new JSONObject().put(api.getName(),digest(api,"SHA-256")));
             GameStore.save(new File(pack,"pack.json"),r.toString());
             ActivePack active=new ActivePack(home,new Profiles.Profile("test","test","1.20.1","test",Collections.emptyList()));

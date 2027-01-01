@@ -1,6 +1,7 @@
 package org.mcpel.launcher.h2so4.runtime;
 
 import org.mcpel.launcher.h2so4.app.Language;
+import org.mcpel.launcher.h2so4.app.DialogScroll;
 import org.mcpel.launcher.h2so4.download.GameStore;
 import org.mcpel.launcher.h2so4.download.VerifiedFiles;
 import org.mcpel.launcher.h2so4.files.DocumentTypes;
@@ -16,7 +17,8 @@ import java.io.*;
 import java.net.*;
 import java.util.*;
 import org.json.JSONObject;
-import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import org.mcpel.launcher.h2so4.report.Reports;
 
 public final class RuntimeDepot {
     static final String REPO="ChlorineAya2/Boat-H2SO4-Runtimes";
@@ -26,7 +28,67 @@ public final class RuntimeDepot {
     final Instances rows;
     String pending;
     Runnable resume;
-    static final String[] GL={"libgl4es_114.so","libltw.so","libmobileglues.so"};
+    private RuntimeInventory inventory;
+    private Thread checker;
+    private final List<Consumer<RuntimeInventory>> listeners=new ArrayList<>();
+    private boolean reminder;
+    static RuntimeInventory local(Context app){
+        return new RuntimeInventory(app.getFilesDir(),new File(app.getApplicationInfo().nativeLibraryDir),app.getAssets()::open);
+    }
+    public void stop(){
+        if(checker!=null)checker.interrupt();
+        checker=null;listeners.clear();reminder=false;inventory=null;
+    }
+    // 首页后台检查用于提醒玩家。回到前台可能已启动新检查，过期线程不能覆盖最新结果。
+    public void start(boolean suggest){
+        stop();
+        reminder=suggest;
+        checker=new Thread(()->{
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+            Thread current=Thread.currentThread();
+            RuntimeInventory status;
+            try{status=local(ui).scan();}
+            catch(IOException|RuntimeException e){
+                if(current.isInterrupted())return;
+                Reports.log("Runtime check: "+e);
+                status=null;
+            }
+            RuntimeInventory result=status;
+            ui.runOnUiThread(()->{
+                if(checker!=current||ui.isFinishing()||ui.isDestroyed())return;
+                checker=null;inventory=result;
+                List<Consumer<RuntimeInventory>> ready=new ArrayList<>(listeners);
+                listeners.clear();
+                for(Consumer<RuntimeInventory> callback:ready)callback.accept(result);
+                suggestIfReady();
+            });
+        },"RuntimeCheck");
+        checker.start();
+    }
+    public void inspect(Consumer<RuntimeInventory> ready){
+        if(inventory!=null){ready.accept(inventory);return;}
+        if(checker==null)start(false);
+        listeners.add(ready);
+    }
+    public void suggestIfReady(){
+        if(!reminder||inventory==null||ui.sheet!=0||!ui.hasWindowFocus()||ui.isFinishing()||ui.isDestroyed()
+                ||rows.busy()||Reports.pending())return;
+        reminder=false;
+        if(inventory.missing.isEmpty())return;
+        LinearLayout content=ui.box(null,false,-1,-2);ui.pad(content,12,10,12,0);
+        ui.pad(ui.text(content,Language.get("runtime_optional"),14,44,ui.MUTED,false),12,0,12,8);
+        for(String name:inventory.missing){
+            String title=name.equals("graphics")?Language.get("runtime_graphics"):"Java "+name.substring(4);
+            ui.option(content,title,null,false,true,()->ask(name,this::afterSuggestion));
+        }
+        ScrollView scroll=new ScrollView(ui);scroll.addView(content,-1,-2);
+        rows.show(rows.dialog(Language.get("runtime_missing")).setView(scroll)
+            .setNegativeButton(Language.get("runtime_later"),null));
+    }
+    private void afterSuggestion(){
+        rows.toast(Language.get("ready14"));
+        start(true);
+    }
     public RuntimeDepot(Home home){ui=home;rows=ui.instances;}
     public static class Missing extends IOException {
         public final String name;
@@ -34,17 +96,12 @@ public final class RuntimeDepot {
     }
     static File archive(Context app,String file){return new File(app.getFilesDir(),"packages/"+file+".zip");}
     static InputStream source(Context app,String file)throws IOException{
+        if(local(app).cached(file))return new FileInputStream(archive(app,file));
         try{return app.getAssets().open(file+".zip");}
-        catch(FileNotFoundException absent){
-            File saved=archive(app,file);
-            if(!saved.isFile()||!VerifiedFiles.valid(saved,expected(app,file)))throw new Missing(file);
-            return new FileInputStream(saved);
-        }
+        catch(FileNotFoundException absent){throw new Missing(file);}
     }
     static String expected(Context app,String file)throws IOException{
-        try(BufferedReader r=new BufferedReader(new InputStreamReader(app.getAssets().open(file+".zip.hash"),"UTF-8"))){
-            return r.readLine();
-        }
+        return local(app).hash(file);
     }
     public static List<String> javaFiles(Context app,int level)throws IOException{
         String n="java"+level;
@@ -52,13 +109,18 @@ public final class RuntimeDepot {
             level==8?new File(app.getApplicationInfo().nativeLibraryDir,"libawt_xawt.so"):null);
     }
     public static String graphics(Context app,int renderer)throws IOException{
-        String dir=app.getApplicationInfo().nativeLibraryDir;
-        if(new File(dir,GL[renderer]).isFile())return dir;
+        File dir=local(app).driver(renderer,VerifiedFiles.manifest(app.getAssets().open("graphics.sha256")));
+        if(dir!=null)return dir.toString();
+        return extractGraphics(app);
+    }
+    static String extractGraphics(Context app)throws IOException{
         File root=new File(app.getFilesDir(),"runtime/graphics");
         VerifiedFiles.runtime(root,app.getAssets().open("graphics.sha256"),()->source(app,"graphics"));
         return root.toString();
     }
+    // 真正启动时只准备所选实例需要的组件。即使跳过游戏文件检查，也要保证 Java 和渲染器可用。
     public void before(String id,int level,int renderer,Runnable launch){
+        reminder=false;
         rows.task(Language.get("msg_preparing_to_launch"),job->{
             ActivePack pack=new ActivePack(ui.getFilesDir(),rows.profile(id));
             int actual=Math.max(level,pack.minimum);
@@ -68,7 +130,7 @@ public final class RuntimeDepot {
         });
     }
     public void ask(String name,Runnable next){
-        pending=name;resume=next;
+        reminder=false;pending=name;resume=next;
         ui.prefs.edit().putString("pendingZip",name).apply();
         rows.show(rows.dialog(Language.get("runtime14")).setMessage(name+".zip\n\n"+Language.get("runtimehint14"))
             .setNegativeButton(Language.get("msg_cancel"),null)
@@ -86,7 +148,7 @@ public final class RuntimeDepot {
         ui.text(layout,Language.get("needrepo14"),14,46,ui.MUTED,false);
         EditText edit=rows.views.edit(layout,"owner/Boat-H2SO4-Runtimes");
         edit.setText(ui.prefs.getString("repo",REPO));
-        rows.show(rows.dialog(Language.get("repo14")).setView(layout).setNegativeButton(Language.get("msg_cancel"),null)
+        rows.show(rows.dialog(Language.get("repo14")).setView(DialogScroll.wrap(layout)).setNegativeButton(Language.get("msg_cancel"),null)
             .setPositiveButton(Language.get("msg_save"),(d,k)->{
                 String s=edit.getText().toString().trim();
                 if(!s.matches("[A-Za-z0-9-]{1,39}/[A-Za-z0-9_.-]{1,100}")||s.contains("..")||s.endsWith("/.")){
@@ -178,6 +240,7 @@ public final class RuntimeDepot {
                 return n;
             }
         };
+        // 在线下载和本地导入最终都按应用记录的摘要校验，不能仅凭 ZIP 文件名认定组件版本正确。
         VerifiedFiles.install(bounded,archive(ui,name),expected(ui,name),job);
     }
     public void receive(Uri uri){
@@ -191,9 +254,9 @@ public final class RuntimeDepot {
             else try(InputStream in=ui.getContentResolver().openInputStream(uri)){
                 installZip(name,in,job,false);
             }
-            if(name.equals("graphics"))graphics(ui,0);else javaFiles(ui,Integer.parseInt(name.substring(4)));
+            if(name.equals("graphics"))extractGraphics(ui);else javaFiles(ui,Integer.parseInt(name.substring(4)));
             dest.delete();
-            return ()->{pending=null;resume=null;ui.prefs.edit().remove("pendingZip").apply();
+            return ()->{stop();pending=null;resume=null;ui.prefs.edit().remove("pendingZip").apply();
                 if(next!=null)next.run();else rows.toast(Language.get("ready14"));};
         });
     }

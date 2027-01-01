@@ -1,5 +1,8 @@
 <resources>
     <color name="icon_bg">#00553f</color>
+    <style name="GameTheme" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">#15243c</item>
+    </style>
     <style name="LauncherTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:colorAccent">#006c52</item>
         <item name="android:windowBackground">#d0f0fb</item>

@@ -133,6 +133,7 @@ public class GameStore {
         int jdk=level<=8?8:level<=17?17:level<=21?21:25;
         if(level<1||level>25)throw new IOException(Language.get("msg_requires_java")+level+Language.get("msg_maximum_supported_version_is_java_25"));
         Plan plan=new Plan();
+        // 按元数据中的参数格式识别旧版启动方式。快照和特殊版本的名称无法可靠反映参数格式。
         String args=v.has("minecraftArguments")?v.getString("minecraftArguments"):v.getJSONObject("arguments").getJSONArray("game").toString();
         plan.main=main;plan.virtual=!args.contains("--assetIndex");
         plan.positional=args.startsWith("$"+"{auth_player_name}");
@@ -260,6 +261,16 @@ public class GameStore {
         String key=hash.substring(0,2)+"/"+hash;
         return new Item("assets/objects/"+key+"\t"+hash+"\thttps://resources.download.minecraft.net/"+key);
     }
+    /** Local-only lookup. Newer clients ship a 1x1 stand-in inside the jar. */
+    public File titlePanorama(Plan plan)throws IOException,JSONException{
+        if(plan.index==null||!file(plan.index).isFile())return null;
+        JSONObject assets=new JSONObject(read(file(plan.index))).getJSONObject("objects");
+        JSONObject entry=assets.optJSONObject("minecraft/textures/gui/title/background/panorama_0.png");
+        if(entry==null)return null;
+        Item panorama=object(entry.getString("hash"));
+        File f=file(panorama);
+        return f.isFile()&&f.length()<=8388608&&valid(f,panorama.hash)?f:null;
+    }
     boolean verify(Scan result,Item item)throws IOException{
         return verify(result,item,true);
     }
@@ -277,6 +288,7 @@ public class GameStore {
             check(stop);
             if(!verify(result,item)&&item==plan.index)result.incompleteIndex=true;
         }
+        // 资源索引损坏时无法枚举对象，必须先修复索引再扫描。多个资源名指向同一哈希时只校验一次。
         if(result.incompleteIndex)return result;
         JSONObject objects=new JSONObject(read(file(plan.index))).getJSONObject("objects");
         Set<String> seen=new HashSet<>();int n=0;
@@ -330,6 +342,7 @@ public class GameStore {
         }catch(ExecutionException ex){throw new IOException(Language.get("msg_download_failed")+ex.getCause().getMessage(),ex);}
         finally{pool.shutdownNow();}
         check(stop);
+        // 下载任务完成后按整份清单复查，防止遗漏损坏项或把中途变化的文件当成修复成功。
         Scan after=scan(plan,stop,progress);
         if(!after.ok())throw new IOException(Language.get("msg_repair_incomplete")+after.summary());
     }
@@ -350,6 +363,7 @@ public class GameStore {
         int data=dataVersion(file(plan.client));
         if(data==0&&previous(entry.id)!=null)data=previous(entry.id).data;
         JSONObject record=new JSONObject().put("entry",entry.source).put("data",data);
+        // 最后才写安装记录。被取消的下载可以复用已校验的文件，但不能提前计入已安装版本。
         check(stop);save(receipt(entry.id),record.toString());
     }
     public void recover(String id,BooleanSupplier stop,Progress progress)throws Exception{

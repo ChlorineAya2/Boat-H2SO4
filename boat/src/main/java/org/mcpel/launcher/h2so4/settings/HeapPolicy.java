@@ -12,6 +12,7 @@ public final class HeapPolicy {
         // The manual range is stable while other apps start/stop. The recommendation is not.
         limit=Math.max(MIN,down(Math.min(8192,(int)(total*3L/5))));
         int threshold=Math.max(0,Math.min(total,thresholdMb));
+        // 推荐堆上限随当前可用内存变化，先给系统和本地库留出空间。手动滑块的上限只按物理内存确定。
         int nativeReserve=gameJava>=21?896:gameJava>=17?768:512;
         int reserve=Math.max(total/8,threshold+nativeReserve);
         headroom=Math.max(0,available-reserve);

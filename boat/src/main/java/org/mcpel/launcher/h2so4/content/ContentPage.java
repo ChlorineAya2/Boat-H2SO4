@@ -93,16 +93,9 @@ public final class ContentPage {
     void chooseImport(){
         if(busy)return;
         if(mods&&!lite){pick(ContentImport.JAR);return;}
-        PopupMenu menu=new PopupMenu(ui,actions,Gravity.END);
-        if(lite){
-            menu.getMenu().add(0,ContentImport.JAR,0,get("msg_import_jar"));
-            menu.getMenu().add(0,ContentImport.LITEMOD,1,get("local_import_lite"));
-        }else{
-            menu.getMenu().add(0,ContentImport.ZIP,0,get("local_zip"));
-            menu.getMenu().add(0,ContentImport.TREE,1,get("local_tree"));
-        }
-        menu.setOnMenuItemClickListener(item->{pick(item.getItemId());return true;});
-        menu.show();
+        org.mcpel.launcher.h2so4.app.BoatDialogs.choices(actions,
+            Arrays.asList(get(lite?"msg_import_jar":"local_zip"),get(lite?"local_import_lite":"local_tree")),-1,
+            n->pick(lite?(n==0?ContentImport.JAR:ContentImport.LITEMOD):(n==0?ContentImport.ZIP:ContentImport.TREE)));
     }
     void pick(int request){
         Intent i=request==ContentImport.JAR?DocumentTypes.jar():request==ContentImport.LITEMOD?DocumentTypes.liteMod():

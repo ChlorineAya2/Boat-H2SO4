@@ -22,6 +22,7 @@ public final class Profiles {
     final File dir;
     public final Map<String,Profile> all=new LinkedHashMap<>();
     public static final class Profile {
+        // key 是稳定的实例 ID，folder 是可改名的目录，base 指向游戏版本，pack 指向加载器配置。改目录名时要保留 key 和关联的按键方案。
         public final String key,folder,base,pack;
         public final List<Loaders.Choice> parts;
         public final String initialLanguage;
@@ -62,6 +63,7 @@ public final class Profiles {
         }
     }
     public enum Change { SAME, UPGRADE, SWITCH }
+    // 只有游戏版本不变、组件种类一致且变动可确认为加载器升级时，才保留兼容模组。无法判断的变更按切换处理。
     static Change change(Profile old,String base,Collection<Loaders.Choice> next){
         if(!old.base.equals(base)||old.parts.size()!=next.size())return Change.SWITCH;
         Map<Loaders.Kind,String> before=new EnumMap<>(Loaders.Kind.class);
@@ -125,6 +127,7 @@ public final class Profiles {
             String k=f.getName().substring(0,f.getName().length()-5);
             try{all.put(k,get(k));}catch(Exception e){throw new IOException(Language.get("msg_corrupt_instance_record")+k,e);}
         }
+        // 重命名可能涉及多个账号的目录。若上次中断时实例记录仍指向旧名，就把已移动的目录回滚。
         File pending=new File(dir,"rename");
         if(pending.exists()){
             JSONObject op=new JSONObject(read(pending));Profile p=all.get(op.getString("id"));
@@ -143,6 +146,7 @@ public final class Profiles {
     public static File gameDir(File home,String player,Profile p)throws IOException{
         if(!player.matches("(?i)[a-f0-9]{32}"))throw new IOException(Language.get("msg_invalid_file_path"));
         File dir=home.getCanonicalFile();
+        // 实例配置由各账号共享，存档、模组和 options.txt 按玩家目录隔离。逐级检查路径，防止链接指向其他实例。
         for(String part:new String[]{"players",player,p.folder}){
             dir=new File(dir,part);
             if(Files.isSymbolicLink(dir.toPath())||!dir.equals(dir.getCanonicalFile()))
@@ -212,6 +216,7 @@ public final class Profiles {
             ModPack.remove(folder);
             if(folder.exists())throw new IOException(Language.get("deletefail14"));
         }
+        org.mcpel.launcher.h2so4.game.TouchLayouts.forget(store.root,key);
         Files.delete(file(key).toPath());
         if(!p.pack.isEmpty()&&all.values().stream().noneMatch(q->!q.key.equals(key)&&p.pack.equals(q.pack))){
             File pack=VerifiedFiles.child(store.root,"packs/"+p.pack);
@@ -252,6 +257,8 @@ public final class Profiles {
                 }
             }
         }catch(Exception ex){if(old==null)game.delete();throw ex;}
+        if(player!=null)try{ExternalInstances.mark(gameDir(store.root,player,p),p);}
+        catch(IOException ignored){} // Publishing succeeded. The next scan will retry the portable hint.
         return p;
     }
 }
