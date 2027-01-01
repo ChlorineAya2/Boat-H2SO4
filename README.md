@@ -40,3 +40,19 @@ Boat_H2SO4 是一款在 Android 手机上运行 Minecraft Java 版的简易启�
 | 音频 | [OpenAL Soft](https://github.com/kcat/openal-soft) |
 | 原生代码调用与拦截 | [JNA](https://github.com/java-native-access/jna) · [ByteHook](https://github.com/bytedance/bhook) |
 | 压缩与解压 | [XZ for Java](https://github.com/tukaani-project/xz-java) |
+
+## 免责声明
+
+> **Boat_H2SO4 是由社区发行的第三方 Minecraft 启动器，与 Mojang 或微软无关。**
+
+| 游戏版本 | 启动器的作用 |
+| :--- | :--- |
+| **Java 版** | 帮助用户在线获取官方版本。本项目不包含或分发游戏本体，也不会在线获取经过修改的游戏资源。 |
+| **基岩版** | 按包名启动手机上已安装的游戏，不验证安装来源，也不下载、分发或修改游戏。 |
+
+- **模组加载器**是独立工具，本身不属于修改过的 Java 版游戏本体。
+- **基岩版**建议通过 [Google Play](https://play.google.com/store/apps/details?id=com.mojang.minecraftpe) 安装官方版本。
+
+### 开源协议
+
+使用、修改或再分发本项目及其引用的开源组件时，请遵守[本项目的开源协议](LICENSE)和[各组件的许可条款](licenses/)，按要求保留版权声明、附上许可证并提供相应源码。
