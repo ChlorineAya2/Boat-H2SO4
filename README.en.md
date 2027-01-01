@@ -40,3 +40,19 @@ You can create and switch between offline accounts. Online accounts are not yet 
 | Audio | [OpenAL Soft](https://github.com/kcat/openal-soft) |
 | Native calls and hooking | [JNA](https://github.com/java-native-access/jna) · [ByteHook](https://github.com/bytedance/bhook) |
 | Compression and decompression | [XZ for Java](https://github.com/tukaani-project/xz-java) |
+
+## Disclaimer
+
+> **Boat_H2SO4 is a community-distributed third-party Minecraft launcher with no affiliation to Mojang or Microsoft.**
+
+| Game edition | What the launcher does |
+| :--- | :--- |
+| **Java Edition** | Helps users download official versions. The project does not include or distribute the game itself or download modified game assets. |
+| **Bedrock Edition** | Opens the game already installed on your phone by its Android package name. The launcher does not verify the installation source or download, distribute or modify the game. |
+
+- **Mod loaders** are not themselves modified copies of Minecraft: Java Edition.
+- **For Bedrock Edition**, we recommend installing the official version from [Google Play](https://play.google.com/store/apps/details?id=com.mojang.minecraftpe).
+
+### Open-source licenses
+
+When using, modifying or redistributing this project or its open-source components, follow the [project license](LICENSE) and [component licenses](licenses/), retaining copyright notices, including license texts and providing corresponding source code as required.
