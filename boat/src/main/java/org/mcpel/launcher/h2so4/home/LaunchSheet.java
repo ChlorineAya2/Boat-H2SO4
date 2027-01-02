@@ -14,9 +14,11 @@ final class LaunchSheet extends FrameLayout {
     final Home home;
     final ScrollView info;
     final FrameLayout grip,expand;
+    final Glyph foldedWarning;
     final int slop;
     float fraction,origin,downX,downY;
     int travel;
+    float foldOffset;
     boolean dragging,folded;
     VelocityTracker samples;
     ValueAnimator animator;
@@ -43,16 +45,23 @@ final class LaunchSheet extends FrameLayout {
         h.glyph(hint,"up",0xffffffff,19);h.gap(hint,4,0);
         h.text(hint,Language.get("swipe_up"),12,29,0xffffffff,true).setLayoutParams(new LinearLayout.LayoutParams(-2,-2));
         expand.addView(hint,new LayoutParams(-2,-2,Gravity.CENTER));
+        // 警告与展开提示共用一行，横屏时随提示移到启动按钮下方，点击图标不触发展开。
+        foldedWarning=h.warningIcon();
+        LayoutParams badge=new LayoutParams(h.u(48),h.u(48),Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        badge.rightMargin=h.u(22);
+        expand.addView(foldedWarning,badge);
         h.press(expand,Language.get("swipe_up"),()->settle(false));
         info=new ScrollView(h);info.setVerticalScrollBarEnabled(false);
         h.deck.addView(info,new LinearLayout.LayoutParams(-1,-2,1));
         h.body=h.box(null,false,-1,-2);
         h.pad(h.body,22,0,22,0);
-        info.addView(h.body,new LayoutParams(Math.min(h.u(510),h.getResources().getDisplayMetrics().widthPixels),-2,Gravity.CENTER_HORIZONTAL));
+        info.addView(h.body,new LayoutParams(-1,-2,Gravity.CENTER_HORIZONTAL));
     }
 
     @Override protected void onMeasure(int width,int height){
-        int max=Math.max(home.u(145),MeasureSpec.getSize(height)-home.u(72));
+        int gutter=Math.max(0,(MeasureSpec.getSize(width)-home.u(510))/2);
+        home.deck.setPadding(gutter,0,gutter,0);
+        int max=Math.max(home.u(145),MeasureSpec.getSize(height)-home.u(home.tablet?16:72));
         home.deck.measure(width,MeasureSpec.makeMeasureSpec(max,MeasureSpec.AT_MOST));
         int h=home.deck.getMeasuredHeight();
         expand.measure(width,MeasureSpec.makeMeasureSpec(home.u(48),MeasureSpec.EXACTLY));
@@ -62,12 +71,15 @@ final class LaunchSheet extends FrameLayout {
     @Override protected void onLayout(boolean changed,int l,int t,int r,int b){
         super.onLayout(changed,l,t,r,b);
         travel=Math.max(1,getHeight()-home.start.getHeight()-home.u(64));
+        // 横屏时按钮中心与岛屿共用同一条水平线。手势行程仍按抽屉高度计算，避免短距离误触。
+        float top=((View)getParent()).getTop()+getTop();
+        foldOffset=home.wide?home.art.islandCenterY()-top-home.u(48)-home.start.getHeight()/2f:travel;
         position(fraction);
     }
     void position(float f){
         // 展开为 0，收起为 1。拖动只平移抽屉和内部控件，背景始终按整屏绘制，避免岛屿随抽屉上下跳动。
         fraction=Math.max(0,Math.min(1,f));
-        setTranslationY(travel*fraction);
+        setTranslationY(foldOffset*fraction);
         home.glass.invalidate();
         float fade=Math.max(0,1-fraction*1.6f);
         grip.setAlpha(fade);info.setAlpha(fade);
@@ -79,6 +91,8 @@ final class LaunchSheet extends FrameLayout {
         home.quick.setAlpha(fade*(home.quick.isEnabled()?1:.5f));
         float subtitle=Math.max(0,(fraction-.55f)/.45f);
         home.folderCaption.setAlpha(subtitle);
+        // 只有平板横屏把手势提示放在启动按钮下方，点击区域与提示一起移动。
+        expand.setTranslationY(home.wide?home.start.getBottom()+offset:0);
         expand.setVisibility(fraction>.7f?VISIBLE:INVISIBLE);
         expand.setAlpha(Math.max(0,(fraction-.7f)/.3f));
         home.playTitle.setTranslationY(home.folderCaption.getHeight()*.5f*(1-subtitle));
@@ -107,6 +121,10 @@ final class LaunchSheet extends FrameLayout {
     @Override public boolean dispatchTouchEvent(MotionEvent event){
         int type=event.getActionMasked();
         if(type==MotionEvent.ACTION_DOWN){
+            if(fraction>=.999f){
+                float y=event.getY()-(home.wide?home.u(48):0);
+                if(y<0||y>home.u(48)+home.start.getHeight())return false;
+            }
             resetTracker();samples=VelocityTracker.obtain();
             downX=event.getRawX();downY=event.getRawY();origin=fraction;
         }

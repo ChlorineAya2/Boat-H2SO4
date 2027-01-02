@@ -4,6 +4,7 @@ import org.mcpel.launcher.h2so4.app.Language;
 import org.mcpel.launcher.h2so4.app.DialogScroll;
 import org.mcpel.launcher.h2so4.app.SystemLanguages;
 import org.mcpel.launcher.h2so4.content.ContentPage;
+import org.mcpel.launcher.h2so4.content.DataPacks;
 import org.mcpel.launcher.h2so4.content.ModCheck;
 import org.mcpel.launcher.h2so4.download.GameStore;
 import org.mcpel.launcher.h2so4.download.MusicRepair;
@@ -260,18 +261,26 @@ public final class Instances {
         if(changing==null){manage();return;}
         browse(false);
     }
-    public void checkMods(String id,Runnable launch){
+    public void checkMods(String id,java.util.function.Consumer<Boolean> proceed){
         Profiles.Profile p=profile(id);String player=ui.playerId();
         if(p==null){manage();return;}
         int javaLevel=runtime(id).java;
         task(Language.get("check_title"),job->{
             String problems;
+            boolean sodium=false;
             try{
                 // 模组检查要使用最终启动的 Java 版本，加载器要求的最低版本可能高于玩家选择。
                 int actual=Math.max(javaLevel,new ActivePack(ui.getFilesDir(),p).minimum);
-                problems=ModCheck.scan(profiles,p,player).problems(actual);
+                ModCheck scan=ModCheck.scan(profiles,p,player);
+                sodium=scan.hasSodium();
+                problems=scan.problems(actual);
             }
             catch(Exception e){GameStore.check(job);problems=Language.get("check_failed")+"\n"+ContentPage.message(e);}
+            boolean enabled=sodium;
+            Runnable launch=()->{
+                if(profile(id)!=p||!player.equals(ui.playerId()))return;
+                proceed.accept(enabled);
+            };
             if(problems.isEmpty())return launch;
             String report=problems;
             return ()->show(dialog(Language.get("check_title")).setMessage(report)
@@ -300,15 +309,23 @@ public final class Instances {
             null,mods,()->ContentPage.open(ui,id,true));
         divide(content);
         entry(content,"cube",Language.get("local_packs"),Language.get("local_pack_caption"),null,()->ContentPage.open(ui,id,false));
+        divide(content);
+        entry(content,"world",Language.get("world_manage"),Language.get("world_caption"),null,()->ContentPage.worlds(ui,id,false));
+        if(DataPacks.supported(profile(id).base)){
+            divide(content);
+            entry(content,"data",Language.get("data_manage"),Language.get("data_caption"),null,()->ContentPage.data(ui,id,null));
+        }
+        divide(content);
+        entry(content,"photo",Language.get("shots_manage"),Language.get("shots_caption"),null,()->ContentPage.shots(ui,id));
         if(v!=null){
             InstanceRuntime current=runtime(detailId);
             section(list,Language.get("msg_runtime_settings"));
             LinearLayout settings=group(list);
-            entry(settings,"java",Language.get("msg_java_runtime"),"Java "+current.java,InstanceRuntime.note(current.customJava),
+            entry(settings,"java",Language.get("msg_java_runtime"),"Java "+current.java,InstanceRuntime.runtimeNote(current.customJava),
                     ()->picker(list,v,true));
             divide(settings);
             entry(settings,"display",Language.get("msg_renderer"),current.rendererName+(v.sdl?Language.get("msg_fixed"):""),
-                    InstanceRuntime.note(current.customRenderer),v.sdl?null:()->picker(list,v,false));
+                    InstanceRuntime.runtimeNote(current.customRenderer),v.sdl?null:()->picker(list,v,false));
             // Fixed SDL configurations have no renderer picker. Offer only the required package.
             if(v.sdl){
                 LinearLayout repair=ui.box(settings,false,-1,-2);
@@ -369,11 +386,17 @@ public final class Instances {
             },job);
         });
     }
+    public void homePicker(boolean javaPicker){
+        String owner=ui.selected;
+        VersionSpec v=configs.get(owner);
+        if(v!=null&&(javaPicker||!v.sdl))picker(null,v,javaPicker);
+    }
     void picker(LinearLayout list,VersionSpec v,boolean javaPicker){
-        InstanceRuntime current=runtime(detailId);
+        // 首页和详情页共用兼容性与下载逻辑。捕获打开时的实例，防止异步回调写入另一实例。
+        String owner=list==null?ui.selected:detailId;
+        InstanceRuntime current=runtime(owner);
         LinearLayout choices=ui.box(null,false,-1,-2);ui.pad(choices,12,10,12,0);
         ScrollView scroll=new ScrollView(ui);scroll.addView(choices,-1,-2);
-        String owner=detailId;
         int count=javaPicker?VersionSpec.JAVA.length-1:VersionSpec.RENDER.length;
         for(int i=0;i<count;i++){
             int jdk=javaPicker?VersionSpec.JAVA[i+1]:current.java;
@@ -384,8 +407,10 @@ public final class Instances {
             String name=javaPicker?"Java "+jdk:VersionSpec.RENDER[renderer];
             String note=!enabled?Language.get("msg_requires_at_least_java")+v.java:recommended?Language.get("msg_recommended_277"):null;
             LinearLayout row=ui.option(choices,name,note,active,enabled,()->{
-                current.choose(scoped(detailId),jdk,renderer);
-                dismiss();ui.refresh();renderDetail(list,detailId);
+                if(configs.get(owner)!=v||!owner.equals(list==null?ui.selected:detailId)){dismiss();return;}
+                current.choose(scoped(owner),jdk,renderer);
+                dismiss();ui.refresh();
+                if(list!=null)renderDetail(list,owner);
             });
             if(enabled){
                 ui.depot.inspect(state->{
@@ -398,7 +423,8 @@ public final class Instances {
                     get.setBackground(ui.ripple(ui.CARD,18));
                     ui.press(get,label+" "+name,()->ui.depot.ask(javaPicker?"java"+jdk:"graphics",()->{
                         toast(Language.get("ready14"));
-                        if(owner.equals(detailId)&&ui.sheet==3)picker(list,v,javaPicker);
+                        if(configs.get(owner)==v&&(list==null?owner.equals(ui.selected):owner.equals(detailId)&&ui.sheet==3))
+                            picker(list,v,javaPicker);
                     }));
                 });
             }

@@ -70,7 +70,11 @@ public class BackendTests {
                 for(int jdk:new int[]{8,17,21,25}){
                     File root=child(dir,"rt"+jdk);
                     Source manifest=()->apk.getInputStream(apk.getEntry("assets/java"+jdk+".sha256"));
-                    Source zip=()->apk.getInputStream(apk.getEntry("assets/java"+jdk+".zip"));
+                    // 精简版只带校验清单，用本地打包输入验证解压及修复，不生成完整 APK。
+                    String archive="java"+jdk+".zip";
+                    Source zip=apk.getEntry("assets/slim")==null
+                        ?()->apk.getInputStream(apk.getEntry("assets/"+archive))
+                        :()->Files.newInputStream(Paths.get(jdk==25?"boat-java25.zip":archive));
                     List<String> cp=runtime(root,manifest.open(),zip);
                     expect(cp.isEmpty()==(jdk!=25));
                     File jar=child(root,"lwjgl-glfw-classes.jar");

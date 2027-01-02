@@ -24,6 +24,7 @@ final class MenuPointer {
     }
     // 屏幕上的指针坐标要加回输入法引起的画面上移量，才能命中游戏中的原位置。
     float gameY(){return clip(y+lift,600);}
+    float lift(){return lift;}
     // Match the game input buffer, including the IME's lift. Relative look deltas are not positions.
     String coordinates(boolean locked,int bufferWidth,int bufferHeight){
         double px=locked||width<=0?.5:x/(double)width;
@@ -49,6 +50,12 @@ final class MenuPointer {
     }
 
     enum Action { WAIT, MOVE, LEFT, RIGHT, EXTERNAL }
+    // 放大镜内部永远按图像上的落点单击，不继承触控板模式，也不根据停留时间触发右键。
+    static Gesture lensTap(float x,float y){
+        Gesture tap=new Gesture(false,false,x,y);
+        tap.decide(0,true,false);
+        return tap;
+    }
     static final class Gesture {
         final boolean trackpad;
         private Action action;

@@ -37,8 +37,11 @@ public final class TouchTests {
             "key_key.chat:key.keyboard.y\nkey_key.command:key.mouse.4\n")));
         eq(89,mapped.get("chat"));eq(3,mapped.get("command"));
         eq(-1,read(new BufferedReader(new StringReader("key_key.command:key.keyboard.unknown"))).get("command"));
-        eq("Inven",shortLabel("Inventory"));eq("输入",shortLabel("输入"));
-        eq("1234😀",shortLabel("1234😀5"));eq("测试文字五",shortLabel("测试文字五六"));
+        eq("Inve…",KeyLabel.fit("Inventory",false,s->s.length()<=5));
+        eq("输入",KeyLabel.fit("输入",false,s->s.length()<=2));
+        eq("1234😀…",KeyLabel.fit("1234😀56",false,s->s.length()<=7));
+        eq("测试…",KeyLabel.fit("测试",true,s->s.length()<=3));
+        eq("…",KeyLabel.fit("ABCDEFG",false,s->false));
         float previous=Float.POSITIVE_INFINITY;
         for(int n=1;n<=5;n++){
             float factor=labelScale(n,22,33);
@@ -117,6 +120,18 @@ public final class TouchTests {
         eq(true,hand.side(1300,true,false,27)>650);
         eq(true,hand.side(1300,false,true,27)<hand.side(1300,false,false,27));
         eq("attack",gesture(ENTITY,false));eq("use",gesture(ENTITY,true));
+        EntityTap entityTap=new EntityTap();
+        eq(true,entityTap.begin(127,0));eq(false,entityTap.confirm(127,ENTITY,8));
+        eq(false,entityTap.begin(127,12));eq(true,entityTap.confirm(-128,ENTITY,22));
+        eq(false,entityTap.confirm(-127,ENTITY,23));eq(false,entityTap.begin(-127,40));
+        eq(false,entityTap.begin(-126,100));eq(false,entityTap.begin(-125,171));
+        eq(true,entityTap.begin(-124,172));entityTap.clear();
+        for(int changed:new int[]{BLOCK,MISS,UNKNOWN}){
+            eq(true,entityTap.begin(6,100));eq(false,entityTap.confirm(7,changed,115));
+            eq(false,entityTap.confirm(8,ENTITY,132));eq(false,entityTap.waiting);
+        }
+        eq(true,entityTap.begin(9,160));eq(false,entityTap.confirm(10,ENTITY,241));eq(false,entityTap.waiting);
+        eq(true,entityTap.begin(11,250));entityTap.clear();eq(false,entityTap.confirm(12,ENTITY,280));
         eq("use",gesture(BLOCK,false));eq("attack",gesture(BLOCK,true));
         eq("use",gesture(MISS,false));eq(null,gesture(UNKNOWN,true));eq(null,gesture(UNKNOWN,false));
         String config="key_key.forward:key.keyboard.i\nkey_key.sprint:key.keyboard.right.control\n"

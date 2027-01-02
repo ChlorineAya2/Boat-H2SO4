@@ -18,7 +18,8 @@ final class Modrinth {
     static final String API="https://api.modrinth.com/v2/",CDN="https://cdn.modrinth.com/";
     static final int PAGE=12;
     final Profiles.Profile profile;
-    final boolean mods,home;
+    final boolean mods,home,data;
+    final String world;
     final String game;
     final List<String> loaders=new ArrayList<>(),labels=new ArrayList<>();
     final String type,loader;
@@ -27,7 +28,13 @@ final class Modrinth {
         this(profile,mods,preferred,null);
     }
     Modrinth(Profiles.Profile profile,boolean mods,String preferred,String browseGame){
-        this.profile=profile;this.mods=mods;type=mods?"mod":"resourcepack";
+        this(profile,mods,preferred,browseGame,false,null);
+    }
+    static Modrinth data(Profiles.Profile profile,String browseGame,String world){
+        return new Modrinth(profile,false,"",browseGame,true,world);
+    }
+    private Modrinth(Profiles.Profile profile,boolean mods,String preferred,String browseGame,boolean data,String world){
+        this.profile=profile;this.mods=mods;this.data=data;this.world=world;type=mods?"mod":data?"datapack":"resourcepack";
         home=browseGame!=null;
         game=home?browseGame:profile.base;
         if(mods&&!home&&!profile.supportsMods())throw new IllegalArgumentException(Language.get("local_mod_unavailable"));
@@ -44,7 +51,7 @@ final class Modrinth {
             if(name!=null&&!loaders.contains(name)){loaders.add(name);labels.add(c.k.title);}
         }
         // A restored preference can never introduce another loader into this instance.
-        loader=!mods?"":loaders.contains(preferred)?preferred:loaders.contains("forge")?"forge":loaders.get(0);
+        loader=data?"datapack":!mods?"":loaders.contains(preferred)?preferred:loaders.contains("forge")?"forge":loaders.get(0);
     }
     String filter(){
         return "Minecraft "+game+(mods?" · "+labels.get(loaders.indexOf(loader)):"");
@@ -54,25 +61,34 @@ final class Modrinth {
         return false;
     }
     boolean matchesLoader(JSONArray candidates){
-        return has(candidates,mods?loader:"minecraft");
+        return has(candidates,mods||data?loader:"minecraft");
     }
     static String encode(String s)throws IOException{return URLEncoder.encode(s,"UTF-8").replace("+","%20");}
     String searchUrl(String q,int offset)throws Exception{
+        return searchUrl(new ResourceTranslations.Query(q),offset,false);
+    }
+    String searchUrl(ResourceTranslations.Query q,int offset,boolean updated)throws Exception{
         JSONArray facets=new JSONArray().put(new JSONArray().put("project_type:"+type))
             .put(new JSONArray().put("versions:"+game));
         if(mods){
             facets.put(new JSONArray().put("categories:"+loader))
                 .put(new JSONArray().put("client_side!=unsupported"));
         }
-        return API+"search?facets="+encode(facets.toString())+"&query="+encode(q)+"&index="+
-            (q.isEmpty()?"downloads":"relevance")+"&limit="+PAGE+"&offset="+offset;
+        // 中文候选项目取并集，再由市场统一筛选游戏版本、加载器及排序，翻页沿用同一批 ID。
+        JSONArray ids=new JSONArray();
+        for(String id:q.names.keySet())ids.put("project_id:"+id);
+        if(ids.length()>0)facets.put(ids);
+        return API+"search?facets="+encode(facets.toString())+"&query="+encode(ids.length()==0?q.text:"")+"&index="+
+            (updated?"updated":"downloads")+"&limit="+PAGE+"&offset="+offset;
     }
     String versionsUrl(Project p)throws Exception{
         return API+"project/"+p.id+"/version?include_changelog=false&game_versions="+encode(new JSONArray().put(game).toString())+
-            (mods?"&loaders="+encode(new JSONArray().put(loader).toString()):"");
+            (mods||data?"&loaders="+encode(new JSONArray().put(loader).toString()):"");
     }
     static class Project {
         final String id,title,author,summary,icon,slug;
+        volatile String zh="";
+        String display(){return zh.isEmpty()?title:zh;}
         Project(JSONObject p){
             id=p.optString("project_id",p.optString("id"));slug=p.optString("slug","");title=p.optString("title");author=p.optString("author");
             summary=p.optString("description").trim();icon=p.optString("icon_url","");
@@ -88,7 +104,12 @@ final class Modrinth {
         Results page=new Results();
         for(int i=0;i<hits.length();i++){
             JSONObject x=hits.optJSONObject(i);
-            if(x==null||!type.equals(x.optString("project_type"))||!has(x.optJSONArray("versions"),game))continue;
+            if(x==null||!has(x.optJSONArray("versions"),game))continue;
+            // 同一个项目可同时发布模组和数据包。搜索结果可能标成 mod，安装时还要逐版本筛选 datapack ZIP。
+            if(data){
+                if(!has(x.optJSONArray("all_project_types"),"datapack")&&!matchesLoader(x.optJSONArray("categories"))&&
+                    !type.equals(x.optString("project_type")))continue;
+            }else if(!type.equals(x.optString("project_type")))continue;
             if(mods&&(!matchesLoader(x.optJSONArray("categories"))||"unsupported".equals(x.optString("client_side"))))continue;
             Project p=new Project(x);
             if(p.id.matches("[A-Za-z0-9]{1,32}")&&!p.title.isEmpty())page.items.add(p);
@@ -97,13 +118,13 @@ final class Modrinth {
         page.next=hits.length()>0&&end<root.optInt("total_hits")?end:-1;
         return page;
     }
-    Results search(String query,int offset,BooleanSupplier stop)throws Exception{
-        return parseResults(Sources.text(searchUrl(query,offset),2*1024*1024,stop),offset);
+    Results search(ResourceTranslations.Query query,int offset,boolean updated,BooleanSupplier stop)throws Exception{
+        return parseResults(Sources.text(searchUrl(query,offset,updated),2*1024*1024,stop),offset);
     }
     static final class Release {
         final Project project;
         final Modrinth owner;
-        final String number,channel,date,filename,url,hash,loader,id;
+        final String number,channel,date,filename,installName,zh,url,hash,loader,id;
         final JSONArray games,tags;
         final Map<String,String> pins=new LinkedHashMap<>();
         final List<String> unresolved=new ArrayList<>();
@@ -115,6 +136,8 @@ final class Modrinth {
             channel=version.getString("version_type");date=version.optString("date_published","");
             id=version.getString("id");games=version.getJSONArray("game_versions");tags=version.getJSONArray("loaders");
             filename=LocalContent.segment(file.getString("filename"));
+            zh=p.zh;
+            installName=LocalContent.segment(ResourceTranslations.fileName(filename,zh,number,loader));
             size=file.getLong("size");url=file.getString("url");
             hash=file.getJSONObject("hashes").getString("sha512");
             JSONArray deps=version.optJSONArray("dependencies");
@@ -148,19 +171,27 @@ final class Modrinth {
             JSONObject row=rows.optJSONObject(i);
             if(row==null||!p.id.equals(row.optString("project_id"))||!has(row.optJSONArray("game_versions"),game))continue;
             JSONArray tags=row.optJSONArray("loaders");
-            if("server_only".equals(row.optString("environment"))||!matchesLoader(tags)||!row.optString("status","listed").equals("listed"))continue;
+            if(!data&&"server_only".equals(row.optString("environment"))||!matchesLoader(tags)||!row.optString("status","listed").equals("listed"))continue;
             String id=row.optString("id");
             JSONArray files=row.optJSONArray("files");
             if(files==null||!id.matches("[A-Za-z0-9]{1,32}"))continue;
             for(int j=0;j<files.length();j++){
                 JSONObject file=files.optJSONObject(j);
-                if(file==null||!file.optBoolean("primary",files.length()==1))continue;
+                if(file==null||!data&&!file.optBoolean("primary",files.length()==1))continue;
                 try{
                     Release r=new Release(this,p,row,file,loader);
                     if(!r.url.startsWith(CDN+"data/"+p.id+"/versions/")||
                         !r.hash.matches("(?i)[0-9a-f]{128}")||r.size<=0||r.size>2147483648L||
                         !accepts(r.filename)||
                         r.filename.startsWith(".")||!r.channel.matches("release|beta|alpha"))continue;
+                    if(data&&!file.optBoolean("primary",files.length()==1)){
+                        boolean primaryZip=false;
+                        for(int k=0;k<files.length();k++){
+                            JSONObject sibling=files.optJSONObject(k);
+                            if(sibling!=null&&sibling.optBoolean("primary")&&accepts(sibling.optString("filename")))primaryZip=true;
+                        }
+                        if(primaryZip)continue;
+                    }
                     result.add(r);break;
                 }catch(JSONException|IOException malformed){/* skip an unusable file */}
             }
@@ -218,7 +249,7 @@ final class Modrinth {
                 sha.update(buf,0,n);out.write(buf,0,n);
                 long now=System.nanoTime();
                 if(now-last>250000000L||done==r.size){
-                    progress.show(r.filename+"\n"+(done*100/r.size)+"%  ·  "+size(done)+" / "+size(r.size));last=now;
+                    progress.show(r.installName+"\n"+(done*100/r.size)+"%  ·  "+size(done)+" / "+size(r.size));last=now;
                 }
             }
         }
@@ -238,12 +269,27 @@ final class Modrinth {
         install(db,player,r,stop,progress,()->Sources.open(r.url,false,stop));
     }
     void install(Profiles db,String player,Release r,BooleanSupplier stop,GameStore.Progress progress,Stream source)throws Exception{
+        install(db,player,r,stop,progress,source,world);
+    }
+    void install(Profiles db,String player,Release r,BooleanSupplier stop,GameStore.Progress progress,Stream source,String save)throws Exception{
         GameStore.check(stop);
+        if(profile==null||data!=(save!=null)||data&&(!DataPacks.supported(game)||!game.equals(profile.base)||
+            world!=null&&!world.equals(save)))throw LocalContent.invalid();
         Profiles.Profile current=db.get(profile.key);
         if(r.owner!=this||!current.base.equals(profile.base)||mods&&!home&&(!current.supportsMods()||
             !loader.equals(new Modrinth(current,true,loader).loader)))throw LocalContent.invalid();
-        LocalContent content=new LocalContent(db,profile,player,mods);
-        content.add(r.filename,false,tmp->{
+        LocalContent content=new LocalContent(db,profile,player,mods,save);
+        // 切换语言、翻译更新或手动改名后，也不能重复安装同一个文件。
+        File[] existing=content.dir.listFiles();
+        if(existing!=null)for(File entry:existing){
+            GameStore.check(stop);
+            String name=entry.getName();
+            if(name.endsWith(LocalContent.OFF))name=name.substring(0,name.length()-LocalContent.OFF.length());
+            if(!accepts(name)||name.startsWith(".")||java.nio.file.Files.isSymbolicLink(entry.toPath()))continue;
+            if(entry.isFile()&&entry.length()==r.size&&r.hash.equalsIgnoreCase(Loaders.digest(entry,"SHA-512")))
+                throw new IOException(Language.get("online_duplicate")+entry.getName());
+        }
+        content.add(r.installName,false,tmp->{
             try(InputStream in=source.open()){transfer(r,in,tmp,stop,progress);}
             if(mods){
                 PackMetadata incoming=PackMetadata.inspect(tmp,true);
@@ -254,9 +300,9 @@ final class Modrinth {
                 }
             }
             // Revalidate the instance after a long transfer and before committing the temporary file.
-            new LocalContent(db,profile,player,mods);
+            new LocalContent(db,profile,player,mods,save);
             GameStore.check(stop);
         });
-        if(mods)ModCheck.remember(content,r);
+        ModCheck.remember(content,r);
     }
 }

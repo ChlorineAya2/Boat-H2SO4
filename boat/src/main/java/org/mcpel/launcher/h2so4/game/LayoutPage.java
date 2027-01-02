@@ -23,6 +23,10 @@ public final class LayoutPage {
     private boolean playing;
     public LayoutPage(Home home){ui=home;}
     String title(boolean game){return get(game?"layout_game":"layout_menu");}
+    static String description(TouchLayouts.Group group,int id){
+        String note=group.plans.get(id).description;
+        return note.isEmpty()?get("layout_no_description"):note;
+    }
     static String name(TouchLayouts.Group group,int id){
         if(id==TouchLayouts.DEFAULT)return get("layout_default");
         TouchLayouts.Plan p=group.plans.get(id);
@@ -253,6 +257,12 @@ public final class LayoutPage {
                 row.setBackground(ui.ripple(0,20));
                 ui.press(row,label+" · "+get("layout_edit"),()->edit(id));
             }
+            String note=description(group,id);
+            TextView summary=ui.text(card,note,13,24,ui.MUTED,false);
+            ui.pad(summary,16,0,16,6);
+            summary.setMaxLines(2);summary.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            if(!group.plans.get(id).description.isEmpty())ui.press(summary,note,()->ui.instances.show(
+                ui.instances.dialog(label).setMessage(note).setPositiveButton(get("msg_done"),null)));
             LinearLayout actions=ui.box(card,true,-1,-2);ui.pad(actions,8,0,8,6);
             TextView use=ui.text(actions,get(selected?"layout_active":"layout_apply"),14,44,ui.ACC,true);
             ui.weight(use);use.setGravity(Gravity.CENTER);use.setBackground(ui.ripple(selected?ui.TINT:0,22));

@@ -161,6 +161,7 @@
     <string name="msg_install_a_game_in_instances" formatted="false">"Install a game in Instances"</string>
     <string name="msg_version_unavailable" formatted="false">"Version unavailable"</string>
     <string name="msg_install_game" formatted="false">"Install game"</string>
+    <string name="no_game_version">"No game version"</string>
     <string name="msg_repair_instance" formatted="false">"Repair instance"</string>
     <string name="msg_vanilla" formatted="false">"  ·  Vanilla"</string>
     <string name="msg_select_game_version_current" formatted="false">"Select game version, current "</string>
@@ -605,7 +606,7 @@
     <string name="dep_missing" formatted="false">"Not found. Choose a version."</string>
     <string name="dep_unknown" formatted="false">"Could not verify installation"</string>
     <string name="dep_cycle" formatted="false">"Already in this dependency chain"</string>
-    <string name="choose_folder" formatted="false">"Choose folder"</string>
+    <string name="choose_folder" formatted="false">"Choose install location"</string>
     <string name="manual_check" formatted="false">"Check that the mod supports the target game and loader and all required dependencies are installed and enabled."</string>
     <string name="use_instance" formatted="false">"Use instance"</string>
     <string name="pack_check" formatted="false">"Installed. Enable the pack in game and check the textures."</string>
@@ -659,7 +660,7 @@
     <string name="touch_slots_small" formatted="false">"Slots are too small to tap. Use the wheel to switch items. Increase GUI Scale in the game to restore tapping."</string>
     <string name="touch_slot" formatted="false">"Hotbar"</string>
     <string name="touch_title" formatted="false">"Touch controls"</string>
-    <string name="touch_unavailable" formatted="false">"Target unavailable. Use the action buttons."</string>
+    <string name="touch_unavailable" formatted="false">"Rapid taps can outpace target detection. Use the Attack or Use button if a tap is missed."</string>
     <string name="touch_hint">"Edit in-game button layouts"</string>
     <string name="layout_pick">"Choose an instance to edit its controls"</string>
     <string name="layout_game">"Gameplay"</string>
@@ -684,7 +685,18 @@
     <string name="layout_apply">"Use layout"</string>
     <string name="layout_remove">"Delete this layout?"</string>
     <string name="layout_saved">"Touch layout saved"</string>
-    <string name="layout_drag">"Tap a key to edit. Tap empty space to shift tools."</string>
+    <string name="layout_drag">"Tap a key to edit. Drag the left grip to move the toolbar or swipe through the tools."</string>
+    <string name="tool_grip">"Drag toolbar"</string>
+    <string name="tool_settings">"Toolbar settings"</string>
+    <string name="tool_width">"Toolbar width"</string>
+    <string name="tool_scale">"Overall scale"</string>
+    <string name="tool_hint">"Width changes how many tools are visible. Swipe or tap the arrows to see more. Settings are saved with this layout."</string>
+    <string name="tool_previous">"Previous tools"</string>
+    <string name="tool_next">"More tools"</string>
+    <string name="key_repeat">"Auto-clicker"</string>
+    <string name="key_interval">"Click interval"</string>
+    <string name="key_repeat_warning">"High risk. Use with caution."</string>
+    <string name="key_repeat_hint">"Repeats every %1$d ms while active. Stops in menus."</string>
     <string name="layout_discard">"Discard unsaved changes?"</string>
     <string name="layout_leave">"Discard"</string>
     <string name="touch_help">"Tap the floating sliders to open touch settings. Drag to move the shortcut. Double-tap Sneak to toggle it. Buttons follow saved game bindings."</string>
@@ -726,7 +738,8 @@
     <string name="guard_left">"Left edge"</string>
     <string name="guard_right">"Right edge"</string>
     <string name="guard_off">"Off"</string>
-    <string name="guard_follow">"Floating joystick"</string>
+    <string name="guard_follow">"Start anywhere in the protected area"</string>
+    <string name="quick_delete">"Delete this quick command?"</string>
     <string name="guard_grid_note">"Swipes in this area do not turn the camera. Only the D-pad moves your character."</string>
     <string name="guard_stick_note">"Start a swipe anywhere in the protected area to move the joystick. When off, only the fixed joystick responds and swipes on empty space are ignored."</string>
     <string name="tool_add">"Add"</string>
@@ -765,11 +778,19 @@
     <string name="cursor_error">"Select a valid static .cur file up to 8 MB."</string>
     <string name="key_custom">"Custom button"</string>
     <string name="key_name">"Name"</string>
-    <string name="key_length">"5 max"</string>
-    <string name="key_name_error">"Enter 1–5 characters"</string>
-    <string name="key_picker">"Choose keys · 103"</string>
+    <string name="key_length">"Line breaks do not count. If the label is cut off, resize the button or choose a smaller font."</string>
+    <string name="key_name_error">"Enter 1–20 characters, excluding line breaks"</string>
+    <string name="key_picker">"Choose inputs"</string>
+    <string name="key_keyboard_tab">"Keyboard"</string>
+    <string name="key_mouse_tab">"Mouse"</string>
+    <string name="key_mouse_pri">"Left button · Pri"</string>
+    <string name="key_mouse_sec">"Right button · Sec"</string>
+    <string name="key_mouse_mid">"Middle button"</string>
+    <string name="key_mouse_number">"Mouse button %1$d"</string>
+    <string name="key_scroll_up">"Scroll up"</string>
+    <string name="key_scroll_down">"Scroll down"</string>
     <string name="key_select_hint">"Tap keys to select or deselect them. Your selection appears here."</string>
-    <string name="key_five">"Choose up to 5 keys"</string>
+    <string name="key_limit_hint">"Choose up to 10 keys"</string>
     <string name="key_actual">"Key name"</string>
     <string name="key_numpad">"Numpad"</string>
     <string name="key_left">"Left"</string>
@@ -785,7 +806,7 @@
     <string name="key_adjust_hint">"Move the highlighted controls in the editor or save with overlaps."</string>
     <string name="key_adjust">"Adjust"</string>
     <string name="key_force">"Save anyway"</string>
-    <string name="launch_lmb">"In menus, holding LMB disables long-press right-click."</string>
+    <string name="launch_lmb">"In menus, holding Pri (left) prevents a long press from triggering Sec (right)."</string>
     <string name="live_layout">"Touch layouts"</string>
     <string name="live_edit">"Edit"</string>
     <string name="live_apply">"Save to apply to this instance now"</string>
@@ -797,13 +818,14 @@
     <string name="layout_restore_start">"Restore and launch"</string>
     <string name="layout_restore">"Restore default layout"</string>
     <string name="handle_transparency">"Floating button transparency"</string>
+    <string name="handle_edit_hint">"Saving the layout applies this to all instances. The loading screen icon stays opaque."</string>
     <string name="move_replace">"Switch to"</string>
     <string name="move_absent">"Add a D-pad or joystick in the in-game layout editor."</string>
     <string name="hotbar_pin_hint">"Moving this button pins it. Reset position to follow the hotbar again."</string>
-    <string name="layout_rename">"Rename"</string>
+    <string name="layout_rename">"Details"</string>
     <string name="layout_name">"Layout name"</string>
     <string name="layout_name_empty">"Enter a name"</string>
-    <string name="layout_rename_hint">"Duplicate names get a number in parentheses. Save the layout to keep the new name."</string>
+    <string name="layout_rename_hint">"Duplicate names get a number in parentheses. Save the layout to keep your changes."</string>
     <string name="layout_copy">"Copy"</string>
     <string name="layout_copied">"Layout copied"</string>
     <string name="layout_copy_to">"Copy to instance"</string>
@@ -820,4 +842,155 @@
     <string name="layout_external_unmatched">"No matching local loader configuration. Imported as vanilla."</string>
     <string name="layout_external_unknown">"Could not identify the game version in these folders. Add a version.json file with a Minecraft version ID and reopen Boat."</string>
     <string name="layout_import_overlap">"Some buttons may overlap on this screen. Adjust their positions in the layout editor."</string>
+    <string name="resource_sort">"Sort by"</string>
+    <string name="resource_hot">"Popularity"</string>
+    <string name="resource_updated">"Last updated"</string>
+    <string name="resource_hash_note">"To match translations, only file hashes are sent to Modrinth. Files and filenames stay on your device."</string>
+    <string name="instance_warnings">"Instance warnings"</string>
+    <string name="optimization_warning">"Optimization mods detected (%1$s). If you encounter issues, try switching renderers in Instance Management."</string>
+    <string name="world_manage">"Worlds"</string>
+    <string name="world_caption">"Import worlds, back up and restore"</string>
+    <string name="world_history">"Backups"</string>
+    <string name="world_list">"Worlds"</string>
+    <string name="world_backup">"Back up"</string>
+    <string name="world_restore">"Restore"</string>
+    <string name="world_note">"Worlds are stored in saves. Import a world folder or ZIP. Backups use the vanilla ZIP format in backups."</string>
+    <string name="world_history_note">"Includes in-game backups from this instance’s backups folder. Archives are checked before restoring."</string>
+    <string name="world_no_backups">"No backups yet"</string>
+    <string name="world_empty">"No worlds yet"</string>
+    <string name="world_restore_note">"After verification the world will be restored to saves. Name conflicts create a new copy. Existing worlds and the backup are kept."</string>
+    <string name="world_added">"World added · "</string>
+    <string name="world_saved">"Saved to backups/"</string>
+    <string name="world_invalid">"Invalid or damaged world. Choose one Java Edition world containing a valid level.dat."</string>
+    <string name="world_changed">"World or backup changed. Refresh and try again."</string>
+    <string name="world_busy">"This world is in use. Close it and try again."</string>
+    <string name="world_limit">"World exceeds the limit of 64 GB, 1 million items or 64 directory levels."</string>
+    <string name="world_working">"Working on world files. Keep this page open…"</string>
+    <string name="archive_invalid">"Archive verification failed. Damaged or duplicate entries found."</string>
+    <string name="batch_warning">"Selected items will be permanently deleted from this instance for the current account. This cannot be undone."</string>
+    <string name="shots_manage">"Screenshots"</string>
+    <string name="shots_caption">"View and bulk delete screenshots"</string>
+    <string name="shots_empty">"No screenshots in this instance"</string>
+    <string name="shots_invalid">"Cannot open this screenshot"</string>
+    <string name="data_manage">"Data packs"</string>
+    <string name="data_caption">"Manage data packs for each world"</string>
+    <string name="data_choose">"Select a world"</string>
+    <string name="data_no_world">"Create or import a world first, or save the ZIP elsewhere."</string>
+    <string name="data_invalid">"Choose a data pack ZIP or folder with valid pack.mcmeta and data files at the root."</string>
+    <string name="data_empty">"No data packs for this world"</string>
+    <string name="data_hint">"Changes affect this world only. Removing world generation data packs may prevent it from opening. Back up first."</string>
+    <string name="online_data">"Download data packs"</string>
+    <string name="data_search">"Search data packs"</string>
+    <string name="data_elsewhere">"Save elsewhere"</string>
+    <string name="data_unsupported">"This instance does not support data packs. Save the ZIP elsewhere and choose a supported version on the download page."</string>
+    <string name="data_filter_hint">"Choose a Minecraft version that supports data packs."</string>
+    <string name="data_mismatch">"This version differs from your current instance. Save the ZIP elsewhere."</string>
+    <string name="data_export_note">"Save the verified ZIP without installing it in this instance."</string>
+    <string name="data_saved">"Data pack saved"</string>
+    <string name="hub_mod_note">"Filter by game version and loader, then choose where to install"</string>
+    <string name="hub_pack_note">"Filter by game version, then choose where to install"</string>
+    <string name="hub_data_note">"Choose a world and install location, or save a ZIP elsewhere"</string>
+    <string name="default_location">"Default location"</string>
+    <string name="pack_saved">"Resource pack saved. Check the textures in game."</string>
+    <string name="dep_ignore">"Ignore risks and continue"</string>
+    <string name="key_no_codes" formatted="false">"No keys"</string>
+    <string name="key_ime" formatted="false">"Open system keyboard"</string>
+    <string name="key_insert" formatted="false">"Insert text in a focused field"</string>
+    <string name="key_insert_hint" formatted="false">"Text to insert, up to 256 characters"</string>
+    <string name="key_focus_needed" formatted="false">"Focus a game text field first"</string>
+    <string name="key_empty_error" formatted="false">"Bind at least one input or command. Repeat requires an input."</string>
+    <string name="key_dims" formatted="false">"Dimensions"</string>
+    <string name="key_w" formatted="false">"W"</string>
+    <string name="key_h" formatted="false">"H"</string>
+    <string name="key_dim_error" formatted="false">"Enter 40.0 to 300.0 with at most one decimal place"</string>
+    <string name="copy_to_menu" formatted="false">"To menu"</string>
+    <string name="copy_to_game" formatted="false">"To game"</string>
+    <string name="copy_save_hint" formatted="false">"Copied. Save the layout to apply."</string>
+    <string name="copy_repeat_off" formatted="false">"Repeat is off in the menu copy. Save the layout to apply."</string>
+    <string name="new_key" formatted="false">"Key"</string>
+    <string name="test_start" formatted="false">"Test"</string>
+    <string name="test_stop" formatted="false">"End test"</string>
+    <string name="test_tip" formatted="false">"Tap controls to preview up to five outputs"</string>
+    <string name="scene_save" formatted="false">"Save and switch to the other layout?"</string>
+    <string name="editor_options" formatted="false">"Button snapping"</string>
+    <string name="editor_summary" formatted="false">"Snap to edges or nearby buttons and adjust spacing"</string>
+    <string name="quick_summary">"Run presets and manage custom commands"</string>
+    <string name="snap_edge" formatted="false">"Snap to screen edges"</string>
+    <string name="snap_keys" formatted="false">"Snap to nearby controls"</string>
+    <string name="snap_gap" formatted="false">"Snap spacing"</string>
+    <string name="menu_fade" formatted="false">"Floating menu transparency"</string>
+    <string name="sheet_fade" formatted="false">"Button editor transparency"</string>
+    <string name="stick_dead" formatted="false">"Joystick dead zone"</string>
+    <string name="stick_direct" formatted="false">"Move in the initial touch direction"</string>
+    <string name="stick_track" formatted="false">"Move the base with the finger"</string>
+    <string name="stick_detail" formatted="false">"Immediate movement uses the direction from the original center. Turn off base tracking to anchor the base until release."</string>
+    <string name="gyro_title" formatted="false">"Gyroscope"</string>
+    <string name="gyro_sens" formatted="false">"Sensitivity"</string>
+    <string name="gyro_absent" formatted="false">"No gyroscope available on this device"</string>
+    <string name="gyro_x" formatted="false">"Invert horizontal axis"</string>
+    <string name="gyro_y" formatted="false">"Invert vertical axis"</string>
+    <string name="quick_title" formatted="false">"Quick commands"</string>
+    <string name="quick_none" formatted="false">"None"</string>
+    <string name="quick_missing" formatted="false">"Missing or unsupported command"</string>
+    <string name="quick_name" formatted="false">"Command name"</string>
+    <string name="quick_content" formatted="false">"Command text"</string>
+    <string name="quick_run" formatted="false">"Run"</string>
+    <string name="quick_add" formatted="false">"Add command"</string>
+    <string name="quick_edit" formatted="false">"Edit command"</string>
+    <string name="quick_limit" formatted="false">"Maximum 200 commands including presets"</string>
+    <string name="quick_invalid" formatted="false">"Check the name, command or target"</string>
+    <string name="quick_failed" formatted="false">"No chat input detected. Try again in game."</string>
+    <string name="cmd_day" formatted="false">"Morning"</string>
+    <string name="cmd_noon" formatted="false">"Noon"</string>
+    <string name="cmd_night" formatted="false">"Night"</string>
+    <string name="cmd_clear" formatted="false">"Clear skies"</string>
+    <string name="cmd_rain" formatted="false">"Rain"</string>
+    <string name="cmd_thunder" formatted="false">"Thunder"</string>
+    <string name="cmd_survival" formatted="false">"Survival"</string>
+    <string name="cmd_creative" formatted="false">"Creative"</string>
+    <string name="cmd_adventure" formatted="false">"Adventure"</string>
+    <string name="cmd_spectator" formatted="false">"Spectator"</string>
+    <string name="cmd_structure" formatted="false">"Locate structure"</string>
+    <string name="cmd_biome" formatted="false">"Locate biome"</string>
+    <string name="cmd_tp" formatted="false">"Teleport"</string>
+    <string name="tp_to" formatted="false">"Go to a player"</string>
+    <string name="tp_here" formatted="false">"Bring a player to me"</string>
+    <string name="tp_other" formatted="false">"Choose a player and destination"</string>
+    <string name="tp_xyz" formatted="false">"Go to coordinates"</string>
+    <string name="tp_player" formatted="false">"Player or selector"</string>
+    <string name="tp_position" formatted="false">"X Y Z separated by spaces"</string>
+    <string name="tp_dest" formatted="false">"Destination player or X Y Z"</string>
+    <string name="layout_no_description" formatted="false">"No description"</string>
+    <string name="layout_description" formatted="false">"Description"</string>
+    <string name="layout_details" formatted="false">"Name and description"</string>
+    <string name="layout_description_rule" formatted="false">"Each English word, Chinese character or symbol counts as one. Spaces do not count. Limit 100."</string>
+    <string name="key_font" formatted="false">"Text size"</string>
+    <string name="font_xs" formatted="false">"Tiny"</string>
+    <string name="font_s" formatted="false">"Small"</string>
+    <string name="font_m" formatted="false">"Medium"</string>
+    <string name="font_l" formatted="false">"Large"</string>
+    <string name="font_xl" formatted="false">"Extra large"</string>
+    <string name="key_fit_move" formatted="false">"The movement control scales down if needed to fit the screen."</string>
+    <string name="quick_permissions" formatted="false">"Some commands require cheats. Check that cheats are enabled in this world or that you have permission on the server."</string>
+    <string name="world_play" formatted="false">"Play world"</string>
+    <string name="world_play_check" formatted="false">"Verify files and play"</string>
+    <string name="world_play_skip" formatted="false">"Play without file verification"</string>
+    <string name="world_play_conflict" formatted="false">"Remove the conflicting launch target from the extra game arguments."</string>
+    <string name="key_copy_here" formatted="false">"Copy beside"</string>
+    <string name="key_command_add" formatted="false">"Add command"</string>
+    <string name="key_command_up" formatted="false">"Move up"</string>
+    <string name="key_command_down" formatted="false">"Move down"</string>
+    <string name="key_scale_hint" formatted="false">"Resizing sets width and height to the same percentage and adjusts the text size."</string>
+    <string name="quick_leave_input" formatted="false">"Running multiple commands closes the current input field. Unsent text may be lost. Continue?"</string>
+    <string name="input_lens">Text field magnifier</string>
+    <string name="input_lens_hint">Drag a corner to resize or use the top slider to zoom. Settings are saved per instance. Position and full screen last only until you exit the game.</string>
+    <string name="lens_zoom">Zoom</string>
+    <string name="lens_overlap">Allow overlap with the game and text field</string>
+    <string name="lens_overlap_hint">When on, the window can cover the text field. When off, it avoids the field and switches to full screen if space is tight. Your choice returns when space allows.</string>
+    <string name="lens_translucent">Show background through magnifier</string>
+    <string name="lens_normal">Default</string>
+    <string name="lens_full">Full screen</string>
+    <string name="force_exit">Force quit</string>
+    <string name="force_exit_question">Force quit the game?</string>
+    <string name="force_exit_hint">Unsaved progress may be lost. Quitting during a save can damage your world. Use Save and Quit in the game whenever possible.</string>
 </resources>

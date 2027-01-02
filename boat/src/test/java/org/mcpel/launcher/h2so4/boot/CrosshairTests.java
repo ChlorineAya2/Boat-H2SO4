@@ -25,6 +25,7 @@ public final class CrosshairTests {
         public void close(){}
     }
     static class Client {
+        public Object player;
         private static final Client instance=new Client();
         private final Window w=new Window();
         public volatile Hit z;
@@ -48,6 +49,22 @@ public final class CrosshairTests {
     }
     static class Screen extends Container {}
     static class WorldScreen extends Screen {}
+    public static class Button {
+        public int k;
+        public Button(int id,int x,int y,String text){k=id;}
+    }
+    static class OldScreen {
+        java.util.List<Button> list=new java.util.ArrayList<>();
+        protected void key(char ch,int code){}
+        protected void action(Button b){}
+    }
+    static class OldForm extends OldScreen {
+        int clicked=-1;
+        protected void action(Button b){clicked=b.k;}
+        protected void key(char ch,int code){}
+    }
+    public interface Poll {void pollKeyboard(java.nio.ByteBuffer buffer);}
+    private static Poll implementation;
     static void check(boolean value){if(!value)throw new AssertionError();}
     public static void main(String[] args)throws Exception{
         check(TextFocus.worldList("net.minecraft.class_526"));
@@ -70,8 +87,31 @@ public final class CrosshairTests {
         check(oldBox.accepts(legacy)&&oldBox.y.getInt(legacy)==220);
         legacy.isFocused=false;check(!oldBox.accepts(legacy));
         check(Crosshair.inspect(String.class)==null);
+        StringBuilder trace=new StringBuilder();
+        Poll input=buffer->trace.append("poll");
+        implementation=input;
+        Crosshair.LegacyEscape.nextPoll(CrosshairTests.class.getDeclaredField("implementation"),Thread.currentThread(),
+            ()->{check(implementation==input);trace.append("cancel");});
+        implementation.pollKeyboard(null);implementation.pollKeyboard(null);
+        check(trace.toString().equals("pollcancelpoll"));
+        OldForm form=new OldForm();
+        check(Crosshair.LegacyEscape.base(OldScreen.class));
+        check(!Crosshair.LegacyEscape.form(OldForm.class));
+        form.list.add(new Button(0,0,0,"create"));
+        Crosshair.LegacyEscape.cancel(form);check(form.clicked==-1);
+        form.list.add(new Button(1,0,0,"cancel"));
+        Crosshair.LegacyEscape.cancel(form);check(form.clicked==1);
+        form.clicked=-1;
+        form.list.add(new Button(1,0,0,"ambiguous"));
+        Crosshair.LegacyEscape.cancel(form);check(form.clicked==-1);
         check(Crosshair.inspect(OldClient.class).read()==2);
         Crosshair reader=Crosshair.inspect(Client.class);
+        Crosshair.State state=new Crosshair.State(Client.instance);
+        state.player=Client.class.getField("player");
+        check(state.read(true)==0&&state.read(false)==0);
+        Client.instance.player=new Object();
+        check(state.read(true)==4&&state.read(false)==4);
+        Client.instance.player=null;check(state.read(true)==0);
         check(Crosshair.inspect(OldClient.class).guiScale()==0);
         check(reader.guiScale()==2);
         Client.instance.w.scale=3;check(reader.guiScale()==3);

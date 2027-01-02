@@ -17,6 +17,8 @@ public final class UpgradeTests {
         String failed="Unable to launch\nat net.minecraft.launchwrapper.Launch.launch(Launch.java:57)\nCaused by: java.lang.UnsatisfiedLinkError: java.awt.Component.initIDs()V";
         check(ReportText.wrapperFailed(failed)&&ReportText.reason(failed,"").contains("Component.initIDs"));
         check(!ReportText.wrapperFailed(failed+"\n[main/INFO]: Stopping!"));
+        check(!ReportText.wrapperFailed(failed+"\n[CLIENT] [INFO] Stopping!"));
+        check(ReportText.wrapperFailed(failed+"\n[CLIENT] [INFO] Stopping!\nFATAL"));
         check(!ReportText.wrapperFailed("Caused by: java.lang.IllegalArgumentException"));
         String link="https://maven.fabricmc.net/org/fabric/check.jar";
         check(Sources.mirror(link).equals(Sources.BM+"/maven/org/fabric/check.jar"));

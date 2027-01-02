@@ -12,7 +12,7 @@ import org.mcpel.launcher.h2so4.app.SkyPhase;
 import static org.mcpel.launcher.h2so4.app.Language.get;
 
 /** Keep the game surface live underneath until it actually displays content. */
-final class GameLoading extends View {
+final class GameLoading extends android.widget.FrameLayout {
     private final TouchPad pad;
     private final View display;
     private final String title,tip=get("launch_tip"),mouseTip=get("launch_lmb");
@@ -40,6 +40,16 @@ final class GameLoading extends View {
     GameLoading(Menu host,View display,TouchPad pad,String version){
         super(host);this.pad=pad;this.display=display;title="Minecraft "+version;
         setClickable(true);
+        // 加载层可能因渲染器黑屏一直等不到首帧，退出入口必须独立于游戏触控层。
+        setWillNotDraw(false);
+        android.widget.TextView exit=pad.settings.forceButton(host,()->{});
+        float density=getResources().getDisplayMetrics().density;
+        LayoutParams params=new LayoutParams(Math.round(106*density),Math.round(44*density),Gravity.TOP|Gravity.RIGHT);
+        params.topMargin=Math.round(10*density);params.rightMargin=Math.round(18*density);
+        android.graphics.drawable.GradientDrawable pill=new android.graphics.drawable.GradientDrawable();
+        pill.setColor(new org.mcpel.launcher.h2so4.app.BoatColors(host).CARD);pill.setCornerRadius(22*density);
+        exit.setBackground(pill);
+        addView(exit,params);
         paint.setTextAlign(Paint.Align.CENTER);
         Random random=new Random(43);
         for(int i=0;i<stars.length;i++)stars[i]=random.nextFloat();
@@ -127,7 +137,7 @@ final class GameLoading extends View {
         paint.setColor(night?0x52091729:0xc91d3148);
         c.drawRoundRect(mid-span/2-59,457,mid+span/2+59,561,28,28,paint);
         c.save();c.translate(mid-span/2-21,509);c.scale(.87f,.87f);
-        pad.settings.drawHandle(c,0,0,-1);c.restore();
+        pad.settings.drawLaunchIcon(c);c.restore();
         paint.setColor(0xffedf5ff);
         fit(tip,21,span);c.drawText(tip,mid+29,492-(paint.ascent()+paint.descent())/2,paint);
         paint.setColor(0xffc2dae9);fit(mouseTip,19,span);

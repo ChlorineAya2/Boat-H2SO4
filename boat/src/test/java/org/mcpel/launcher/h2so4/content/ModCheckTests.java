@@ -4,6 +4,7 @@ import org.mcpel.launcher.h2so4.download.GameStore;
 import org.mcpel.launcher.h2so4.instance.ProfileTests;
 import org.mcpel.launcher.h2so4.instance.Profiles;
 import org.mcpel.launcher.h2so4.loader.ModPack;
+import org.mcpel.launcher.h2so4.loader.ActivePack;
 
 import java.io.*;
 import java.nio.file.*;
@@ -35,7 +36,8 @@ public final class ModCheckTests {
             db.open();
             Modrinth home=new Modrinth(plain,true,"neoforge","1.21.1");
             expect(home.home&&home.game.equals("1.21.1")&&home.loader.equals("neoforge")&&home.profile.base.equals("1.20.1"));
-            expect(home.searchUrl("",0).contains("downloads")&&home.searchUrl("key",0).contains("relevance"));
+            expect(home.searchUrl("",0).contains("downloads")&&home.searchUrl("key",0).contains("downloads"));
+            expect(home.searchUrl(new ResourceTranslations.Query("key"),0,true).contains("index=updated"));
             expect(new Modrinth(null,true,"","1.20.1").loader.equals("fabric"));
             LocalContent c=new LocalContent(db,fabric,A,true);
             c.add("a.jar",false,f->archive(f,"fabric.mod.json",
@@ -64,6 +66,31 @@ public final class ModCheckTests {
             alias.add("deceptive-name.jar",false,f->archive(f,"fabric.mod.json",
                 "{\"id\":\"different_mod\",\"name\":\"Sodium\",\"version\":\"1.0\"}"));
             expect(!scan(fabric,alias).state("sodiumProject","sodium","Sodium","").equals("ok"));
+            expect(!scan(fabric,alias).hasSodium());
+            expect(InstanceWarnings.collect(alias.game,fabric).messages.isEmpty());
+            alias.add("钠.jar",false,f->archive(f,"fabric.mod.json",
+                "{\"id\":\"sodium\",\"name\":\"Sodium\",\"version\":\"0.5.13\"}"));
+            expect(scan(fabric,alias).hasSodium());
+            expect(InstanceWarnings.optimizations(alias.game,fabric).equals(Arrays.asList("Sodium")));
+            expect(InstanceWarnings.collect(c.game,fabric).messages.isEmpty());
+            alias.add("renamed.jar",false,f->archive(f,"fabric.mod.json",
+                "{\"id\":\"lithium\",\"name\":\"锂\",\"version\":\"0.11.4\"}"));
+            InstanceWarnings detected=InstanceWarnings.collect(alias.game,fabric);
+            expect(detected.hasOptimizationMods&&detected.messages.get(0).contains("Sodium、Lithium"));
+            InstanceWarnings vanilla=InstanceWarnings.collect(alias.game,plain);
+            expect(!vanilla.hasOptimizationMods&&vanilla.messages.isEmpty());
+            Profiles.Profile opti=db.commit(null,"Opti","1.20.1","opti",Arrays.asList(ProfileTests.choice(OPTI)));
+            expect(InstanceWarnings.optimizations(alias.game,opti).equals(Arrays.asList("OptiFine")));
+            for(LocalContent.Entry e:alias.list())if(e.name.equals("钠.jar"))alias.toggle(e);
+            expect(!scan(fabric,alias).hasSodium());
+            expect(InstanceWarnings.optimizations(alias.game,fabric).equals(Arrays.asList("Lithium")));
+            List<String> args19=new ArrayList<>();
+            expect(!ActivePack.sodiumCompatibility(args19,"1.20.1",false)&&args19.isEmpty());
+            expect(!ActivePack.sodiumCompatibility(args19,"1.21.1",true)&&args19.isEmpty());
+            expect(ActivePack.sodiumCompatibility(args19,"1.20.1",true));
+            expect(!ActivePack.sodiumCompatibility(args19,"1.20.1",true)&&args19.equals(Collections.singletonList("-Dsodium.checks.issue2561=false")));
+            args19.set(0,"-Dsodium.checks.issue2561=true");
+            expect(!ActivePack.sodiumCompatibility(args19,"1.20.1",true)&&args19.size()==1&&args19.get(0).endsWith("=true"));
             alias.add("multi.jar",false,f->archive(f,"fabric.mod.json",FAB,"META-INF/mods.toml",
                 "[[mods]]\nmodId=\"demo\"\n[[dependencies.demo]]\nmodId=\"forge_only\"\nmandatory=true"));
             expect(scan(fabric,alias).problems().isEmpty());

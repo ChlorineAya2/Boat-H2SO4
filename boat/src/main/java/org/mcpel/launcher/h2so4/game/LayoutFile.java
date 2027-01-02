@@ -30,6 +30,7 @@ final class LayoutFile {
                 .put("keys",keys);
             if(id!=TouchLayouts.DEFAULT&&p.customName.isEmpty())out.put("suffix",p.nameSuffix);
             else out.put("name",id==TouchLayouts.DEFAULT?defaultName:p.customName);
+            if(!p.description.isEmpty())out.put("description",p.description);
             byte[] bytes=out.toString().getBytes(StandardCharsets.UTF_8);
             read(new ByteArrayInputStream(bytes),game);
             return bytes;
@@ -45,7 +46,7 @@ final class LayoutFile {
         String text=StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(buffer.toByteArray())).toString();
         try{
             JSONObject obj=ExternalJson.parse(text);
-            check(obj.length()==5&&FORMAT.equals(obj.get("format"))&&Integer.valueOf(1).equals(obj.get("version")));
+            check(obj.length()==(obj.has("description")?6:5)&&FORMAT.equals(obj.get("format"))&&Integer.valueOf(1).equals(obj.get("version")));
             // 先核对文件声明的场景，再按该场景的允许列表检查动作。只改文件名或类型字段无法让游戏专用动作进入菜单。
             if(scene(!game).equals(obj.get("type")))throw new WrongScene();
             check(scene(game).equals(obj.get("type")));
@@ -57,10 +58,28 @@ final class LayoutFile {
             if(auto)check(label.matches("[0-9]+(?:（[0-9]+）)*"));
             TouchLayouts.Plan plan=new TouchLayouts.Plan(2,auto?label:"");
             if(!auto)plan.customName=label;
+            if(obj.has("description")){
+                Object raw=obj.get("description");
+                check(raw instanceof String&&PlanDescription.count((String)raw)<=PlanDescription.LIMIT);
+                plan.description=PlanDescription.clean((String)raw);
+            }
             JSONObject keys=obj.getJSONObject("keys"),controls=keys.getJSONObject("@controls");
             check(controls.getJSONObject("added").length()+controls.getJSONObject("custom").length()<=100);
             check(game||!controls.has("grid"));
             plan.restore(keys);
+            // 兼容早期测试版分享文件。只忽略移动控件多出的两个轴，其余项目照常做严格校验。
+            JSONObject props=controls.getJSONObject("styles");
+            JSONArray move=props.optJSONArray(LayoutKeys.MOVE);
+            if(move!=null&&move.length()==6){
+                for(int i=4;i<6;i++)check(move.get(i) instanceof Number&&move.getInt(i)>=400&&move.getInt(i)<=LayoutKeys.Style.MAX_SIZE*10);
+                move.remove(5);move.remove(4);
+            }
+            for(Map.Entry<String,CustomKey> entry:plan.keys.custom.entrySet()){
+                check(game||!entry.getValue().repeat);
+                JSONObject raw=controls.getJSONObject("custom").getJSONObject(entry.getKey());
+                if("REPEAT".equals(raw.getString("mode"))&&!raw.has("repeat"))
+                    raw.put("mode","HOLD").put("repeat",true);
+            }
             // Local migration tolerates obsolete actions and clamps values. Shared files must be lossless.
             // 本地旧布局允许兼容性修正。外部文件还要比对重新编码的结果，防止非法参数被静默截断或忽略。
             equal(controls,plan.keys.encode());
@@ -70,7 +89,10 @@ final class LayoutFile {
             for(Map.Entry<String,String> entry:plan.keys.added.entrySet()){
                 String id=entry.getKey();
                 check(id.matches("[+][a-zA-Z0-9_.-]{1,64}"));
-                if(!plan.keys.custom.containsKey(id))check(allowed.contains(entry.getValue())&&!LayoutKeys.SIDE.equals(entry.getValue()));
+                if(!plan.keys.custom.containsKey(id)){
+                    boolean copied=plan.keys.cross.contains(id)&&!game&&LayoutKeys.palette(true).contains(entry.getValue());
+                    check((allowed.contains(entry.getValue())||copied)&&!LayoutKeys.SIDE.equals(entry.getValue()));
+                }
             }
             allowed.addAll(plan.keys.added.keySet());
             for(String field:new String[]{"styles","camera"})

@@ -161,6 +161,7 @@
     <string name="msg_install_a_game_in_instances" formatted="false">"从实例管理安装游戏"</string>
     <string name="msg_version_unavailable" formatted="false">"版本信息不可用"</string>
     <string name="msg_install_game" formatted="false">"安装游戏"</string>
+    <string name="no_game_version">"无游戏版本"</string>
     <string name="msg_repair_instance" formatted="false">"修复实例"</string>
     <string name="msg_vanilla" formatted="false">"  ·  原版"</string>
     <string name="msg_select_game_version_current" formatted="false">"选择游戏版本，当前 "</string>
@@ -273,7 +274,7 @@
     <string name="msg_restore_metadata_and_verify_files" formatted="false">"恢复版本描述并重新校验"</string>
     <string name="msg_client_libraries_and_assets" formatted="false">"客户端、依赖库和资源文件"</string>
     <string name="msg_requires_at_least_java" formatted="false">"此版本至少需要 Java "</string>
-    <string name="msg_recommended_277" formatted="false">"默认推荐"</string>
+    <string name="msg_recommended_277" formatted="false">"推荐"</string>
     <string name="msg_select_java_runtime" formatted="false">"选择 Java 运行环境"</string>
     <string name="msg_select_renderer" formatted="false">"选择渲染器"</string>
     <string name="msg_fetch_game_versions" formatted="false">"获取游戏版本"</string>
@@ -606,7 +607,7 @@
     <string name="dep_missing" formatted="false">"未找到，点击选择版本"</string>
     <string name="dep_unknown" formatted="false">"无法确认是否已安装"</string>
     <string name="dep_cycle" formatted="false">"此模组已在当前依赖列表中"</string>
-    <string name="choose_folder" formatted="false">"选择文件夹"</string>
+    <string name="choose_folder" formatted="false">"选择安装位置"</string>
     <string name="manual_check" formatted="false">"请自行确认模组与目标游戏版本、加载器兼容，并确认所需的前置模组已安装和启用。"</string>
     <string name="use_instance" formatted="false">"用实例目录"</string>
     <string name="pack_check" formatted="false">"资源包已安装，请在游戏内启用并检查材质是否正常加载。"</string>
@@ -659,7 +660,7 @@
     <string name="touch_slots_small" formatted="false">"格子太小，已暂停点选。请用滚轮上下切换物品，调大游戏 GUI 缩放后自动恢复。"</string>
     <string name="touch_slot" formatted="false">"快捷栏"</string>
     <string name="touch_title" formatted="false">"触控设置"</string>
-    <string name="touch_unavailable" formatted="false">"暂时无法识别目标，请使用操作按键。"</string>
+    <string name="touch_unavailable" formatted="false">"快速点按时可能来不及识别目标，可改用「攻击」或「使用」按键。"</string>
     <string name="touch_hint">"修改游戏内按键布局"</string>
     <string name="layout_pick">"选择要修改触屏布局的实例"</string>
     <string name="layout_game">"游戏内操作"</string>
@@ -684,7 +685,18 @@
     <string name="layout_apply">"选用"</string>
     <string name="layout_remove">"删除这个方案？"</string>
     <string name="layout_saved">"已保存触屏布局"</string>
-    <string name="layout_drag">"轻点编辑，点空白处移动工具栏"</string>
+    <string name="layout_drag">"轻点按键编辑，拖动左侧把手移动工具栏，左右滑动查看更多"</string>
+    <string name="tool_grip">"拖动工具栏"</string>
+    <string name="tool_settings">"工具栏设置"</string>
+    <string name="tool_width">"工具栏宽度"</string>
+    <string name="tool_scale">"整体缩放"</string>
+    <string name="tool_hint">"宽度只影响可见范围。左右滑动或点箭头查看更多，设置随当前方案保存。"</string>
+    <string name="tool_previous">"上一组工具"</string>
+    <string name="tool_next">"下一组工具"</string>
+    <string name="key_repeat">"连点器"</string>
+    <string name="key_interval">"连点间隔"</string>
+    <string name="key_repeat_warning">"高风险操作，慎用"</string>
+    <string name="key_repeat_hint">"启用后每 %1$d 毫秒触发一次，切到菜单时停止。"</string>
     <string name="layout_discard">"放弃未保存的修改？"</string>
     <string name="layout_leave">"放弃"</string>
     <string name="touch_help">"点击悬浮设置按钮分区调整触控，拖动可改变按钮位置。双击潜行键切换潜行。游戏操作键跟随当前实例保存的键位。"</string>
@@ -726,9 +738,10 @@
     <string name="guard_left">"屏幕左侧"</string>
     <string name="guard_right">"屏幕右侧"</string>
     <string name="guard_off">"未开启"</string>
-    <string name="guard_follow">"摇杆跟随手势"</string>
+    <string name="guard_follow">"允许从保护区任意位置操作摇杆"</string>
     <string name="guard_grid_note">"保护区内滑动不会转动视角。只有十字键内的触摸才控制移动。"</string>
-    <string name="guard_stick_note">"开启跟随后，可从保护区空白处滑动控制摇杆。关闭后只能操作固定摇杆，空白处滑动不会移动或转动视角。"</string>
+    <string name="guard_stick_note">"关闭任意位置操作后，只有摇杆本身响应移动，保护区内的空白处不会转动视角。"</string>
+    <string name="quick_delete">"删除这条快捷命令？"</string>
     <string name="tool_add">"添加"</string>
     <string name="tool_batch">"多选"</string>
     <string name="tool_reset">"重置"</string>
@@ -765,11 +778,19 @@
     <string name="cursor_error">"导入失败，请选择有效的静态 .cur 指针文件（最大 8 MB）。"</string>
     <string name="key_custom">"自定义按键"</string>
     <string name="key_name">"按键名称"</string>
-    <string name="key_length">"最多 5 字"</string>
-    <string name="key_name_error">"请输入 1–5 个字符"</string>
-    <string name="key_picker">"选择键值 · 103 键"</string>
+    <string name="key_length">"每个字母、汉字和符号计 1 个，换行不计。显示不全时，请增大宽高或调小字号。"</string>
+    <string name="key_name_error">"请输入 1–20 个字符，换行不计"</string>
+    <string name="key_picker">"选择键值"</string>
+    <string name="key_keyboard_tab">"键盘"</string>
+    <string name="key_mouse_tab">"鼠标"</string>
+    <string name="key_mouse_pri">"鼠标左键 · Pri"</string>
+    <string name="key_mouse_sec">"鼠标右键 · Sec"</string>
+    <string name="key_mouse_mid">"鼠标中键"</string>
+    <string name="key_mouse_number">"鼠标按键 %1$d"</string>
+    <string name="key_scroll_up">"滚轮向上"</string>
+    <string name="key_scroll_down">"滚轮向下"</string>
     <string name="key_select_hint">"点击键帽选取，再点一次取消。已选键值会显示在这里。"</string>
-    <string name="key_five">"最多选择 5 个键值"</string>
+    <string name="key_limit_hint">"最多选择 10 个键值"</string>
     <string name="key_actual">"实际键名"</string>
     <string name="key_numpad">"数字小键盘"</string>
     <string name="key_left">"左"</string>
@@ -785,7 +806,7 @@
     <string name="key_adjust_hint">"返回编辑器可调整标红的按键，也可以保留重叠直接保存。"</string>
     <string name="key_adjust">"返回调整"</string>
     <string name="key_force">"强制保存"</string>
-    <string name="launch_lmb">"菜单中按住 LMB 时，长按屏幕不会触发右键"</string>
+    <string name="launch_lmb">"菜单中按住 Pri（左键）时，长按屏幕不会触发 Sec（右键）"</string>
     <string name="live_layout">"触屏布局"</string>
     <string name="live_edit">"编辑"</string>
     <string name="live_apply">"保存后立即应用到当前实例"</string>
@@ -797,13 +818,14 @@
     <string name="layout_restore_start">"恢复并启动"</string>
     <string name="layout_restore">"恢复默认布局"</string>
     <string name="handle_transparency">"悬浮窗按钮透明度"</string>
+    <string name="handle_edit_hint">"保存布局后对所有实例生效。启动页提示图标始终不透明。"</string>
     <string name="move_replace">"换为"</string>
     <string name="move_absent">"当前方案没有移动控件，请在游戏内操作布局中添加十字键或摇杆。"</string>
     <string name="hotbar_pin_hint">"移动后位置固定，点击“重置位置”可恢复跟随物品栏。"</string>
-    <string name="layout_rename">"命名"</string>
+    <string name="layout_rename">"名称与简介"</string>
     <string name="layout_name">"方案名称"</string>
     <string name="layout_name_empty">"请输入方案名称"</string>
-    <string name="layout_rename_hint">"同名时自动追加（1）、（2）等序号。保存布局后名称生效。"</string>
+    <string name="layout_rename_hint">"重名时自动追加序号。保存布局后，名称与简介生效。"</string>
     <string name="layout_copy">"复制"</string>
     <string name="layout_copied">"已复制方案"</string>
     <string name="layout_copy_to">"复制到实例"</string>
@@ -820,4 +842,155 @@
     <string name="layout_external_unmatched">"本机未找到匹配的加载器配置，已按原版导入。"</string>
     <string name="layout_external_unknown">"以下文件夹无法识别游戏版本。请在文件夹中补充包含游戏版本 id 的 version.json，再重新打开启动器。"</string>
     <string name="layout_import_overlap">"当前布局可能会有按键重叠，请自行调整。"</string>
+    <string name="resource_sort">"排序方式"</string>
+    <string name="resource_hot">"热度"</string>
+    <string name="resource_updated">"更新时间"</string>
+    <string name="resource_hash_note">"译名通过文件校验值向 Modrinth 匹配，不上传文件或文件名。"</string>
+    <string name="instance_warnings">"实例警告"</string>
+    <string name="optimization_warning">"发现优化模组（%1$s），如有问题建议在实例管理中切换渲染器。"</string>
+    <string name="world_manage">"存档管理"</string>
+    <string name="world_caption">"导入存档、创建和恢复备份"</string>
+    <string name="world_history">"备份"</string>
+    <string name="world_list">"存档"</string>
+    <string name="world_backup">"备份"</string>
+    <string name="world_restore">"恢复"</string>
+    <string name="world_note">"存档位于 saves。可导入世界文件夹或 ZIP，备份按原版格式写入 backups。"</string>
+    <string name="world_history_note">"读取本实例的 backups 目录，包含游戏内创建的备份。恢复前会校验文件。"</string>
+    <string name="world_no_backups">"还没有备份"</string>
+    <string name="world_empty">"还没有存档"</string>
+    <string name="world_restore_note">"校验通过后将恢复到 saves。同名时创建副本，保留现有存档和备份。"</string>
+    <string name="world_added">"已添加存档 · "</string>
+    <string name="world_saved">"已备份至 backups/"</string>
+    <string name="world_invalid">"存档无效或已损坏。请选择包含有效 level.dat 的单个 Java 版世界。"</string>
+    <string name="world_changed">"存档或备份已变动，请刷新后重试。"</string>
+    <string name="world_busy">"世界正在使用，请退出世界后再试。"</string>
+    <string name="world_limit">"存档超出处理限制（64 GB、100 万项或 64 层目录）。"</string>
+    <string name="world_working">"正在处理存档，请保持页面打开…"</string>
+    <string name="archive_invalid">"压缩包校验失败，文件已损坏或包含重复条目。"</string>
+    <string name="batch_warning">"将永久删除当前账号在此实例中选中的内容，此操作无法撤销。"</string>
+    <string name="shots_manage">"截图管理"</string>
+    <string name="shots_caption">"查看和批量删除游戏截图"</string>
+    <string name="shots_empty">"当前实例还没有截图"</string>
+    <string name="shots_invalid">"无法读取这张截图"</string>
+    <string name="data_manage">"数据包管理"</string>
+    <string name="data_caption">"按存档下载、导入和管理数据包"</string>
+    <string name="data_choose">"选择存档"</string>
+    <string name="data_no_world">"请先创建或导入存档，也可将数据包保存到其他位置。"</string>
+    <string name="data_invalid">"请选择根目录含有效 pack.mcmeta 和 data 目录的数据包 ZIP 或文件夹。"</string>
+    <string name="data_empty">"这个存档还没有数据包"</string>
+    <string name="data_hint">"数据包只影响此存档。移除世界生成类数据包可能导致存档无法打开，建议先备份。"</string>
+    <string name="online_data">"下载数据包"</string>
+    <string name="data_search">"搜索数据包"</string>
+    <string name="data_elsewhere">"保存到其他位置"</string>
+    <string name="data_unsupported">"当前实例版本不支持数据包。建议选择其他位置保存 ZIP，下载页可选择支持的游戏版本。"</string>
+    <string name="data_filter_hint">"此版本不支持数据包，请选择支持数据包的游戏版本。"</string>
+    <string name="data_mismatch">"筛选版本与当前实例不同，请将 ZIP 保存到其他位置。"</string>
+    <string name="data_export_note">"将保存已校验的 ZIP，不会安装到当前实例。"</string>
+    <string name="data_saved">"数据包已保存"</string>
+    <string name="hub_mod_note">"按游戏版本和加载器筛选，选择安装位置"</string>
+    <string name="hub_pack_note">"按游戏版本筛选，选择安装位置"</string>
+    <string name="hub_data_note">"选择存档后指定安装位置，或另存 ZIP"</string>
+    <string name="default_location">"默认位置"</string>
+    <string name="pack_saved">"资源包已保存，请在游戏内检查材质是否正常加载。"</string>
+    <string name="dep_ignore">"无视风险，继续安装"</string>
+    <string name="key_no_codes" formatted="false">"无键值"</string>
+    <string name="key_ime" formatted="false">"弹出系统输入法"</string>
+    <string name="key_insert" formatted="false">"输入框获焦时发送文本"</string>
+    <string name="key_insert_hint" formatted="false">"输入要发送的文字，最多 256 个字符"</string>
+    <string name="key_focus_needed" formatted="false">"请先点击游戏内的输入框"</string>
+    <string name="key_empty_error" formatted="false">"至少绑定一个键值或一条命令。开启连点需要键值。"</string>
+    <string name="key_dims" formatted="false">"精确宽高"</string>
+    <string name="key_w" formatted="false">"宽"</string>
+    <string name="key_h" formatted="false">"高"</string>
+    <string name="key_dim_error" formatted="false">"请输入 40.0 到 300.0，最多一位小数"</string>
+    <string name="copy_to_menu" formatted="false">"复制到菜单"</string>
+    <string name="copy_to_game" formatted="false">"复制到游戏"</string>
+    <string name="copy_save_hint" formatted="false">"已复制，保存布局后生效"</string>
+    <string name="copy_repeat_off" formatted="false">"菜单不支持连点，副本已关闭连点。保存布局后生效。"</string>
+    <string name="new_key" formatted="false">"新按键"</string>
+    <string name="test_start" formatted="false">"测试"</string>
+    <string name="test_stop" formatted="false">"结束测试"</string>
+    <string name="test_tip" formatted="false">"点击按键查看输出，最多显示五条"</string>
+    <string name="scene_save" formatted="false">"保存当前布局并切换编辑界面？"</string>
+    <string name="editor_options" formatted="false">"按键吸附"</string>
+    <string name="editor_summary" formatted="false">"屏幕边缘吸附、相邻按键吸附与间距"</string>
+    <string name="quick_summary">"执行预设命令，管理自定义命令"</string>
+    <string name="snap_edge" formatted="false">"吸附屏幕边缘"</string>
+    <string name="snap_keys" formatted="false">"吸附相邻按键"</string>
+    <string name="snap_gap" formatted="false">"吸附间距"</string>
+    <string name="menu_fade" formatted="false">"悬浮菜单透明度"</string>
+    <string name="sheet_fade" formatted="false">"按键编辑弹窗透明度"</string>
+    <string name="stick_dead" formatted="false">"摇杆死区"</string>
+    <string name="stick_direct" formatted="false">"落指时立即按方向移动"</string>
+    <string name="stick_track" formatted="false">"摇杆底座跟随手指"</string>
+    <string name="stick_detail" formatted="false">"立即移动按落点相对原摇杆的方向判断。关闭底座跟随后，每次落指定位一次，直到抬手。"</string>
+    <string name="gyro_title" formatted="false">"陀螺仪视角"</string>
+    <string name="gyro_sens" formatted="false">"灵敏度"</string>
+    <string name="gyro_absent" formatted="false">"此设备没有可用的陀螺仪"</string>
+    <string name="gyro_x" formatted="false">"反转水平方向"</string>
+    <string name="gyro_y" formatted="false">"反转垂直方向"</string>
+    <string name="quick_title" formatted="false">"快捷命令"</string>
+    <string name="quick_none" formatted="false">"不绑定"</string>
+    <string name="quick_missing" formatted="false">"命令已删除或此版本不可用"</string>
+    <string name="quick_name" formatted="false">"命令名称"</string>
+    <string name="quick_content" formatted="false">"命令内容"</string>
+    <string name="quick_run" formatted="false">"执行"</string>
+    <string name="quick_add" formatted="false">"新增命令"</string>
+    <string name="quick_edit" formatted="false">"编辑命令"</string>
+    <string name="quick_limit" formatted="false">"命令列表上限 200 条，含预设"</string>
+    <string name="quick_invalid" formatted="false">"请检查名称、命令或目标参数"</string>
+    <string name="quick_failed" formatted="false">"未检测到聊天输入框，已停止发送。请在游戏内重试。"</string>
+    <string name="cmd_day" formatted="false">"清晨"</string>
+    <string name="cmd_noon" formatted="false">"正午"</string>
+    <string name="cmd_night" formatted="false">"夜晚"</string>
+    <string name="cmd_clear" formatted="false">"晴天"</string>
+    <string name="cmd_rain" formatted="false">"下雨"</string>
+    <string name="cmd_thunder" formatted="false">"雷暴"</string>
+    <string name="cmd_survival" formatted="false">"生存模式"</string>
+    <string name="cmd_creative" formatted="false">"创造模式"</string>
+    <string name="cmd_adventure" formatted="false">"冒险模式"</string>
+    <string name="cmd_spectator" formatted="false">"旁观模式"</string>
+    <string name="cmd_structure" formatted="false">"定位结构"</string>
+    <string name="cmd_biome" formatted="false">"定位生物群系"</string>
+    <string name="cmd_tp" formatted="false">"传送"</string>
+    <string name="tp_to" formatted="false">"传送到玩家"</string>
+    <string name="tp_here" formatted="false">"把玩家传送到我身边"</string>
+    <string name="tp_other" formatted="false">"指定传送对象和目的地"</string>
+    <string name="tp_xyz" formatted="false">"传送到坐标"</string>
+    <string name="tp_player" formatted="false">"玩家名或选择器"</string>
+    <string name="tp_position" formatted="false">"X Y Z，用空格分隔"</string>
+    <string name="tp_dest" formatted="false">"目标玩家或 X Y Z"</string>
+    <string name="layout_no_description" formatted="false">"无简介"</string>
+    <string name="layout_description" formatted="false">"方案简介"</string>
+    <string name="layout_details" formatted="false">"名称与简介"</string>
+    <string name="layout_description_rule" formatted="false">"汉字和符号按个计，英文按单词计，空白不计，合计最多 100。"</string>
+    <string name="key_font" formatted="false">"文字大小"</string>
+    <string name="font_xs" formatted="false">"超小"</string>
+    <string name="font_s" formatted="false">"小"</string>
+    <string name="font_m" formatted="false">"中"</string>
+    <string name="font_l" formatted="false">"大"</string>
+    <string name="font_xl" formatted="false">"超大"</string>
+    <string name="key_fit_move" formatted="false">"超出屏幕时会等比缩小，确保整个移动区域都能触及。"</string>
+    <string name="quick_permissions" formatted="false">"部分命令需要作弊权限。请确认当前存档已开启作弊，或你在服务器上有相应权限。"</string>
+    <string name="world_play" formatted="false">"进入存档"</string>
+    <string name="world_play_check" formatted="false">"检查完整性后进入"</string>
+    <string name="world_play_skip" formatted="false">"直接进入"</string>
+    <string name="world_play_conflict" formatted="false">"额外游戏参数指定了其他启动目标，请先移除冲突参数。"</string>
+    <string name="key_copy_here" formatted="false">"在旁边复制"</string>
+    <string name="key_command_add" formatted="false">"添加命令"</string>
+    <string name="key_command_up" formatted="false">"上移"</string>
+    <string name="key_command_down" formatted="false">"下移"</string>
+    <string name="key_scale_hint" formatted="false">"调整按键整体大小会将宽、高缩放比例设为相同值，并同步调整字号。"</string>
+    <string name="quick_leave_input" formatted="false">"依次执行多条命令需要先退出当前输入框，未提交的内容可能丢失。是否继续？"</string>
+    <string name="input_lens">输入框放大镜</string>
+    <string name="input_lens_hint">拖动四角调整窗口大小，顶部滑条调整画面倍率。设置按实例保存，窗口位置和全屏状态仅本次游戏有效。</string>
+    <string name="lens_zoom">画面倍率</string>
+    <string name="lens_overlap">允许遮挡游戏画面和输入框</string>
+    <string name="lens_overlap_hint">开启后，小窗口可自由覆盖输入框。关闭时会避开输入框，放不下时自动全屏，空间恢复后沿用之前的选择。</string>
+    <string name="lens_translucent">半透明显示放大镜背景</string>
+    <string name="lens_normal">默认大小</string>
+    <string name="lens_full">全屏</string>
+    <string name="force_exit">强制退出</string>
+    <string name="force_exit_question">强制退出游戏？</string>
+    <string name="force_exit_hint">未保存的进度可能丢失，正在写入的存档可能损坏。建议优先使用游戏内的保存并退出。</string>
 </resources>

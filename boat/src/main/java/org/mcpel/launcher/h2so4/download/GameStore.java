@@ -170,7 +170,8 @@ public class GameStore {
         }else if(!plan.virtual)throw new IOException(Language.get("msg_missing_supported_logging_configuration"));
         int renderer=jdk==25||jdk==21&&"client-1.21.2.xml".equals(filename)?2:0;
         plan.spec=new VersionSpec(id,index,jdk,data,renderer,jna,sdl,filename,args.contains("--userProperties"),
-            queue,args.contains("--userType"),args.contains("--clientId"),entry.date.compareTo("2016-12-20")<0,entry.type);
+            queue,args.contains("--userType"),args.contains("--clientId"),entry.date.compareTo("2016-12-20")<0,entry.type,
+            args.contains("--quickPlaySingleplayer"));
         return plan;
     }
     public File file(Item item)throws IOException{return child(root,item.name);}

@@ -80,11 +80,16 @@ final class TextFocus {
             Class<?> widget=edit.getSuperclass();
             if(multi)while(widget!=null&&fields(widget,boolean.class).size()<4)widget=widget.getSuperclass();
             List<Field> ints=fields(edit,int.class),bits=fields(edit,boolean.class);
-            if(!multi&&ints.size()>=10&&bits.size()>=5){
+            if(!multi&&ints.size()==6&&bits.size()==2){
+                // Beta 输入框只有焦点和启用两项状态，坐标和宽高仍是最前面的四个整数。
+                x=pick(ints,0,"xPosition");y=pick(ints,1,"yPosition");
+                w=pick(ints,2,"width");h=pick(ints,3,"height");
+                focused=pick(bits,0,"isFocused");enabled=pick(bits,1,"isEnabled");visible=editable=null;
+            }else if(!multi&&ints.size()>=10&&bits.size()>=4){
                 int start=ints.size()==11?0:1;
                 x=pick(ints,start,"xPosition");y=pick(ints,start+1,"yPosition");
                 w=pick(ints,start+2,"width");h=pick(ints,start+3,"height");
-                focused=pick(bits,2,"isFocused");visible=pick(bits,4,"visible");
+                focused=pick(bits,2,"isFocused");visible=bits.size()>4?pick(bits,4,"visible"):null;
                 enabled=pick(bits,3,"isEnabled");editable=null;
             }else{
                 List<Field> rect=fields(widget,int.class),flags=fields(widget,boolean.class);
@@ -97,13 +102,27 @@ final class TextFocus {
             }
         }
         boolean accepts(Object o)throws IllegalAccessException{
-            return focused.getBoolean(o)&&visible.getBoolean(o)&&enabled.getBoolean(o)
+            return focused.getBoolean(o)&&(visible==null||visible.getBoolean(o))&&enabled.getBoolean(o)
                 &&(editable==null||editable.getBoolean(o))&&h.getInt(o)>0&&w.getInt(o)>0;
         }
     }
     // Other obfuscated releases: require both text callbacks and the widget layout.
     private static boolean looksLikeEdit(Class<?> k,String n){
         if(n.indexOf('.')>=0||n.length()>5||k.getSuperclass()==null)return false;
+        // 旧版 GuiTextField 的混淆名不稳定。用编辑回调和完整的几何/状态字段组合判断。
+        int ints=fields(k,int.class).size(),bits=fields(k,boolean.class).size();
+        if(ints==6&&bits==2&&fields(k,String.class).size()==1){
+            for(java.lang.reflect.Constructor<?> c:k.getDeclaredConstructors()){
+                Class<?>[] p=c.getParameterTypes();
+                if(p.length==7&&p[6]==String.class&&p[2]==int.class&&p[3]==int.class&&p[4]==int.class&&p[5]==int.class
+                        &&Crosshair.LegacyEscape.base(p[0]))
+                    for(java.lang.reflect.Method m:k.getDeclaredMethods())if(Crosshair.LegacyEscape.typed(m))return true;
+            }
+        }
+        if(ints==11&&(bits==5||bits==4)&&fields(k,String.class).size()==1){
+            for(java.lang.reflect.Method m:k.getDeclaredMethods())
+                if(m.getReturnType()==boolean.class&&Arrays.equals(m.getParameterTypes(),new Class<?>[]{char.class,int.class}))return true;
+        }
         return !fields(k,java.util.function.Consumer.class).isEmpty()
             &&!fields(k,java.util.function.Predicate.class).isEmpty()
             &&!fields(k,String.class).isEmpty()&&fields(k,int.class).size()>=5

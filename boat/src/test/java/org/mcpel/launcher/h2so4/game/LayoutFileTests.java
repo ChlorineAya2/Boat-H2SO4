@@ -78,6 +78,7 @@ public final class LayoutFileTests {
             screens(root);
             TouchLayouts source=new TouchLayouts(root,"private-id"),target=new TouchLayouts(root,"target");
             TouchLayouts.Plan p=source.game.create();
+            p.keys.bar.width=60;p.keys.bar.x=.271234f;p.keys.bar.y=1;
             String id=p.keys.addCustom(new CustomKey("连招",Arrays.asList(340,65),CustomKey.Mode.DOUBLE));
             p.keys.style(id,new LayoutKeys.Style(125,60,35,0x11ff44));
             p.keys.follow(id,id,true);p.keys.hand=LayoutKeys.Hand.LEFT;
@@ -95,6 +96,33 @@ public final class LayoutFileTests {
             check(target.menu.customCount()==0);
             target.game.create();
             TouchLayouts.Plan copy=target.importAndSave(true,imported);
+            check(copy.keys.bar.width==60);
+            close(copy.keys.bar.x,.271234f);close(copy.keys.bar.y,1);
+            check(copy.keys.bar.scalePercent(false)==85&&copy.keys.bar.scalePercent(true)==95);
+            copy.keys.bar.width=78;copy.keys.bar.scale=72;target.save();
+            LayoutKeys.Bar reopened=target.reread().game.plans.get(copy.id).keys.bar;
+            check(reopened.width==78&&reopened.scalePercent(true)==72);
+            check(read(LayoutFile.export(target,true,copy.id,"Default",false),true).plan.keys.bar.scale==72);
+            check(imported.plan.keys.bar.width==60&&target.menu.current().keys.bar.width==100);
+            JSONObject badBar=new JSONObject(text);
+            badBar.getJSONObject("keys").getJSONObject("@controls").getJSONArray("bar").put(0,0);
+            invalid(bytes(badBar));
+            for(int scale:new int[]{69,121}){
+                badBar=new JSONObject(text);
+                badBar.getJSONObject("keys").getJSONObject("@controls").getJSONArray("bar").put(scale);
+                invalid(bytes(badBar));
+            }
+            JSONObject rapid=new JSONObject(text);
+            JSONObject controls=rapid.getJSONObject("keys").getJSONObject("@controls");
+            controls.getJSONObject("custom").getJSONObject(id).put("mode","REPEAT");
+            CustomKey migrated=read(bytes(rapid),true).plan.keys.custom.get(id);
+            check(migrated.mode==CustomKey.Mode.HOLD&&migrated.repeat);
+            controls.getJSONObject("custom").put(id,new CustomKey("Pri",Arrays.asList(0,401),CustomKey.Mode.DOUBLE,true,5).encode());
+            CustomKey mouse=read(bytes(rapid),true).plan.keys.custom.get(id);
+            check(mouse.repeat&&mouse.mode==CustomKey.Mode.DOUBLE&&mouse.ticks==5&&mouse.codes.equals(Arrays.asList(0,401)));
+            JSONObject menuRepeat=new JSONObject(new String(menu,StandardCharsets.UTF_8));
+            menuRepeat.getJSONObject("keys").getJSONObject("@controls").put("custom",controls.getJSONObject("custom"));
+            try{read(bytes(menuRepeat),false);throw new AssertionError("Menu repeat");}catch(IOException expected){}
             check(copy.nameSuffix.equals("1（1）")&&copy.id!=1&&target.game.active==1);
             check(copy.keys.custom.get(id).mode==CustomKey.Mode.DOUBLE&&copy.keys.follow(id,id));
             check(copy.keys.get(id,id).opacity==60&&!copy.keys.grid(true)&&!copy.keys.visible("drop"));

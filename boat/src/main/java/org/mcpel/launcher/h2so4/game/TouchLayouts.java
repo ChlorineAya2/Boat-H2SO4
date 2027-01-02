@@ -20,6 +20,7 @@ public final class TouchLayouts {
         final int id;
         final String nameSuffix;
         String customName="";
+        String description="";
         final LayoutKeys keys=new LayoutKeys();
         private final Map<String,float[]> points=new LinkedHashMap<>();
         Plan(int id){this(id,"");}
@@ -175,6 +176,7 @@ public final class TouchLayouts {
             boolean automatic=sourceId!=DEFAULT&&source.customName.isEmpty();
             String suffix=automatic?unique(used,"方案",source.nameSuffix):newSuffix(used);
             Plan copy=new Plan(next,suffix);
+            copy.description=source.description;
             if(!automatic)copy.customName=unique(used,"",sourceId==DEFAULT?defaultName:source.customName);
             // Rebuild the mutable control state without sharing any objects with the source.
             try{copy.restore(source.encode());}
@@ -195,6 +197,7 @@ public final class TouchLayouts {
                 JSONObject row=new JSONObject().put("id",p.id).put("keys",p.encode());
                 if(p.id!=DEFAULT)row.put("nameSuffix",p.nameSuffix);
                 if(!p.customName.isEmpty())row.put("customName",p.customName);
+                if(!p.description.isEmpty())row.put("description",p.description);
                 rows.put(row);
             }
             return new JSONObject().put("defaultGrid",defaultGrid).put("floating",floating.encode()).put("active",active).put("next",next).put("plans",rows);
@@ -220,6 +223,10 @@ public final class TouchLayouts {
                 String custom=row.optString("customName","").trim();
                 if(suffix.isEmpty()||custom.isEmpty()&&used.contains(nameKey("方案"+suffix)))suffix=newSuffix(used);
                 Plan p=new Plan(id,suffix);
+                // 老方案没有简介，单条简介损坏也不影响按键及当前方案的恢复。
+                Object raw=row.opt("description");
+                if(raw instanceof String&&PlanDescription.count((String)raw)<=PlanDescription.LIMIT)
+                    p.description=PlanDescription.clean((String)raw);
                 p.restore(row.getJSONObject("keys"));
                 if(!custom.isEmpty())p.customName=unique(used,"",custom);
                 used.add(nameKey(p));

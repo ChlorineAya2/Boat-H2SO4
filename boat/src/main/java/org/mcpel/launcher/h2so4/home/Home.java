@@ -9,9 +9,11 @@ import org.mcpel.launcher.h2so4.account.UserSheet;
 import org.mcpel.launcher.h2so4.app.AppVersion;
 import org.mcpel.launcher.h2so4.app.BoatApp;
 import org.mcpel.launcher.h2so4.app.Language;
+import org.mcpel.launcher.h2so4.LaunchHost;
 import org.mcpel.launcher.h2so4.content.ContentImport;
 import org.mcpel.launcher.h2so4.content.ContentPage;
 import org.mcpel.launcher.h2so4.content.OnlinePage;
+import org.mcpel.launcher.h2so4.content.InstanceWarnings;
 import org.mcpel.launcher.h2so4.download.MusicRepair;
 import org.mcpel.launcher.h2so4.game.Menu;
 import org.mcpel.launcher.h2so4.game.LayoutPage;
@@ -73,7 +75,7 @@ public class Home extends Activity {
         bubble.setTextColor(ON_ACC);bubble.setGravity(Gravity.CENTER);pad(bubble,24,14,24,14);
         bubble.setBackground(ripple(ACC,23));
         PopupWindow pop=new PopupWindow(bubble,-2,-2,true);
-        pop.setBackgroundDrawable(bg(0,24));pop.setOutsideTouchable(true);pop.setElevation(u(8));
+        pop.setBackgroundDrawable(bg(0,24));org.mcpel.launcher.h2so4.app.BoatDialogs.keepOpen(pop);pop.setElevation(u(8));
         pop.setAnimationStyle(android.R.style.Animation_Dialog);
         bubble.setOnClickListener(v->{
             pop.dismiss();
@@ -98,6 +100,8 @@ public class Home extends Activity {
     FrameLayout avatar;
     TextView folderCaption;
     boolean hidden,lightStatus;
+    boolean tablet,landscape,wide;
+    int sheetWidth,sideSpace;
     int inset;
     void statusIcons(boolean light){
         int flags=View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
@@ -127,7 +131,55 @@ public class Home extends Activity {
             }).start();
         }
     }
-    TextView mode,number,details,cache,action,quick;
+    TextView mode,number,details,cache,action,quick,javaChoice,rendererChoice;
+    Glyph warning;
+    AlertDialog warningDialog;
+    Glyph warningIcon(){
+        Glyph icon=new Glyph(this,"warning",ACC,29);
+        icon.setBackground(ripple(0,24));icon.setVisibility(View.GONE);
+        return icon;
+    }
+    final java.util.concurrent.ExecutorService warningWorker=java.util.concurrent.Executors.newSingleThreadExecutor();
+    java.util.concurrent.Future<?> warningTask;
+    int warningGeneration;
+    void refreshWarnings(Profiles.Profile instance){
+        int generation=++warningGeneration;
+        if(warningTask!=null)warningTask.cancel(true);
+        if(warningDialog!=null)warningDialog.dismiss();
+        warning.setVisibility(View.GONE);
+        launchSheet.foldedWarning.setVisibility(View.GONE);
+        if(instance==null||isDestroyed()||isFinishing())return;
+        String player=playerId();
+        // 只扫描当前玩家的当前实例。切换实例后，旧任务不能再向首页写入提示。
+        warningTask=warningWorker.submit(()->{
+            InstanceWarnings result;
+            try{result=InstanceWarnings.collect(Profiles.gameDir(getFilesDir(),player,instance),instance);}
+            catch(IOException failure){return;}
+            runOnUiThread(()->{
+                if(generation!=warningGeneration||isDestroyed()||isFinishing()||!instance.key.equals(selected)
+                    ||!player.equals(playerId())||result.messages.isEmpty())return;
+                for(Glyph icon:new Glyph[]{warning,launchSheet.foldedWarning}){
+                    // 多种提醒共用弹窗，仅检测到优化模组时使用黑边黄底警告。
+                    icon.icon=result.hasOptimizationMods?"optimizationWarning":"warning";
+                    icon.invalidate();
+                    press(icon,Language.get("instance_warnings"),()->showWarnings(result.messages));
+                    icon.setVisibility(View.VISIBLE);
+                }
+            });
+        });
+    }
+    void showWarnings(java.util.List<String> messages){
+        if(instances.busy())return;
+        LinearLayout rows=box(null,false,-1,-2);pad(rows,24,12,24,12);
+        for(String message:messages){
+            if(rows.getChildCount()>0)instances.divide(rows);
+            pad(text(rows,message,15,26,FG,false),0,6,0,6);
+        }
+        warningDialog=instances.show(instances.dialog(Language.get("instance_warnings"))
+            .setView(org.mcpel.launcher.h2so4.app.DialogScroll.wrap(rows))
+            .setPositiveButton(Language.get("msg_ok"),null));
+        warningDialog.setOnDismissListener(d->{if(warningDialog==d)warningDialog=null;});
+    }
     LinearLayout versionSelector;
     float unit;
     public int u(float d){return Math.round(unit*d);}
@@ -139,9 +191,9 @@ public class Home extends Activity {
     public GradientDrawable bg(int color,int radius){
         GradientDrawable b=new GradientDrawable();b.setColor(color);b.setCornerRadius(u(radius));return b;
     }
-    GradientDrawable rounded(boolean drawer){
+    GradientDrawable bottomSheetBackground(){
         GradientDrawable b=bg(BG,0);float v=u(32);
-        b.setCornerRadii(drawer?new float[]{0,0,v,v,v,v,0,0}:new float[]{v,v,v,v,0,0,0,0});return b;
+        b.setCornerRadii(new float[]{v,v,v,v,0,0,0,0});return b;
     }
     public RippleDrawable ripple(int color,int radius){
         return new RippleDrawable(ColorStateList.valueOf(dark?0x30ffffff:0x20003124),bg(color,radius),bg(Color.WHITE,radius));
@@ -172,6 +224,14 @@ public class Home extends Activity {
         if(panel==null||panel.closed)panel=new AccountPanel(this,after);
     }
     public void persist(){prefs.edit().putString("instance",selected).apply();}
+    private TextView runtimeChoice(LinearLayout row,boolean javaPicker){
+        TextView label=text(row,"",13,48,ACC,true);
+        weight(label);label.setGravity(Gravity.CENTER);label.setMaxLines(2);
+        label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        pad(label,3,2,3,2);label.setBackground(ripple(0,14));
+        label.setFocusable(true);label.setOnClickListener(v->instances.homePicker(javaPicker));
+        return label;
+    }
     public void refresh(){
         if(users.online&&AccountProvider.active==null&&!vault.has())users.online=false;
         AuthFlow.Result login=users.online?AccountProvider.current():null;
@@ -179,10 +239,14 @@ public class Home extends Activity {
         mode.setText(!users.online?Language.get("msg_offline"):login!=null?Language.get("msg_signed_in"):vault.has()?Language.get("msg_saved_account"):Language.get("msg_expired"));
         VersionSpec spec=instances.configs.get(selected);
         Profiles.Profile current=instances.profile(selected);
+        refreshWarnings(spec==null?null:current);
         java.util.List<Loaders.Choice> parts=current==null?java.util.Collections.emptyList():instances.visibleParts(current);
         instanceIcon.setImageResource(instances.views.badge(InstanceViews.badgeName(spec,parts)));
-        folderCaption.setText(selected==null?"":instances.folder(selected));
+        folderCaption.setText(selected==null?Language.get("no_game_version"):instances.folder(selected));
         quick.setVisibility(spec==null?View.GONE:launchSheet.fraction>=.999f?View.INVISIBLE:View.VISIBLE);
+        details.setVisibility(spec==null?View.VISIBLE:View.GONE);
+        javaChoice.setVisibility(spec==null?View.GONE:View.VISIBLE);
+        rendererChoice.setVisibility(spec==null?View.GONE:View.VISIBLE);
         if(spec==null){
             boolean empty=selected==null;
             versionTitle.setText(empty?Language.get("msg_select_version"):Language.get("msg_repair_needed"));number.setText(empty?Language.get("msg_add_instance"):instances.folder(selected));
@@ -200,7 +264,10 @@ public class Home extends Activity {
         String description=Loaders.label(current.base,parts);
         versionTitle.setText(description+(current.parts.isEmpty()?Language.get("msg_vanilla"):""));
         versionSelector.setContentDescription(Language.get("msg_select_game_version_current")+current.folder+Language.get("msg_separator_165")+description);
-        details.setText(runtime.description());
+        javaChoice.setText(runtime.label(true)+" ▾");
+        rendererChoice.setText(runtime.label(false)+(spec.sdl?"":" ▾"));
+        rendererChoice.setEnabled(!spec.sdl);
+        rendererChoice.setTextColor(spec.sdl?MUTED:ACC);
         cache.setText(local?Language.get("msg_installed"):Language.get("msg_repair_needed"));
         action.setText(!ok?Language.get("msg_check_runtime_settings"):expired?Language.get("msg_sign_in_again"):resume?Language.get("msg_refresh_and_play"):Language.get("msg_play"));
         start.setContentDescription(action.getText()+" "+instances.folder(selected)+Language.get("msg_separator_165")+mode.getText()+Language.get("msg_verify_files_before_launch"));
@@ -210,29 +277,46 @@ public class Home extends Activity {
             final boolean skip=v==quick;
             if(users.online&&AccountProvider.current()==null&&vault.has()){
                 String index=selected;
-                accounts(()->{if(AccountProvider.current()!=null)launch(index,j,r,skip);});return;
+                accounts(()->{if(AccountProvider.current()!=null)launch(index,j,skip);});return;
             }
             if(users.online&&(expired||login!=AccountProvider.current())){accounts(null);return;}
-            launch(selected,j,r,skip);
+            launch(selected,j,skip);
         };
         start.setOnClickListener(launchClick);quick.setOnClickListener(launchClick);
     }
-    // 两个启动按钮都从这里进入。快速启动只跳过游戏文件扫描，布局、模组提示和运行组件检查仍然有效。
-    void launch(String i,int java,int render,boolean skip){
-        if(!layouts.check(i,()->launch(i,java,render,skip)))return;
-        Runnable run=()->instances.checkMods(i,()->depot.before(i,java,render,()->startGame(i,java,render,skip)));
+    public void launchWorld(String id,String player,String folder,boolean skip){
+        VersionSpec spec=instances.configs.get(id);
+        if(spec==null||!spec.quickPlay||!playerId().equals(player)){instances.toast(Language.get("world_invalid"));return;}
+        if(users.online&&AccountProvider.current()==null){accounts(null);return;}
+        InstanceRuntime runtime=instances.runtime(id);
+        if(!spec.supports(runtime.java,runtime.renderer)){instances.detail(id);return;}
+        launch(id,runtime.java,skip,new String[]{player,folder});
+    }
+    // 直进存档只对本次启动生效。沿用普通启动的检查，不切换首页实例，不修改实例参数。
+    void launch(String i,int java,boolean skip){
+        launch(i,java,skip,null);
+    }
+    void launch(String i,int java,boolean skip,String[] world){
+        if(!layouts.check(i,()->launch(i,java,skip,world)))return;
+        Runnable run=()->instances.checkMods(i,sodium->{
+            int actual=instances.runtime(i).renderer;
+            depot.before(i,java,actual,()->startGame(i,java,actual,skip,sodium,world));
+        });
         if(skip)run.run();else instances.inspect(i,run);
     }
-    void startGame(String i,int java,int render,boolean skip){
+    void startGame(String i,int java,int render,boolean skip,boolean sodium,String[] world){
         // Downloads can outlast the original layout check.
         // 下载和弹窗可能让启动流程暂停很久，交给游戏进程前再确认两套布局仍可用。
-        if(!layouts.check(i,()->startGame(i,java,render,skip)))return;
+        if(!layouts.check(i,()->startGame(i,java,render,skip,sodium,world)))return;
+        if(world!=null&&!playerId().equals(world[0])){instances.toast(Language.get("world_invalid"));return;}
         persist();
         // 历史字段 version 传的是实例 ID。游戏进程会用它重新读取实例，不能直接填 Minecraft 版本号。
         Intent game=new Intent(this,Menu.class).putExtra("version",i).putExtra("java",java)
             .putExtra("r",render).putExtra("skipGameCheck",skip)
+            .putExtra("sodiumEnabled",sodium)
             .putExtra(MemorySettings.EXTRA,MemorySettings.forLaunch(prefs))
             .putExtra(DisplaySettings.SCALE,DisplaySettings.percent(this));
+        if(world!=null)game.putExtra("quickWorld",world[1]);
         android.util.Log.i("Boat_H2SO4Launch",skip?"Direct launch":"Launch after preflight");
         AuthFlow.Result current=AccountProvider.current();
         if(!users.online)game.putExtra("localName",users.name()).putExtra("localId",users.selected);
@@ -242,8 +326,52 @@ public class Home extends Activity {
         Reports.beginGame(new File(getFilesDir(),"players/"+playerId()+"/"+instances.folder(i)));
         startActivityForResult(game,81);
     }
+    void configure(Configuration config){
+        tablet=LaunchHost.orientLauncher(this,config);
+        landscape=config.orientation==Configuration.ORIENTATION_LANDSCAPE;
+    }
+    @Override public void onConfigurationChanged(Configuration config){
+        super.onConfigurationChanged(config);
+        configure(config);
+        // 旋转只重新测量已有视图，保留下载任务、列表滚动位置和弹窗中的输入。
+        if(root!=null){root.requestLayout();root.requestApplyInsets();}
+    }
+    private void measureWindow(int width,int height){
+        if(launchSheet==null)return;
+        boolean large=tablet&&width>=u(600);
+        wide=large&&landscape;
+        sideSpace=wide?Math.min(u(96),width/(width<u(760)?28:16)):0;
+        sheetWidth=wide?Math.min(u(480),Math.max(u(width<u(760)?322:364),Math.round(width*.40f))):
+            large?Math.min(u(510),width-u(64)):width;
+        FrameLayout.LayoutParams lp=(FrameLayout.LayoutParams)launchSheet.getLayoutParams();
+        lp.width=sheetWidth;
+        lp.gravity=wide?Gravity.RIGHT|Gravity.CENTER_VERTICAL:Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL;
+        lp.rightMargin=sideSpace;
+        lp.bottomMargin=large&&!wide?u(28):0;
+        int margin=large?u(24):0;
+        top.setPadding(margin+u(8),0,margin+u(12),0);
+        if(modal!=null)sizePanel((FrameLayout.LayoutParams)modal.getLayoutParams(),width,height);
+    }
+    private void sizePanel(FrameLayout.LayoutParams lp,int width,int height){
+        boolean side=sheet==1,detail=isDetail(sheet);
+        boolean centered=tablet&&!side&&width>=u(600);
+        int available=Math.max(1,height-inset);
+        lp.width=side?Math.min(u(360),Math.max(1,width-u(56))):
+            centered?Math.min(u(detail?720:640),width-u(64)):Math.min(u(580),width);
+        lp.height=side?-1:centered?Math.min(u(detail?860:sheet==2?620:720),Math.max(1,available-Math.min(u(56),available/10))):
+            detail?-1:Math.min(available,Math.min((int)(height*.89f),u(sheet==2?620:680)));
+        lp.gravity=side?Gravity.START:centered?Gravity.CENTER:Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL;
+        if(!side&&!Boolean.valueOf(centered).equals(modal.getTag())){
+            modal.setTag(centered);
+            if(centered)modal.setBackground(bg(BG,28));
+            else if(detail)modal.setBackgroundColor(BG);
+            else modal.setBackground(bottomSheetBackground());
+            modal.setClipToOutline(centered);
+        }
+    }
     public void onCreate(Bundle saved){
         palette();super.onCreate(saved);BoatApp.visible=this;Language.init(this);
+        configure(getResources().getConfiguration());
         if(saved!=null)loaderExport.restore(saved);
         unit=getResources().getDisplayMetrics().density;
         vault=new SessionVault(this);prefs=getSharedPreferences("home",0);
@@ -262,7 +390,12 @@ public class Home extends Activity {
         getWindow().setStatusBarColor(Color.TRANSPARENT);getWindow().setNavigationBarColor(BG);
         if(Build.VERSION.SDK_INT>=29)getWindow().setStatusBarContrastEnforced(false);
         statusIcons(!dark);
-        root=new FrameLayout(this);root.setBackgroundColor(sky);setContentView(root);
+        root=new FrameLayout(this){
+            @Override protected void onMeasure(int w,int h){
+                measureWindow(MeasureSpec.getSize(w),MeasureSpec.getSize(h));
+                super.onMeasure(w,h);
+            }
+        };root.setBackgroundColor(sky);setContentView(root);
         wall=new Wallpaper(this);art=new SkyView(this);root.addView(art,-1,-1);
         page=box(null,false,-1,-1);root.addView(page,-1,-1);
         root.setOnApplyWindowInsetsListener((v,in)->{
@@ -305,10 +438,12 @@ public class Home extends Activity {
                 cache=text(row,"",12,24,MUTED,false);
         cache.setLayoutParams(new LinearLayout.LayoutParams(-2,-2));gap(row,6,0);
         glyph(row,"down",MUTED,24);press(row,Language.get("msg_select_version"),this::versions);
-        LinearLayout meta=box(body,true,-1,-2);pad(meta,6,10,6,17);
-        details=text(meta,"",13,21,MUTED,false);
-        int buttonWidth=Math.min(510,getResources().getConfiguration().screenWidthDp)-44;
-        start=box(deck,false,buttonWidth,62);start.setGravity(Gravity.CENTER);start.setBackground(ripple(ACC,40));start.setFocusable(true);
+        LinearLayout meta=box(body,true,-1,-2);pad(meta,6,0,0,0);
+        details=text(meta,"",13,21,MUTED,false);weight(details);pad(details,0,10,0,17);
+        javaChoice=runtimeChoice(meta,true);
+        rendererChoice=runtimeChoice(meta,false);
+        warning=warningIcon();meta.addView(warning,u(48),u(48));
+        start=box(deck,false,-1,62);start.setGravity(Gravity.CENTER);start.setBackground(ripple(ACC,40));start.setFocusable(true);
         pad(start,16,0,16,0);
         playTitle=box(start,true,-2,-2);
         glyph(playTitle,"play",ON_ACC,24);gap(playTitle,8,0);
@@ -318,8 +453,11 @@ public class Home extends Activity {
         folderCaption=text(start,"",12,18,ON_ACC,false);folderCaption.setGravity(Gravity.CENTER);
         folderCaption.setSingleLine();folderCaption.setEllipsize(android.text.TextUtils.TruncateAt.END);
         quick=text(deck,Language.get("msg_play_without_checking_files"),14,48,MUTED,true);
-        quick.setLayoutParams(new LinearLayout.LayoutParams(u(buttonWidth),-2));
-        gap(deck,0,4);
+        for(View button:new View[]{start,quick}){
+            LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)button.getLayoutParams();
+            lp.leftMargin=lp.rightMargin=u(22);
+        }
+        gap(deck,0,tablet?16:4);
         quick.setGravity(Gravity.CENTER);quick.setBackground(ripple(0,24));quick.setFocusable(true);
         quick.setTooltipText(Language.get("msg_skip_game_file_checks_once"));
         setResult(RESULT_OK);refresh();
@@ -377,23 +515,35 @@ public class Home extends Activity {
             overlay.addView(fadeTarget,-1,-1);
         }
         fadeTarget.setBackgroundColor(0x66000000);
-        overlay.setOnClickListener(v->close());
+        overlay.setClickable(true);
         overlay.setPadding(0,inset,0,0);
-        if(!replacing){getWindow().setStatusBarColor(BG);statusIcons(!dark);}
-        modal=box(null,false,-1,-2);modal.setClickable(true);modal.setBackground(rounded(side));
-        int width=getResources().getDisplayMetrics().widthPixels;
+        if(!replacing){getWindow().setStatusBarColor(tablet?0x66000000:BG);statusIcons(!tablet&&!dark);}
+        modal=box(null,false,-1,-2);modal.setClickable(true);
+        if(side)modal.setBackgroundColor(BG);
+        int width=root.getWidth()>0?root.getWidth():getResources().getDisplayMetrics().widthPixels;
         int height=root.getHeight();
         if(height==0)height=getResources().getDisplayMetrics().heightPixels;
         boolean detail=isDetail(which);
         fadeTarget.setAlpha(0f);fadeTarget.animate().alpha(1f).setDuration(190).start();
-        int mh=(side||detail||which==5)?-1:Math.min((int)(height*.89f),u(which==2?620:680));
-        int mw=side?Math.min(u(360),width-u(56)):Math.min(u(580),width);
-        overlay.addView(modal,new FrameLayout.LayoutParams(mw,mh,side?Gravity.START:Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));
+        FrameLayout.LayoutParams bounds=new FrameLayout.LayoutParams(-1,-1);
+        sizePanel(bounds,width,height);
+        int mw=bounds.width,mh=bounds.height;
+        overlay.addView(modal,bounds);
         if(side)modal.setTranslationX(-mw);else if(detail)modal.setTranslationX(mw*.35f);else modal.setTranslationY(mh<0?height:mh);
         modal.animate().translationX(0).translationY(0).setDuration(295).setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(this,android.R.interpolator.linear_out_slow_in)).start();
-        if(detail||which==5)modal.setBackgroundColor(BG);
         if(!side&&!detail&&which!=5){
             LinearLayout grip=box(modal,true,-1,24);grip.setGravity(Gravity.CENTER);
+            press(grip,Language.get("msg_close"),this::close);
+            grip.setOnTouchListener(new View.OnTouchListener(){
+                float start;
+                public boolean onTouch(View v,MotionEvent e){
+                    if(e.getActionMasked()==MotionEvent.ACTION_DOWN)start=e.getRawY();
+                    if(e.getActionMasked()==MotionEvent.ACTION_UP&&e.getRawY()-start>u(24)){
+                        v.performClick();return true;
+                    }
+                    return false;
+                }
+            });
             View handle=new View(this);handle.setBackground(bg(MUTED,3));handle.setAlpha(.55f);grip.addView(handle,u(34),u(4));
         }
         LinearLayout header=box(modal,true,-1,-2);pad(header,24,side?12:0,8,8);
@@ -451,12 +601,12 @@ public class Home extends Activity {
         LinearLayout list=open(1,"Boat_H2SO4");
         nav(list,"home",Language.get("msg_home"),this::close);
         nav(list,"user",Language.get("msg_accounts"),()->{close();new UserSheet(this);});
-        nav(list,"folder",Language.get("msg_instances"),Language.get("instances_nav_hint"),instances::manage);
+        nav(list,"folder",Language.get("msg_instances"),selected==null?Language.get("no_game_version"):instances.folder(selected),instances::manage);
         nav(list,"settings",Language.get("msg_launcher_settings"),this::settings);
         gap(list,0,8);box(list,false,-1,1).setBackgroundColor(CARD);gap(list,0,8);
         nav(list,"layers",Language.get("resource_hub"),Language.get("resource_nav_hint"),()->{close();OnlinePage.resources(this);});
         gap(list,0,8);box(list,false,-1,1).setBackgroundColor(CARD);gap(list,0,8);
-        nav(list,"game",Language.get("msg_touch_controls"),Language.get("touch_hint"),layouts::instances);
+        nav(list,"game",Language.get("msg_touch_controls"),layouts::instances);
 
         TextView foot=text(modal,AppVersion.label(),13,54,MUTED,false);pad(foot,28,0,0,4);
     }
@@ -567,6 +717,7 @@ public class Home extends Activity {
         if(logs!=null)root.post(logs::notifyCrash);
     }
     protected void onDestroy(){
+        warningGeneration++;warningWorker.shutdownNow();
         if(onlinePage!=null)onlinePage.close();
         if(contentPage!=null)contentPage.close();
         if(wall!=null)wall.clear();

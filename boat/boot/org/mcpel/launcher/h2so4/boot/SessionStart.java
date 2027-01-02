@@ -2,7 +2,22 @@ package org.mcpel.launcher.h2so4.boot;
 import java.io.*;
 import java.lang.reflect.*;
 public final class SessionStart {
+    // 原生 EGL 桥在 GLFW 初始化时仍会读取 POJAV_RENDERER，不能 unsetenv。
+    // 只在启用钠的兼容模式下，避免游戏 JVM 将这项桥接配置误判为启动器身份。
+    static void isolateNativeRenderer(){
+        if(!Boolean.getBoolean("org.mcpel.launcher.h2so4.boot.nativeRenderer"))return;
+        try{
+            java.util.Map<String,String> env=System.getenv();
+            if(!env.containsKey("POJAV_RENDERER"))return;
+            Field backing=env.getClass().getDeclaredField("m");
+            backing.setAccessible(true);
+            ((java.util.Map<?,?>)backing.get(env)).remove("POJAV_RENDERER");
+        }catch(ReflectiveOperationException|RuntimeException ex){
+            System.err.println("Boat: native renderer isolation unavailable: "+ex);
+        }
+    }
     public static void main(String[] args)throws Exception{
+        isolateNativeRenderer();
         // 这段代码运行在游戏 JVM 内，与安卓端 Menu.start 配对。只替换约定位置的 via-pipe，避免误改玩家参数。
         String fd=System.getProperty("org.mcpel.launcher.h2so4.boot.fd");
         if(fd==null||!fd.matches("[0-9]+"))throw new IOException("Missing session channel");

@@ -33,6 +33,15 @@ public final class ActivePack {
             values.add(key.equals("cp")?child(root,s).toString():s);
         }
     }
+    // 1.20.1 的安卓桥使用 LWJGL 3.3.3-snapshot。沿用 FCL 的 Sodium 兼容参数，
+    // 仅处理已确认的版本组合，保留玩家显式设置，不替换桥接库或修改模组 JAR。
+    public static boolean sodiumCompatibility(List<String> args,String base,boolean enabled){
+        if(!enabled||!"1.20.1".equals(base))return false;
+        String key="-Dsodium.checks.issue2561";
+        for(String arg:args)if(arg.equals(key)||arg.startsWith(key+"="))return false;
+        args.add(key+"=false");
+        return true;
+    }
     public void verify()throws Exception{
         for(String key:new String[]{"hashes","mods"}){
             JSONObject a=json.optJSONObject(key);if(a==null)continue;

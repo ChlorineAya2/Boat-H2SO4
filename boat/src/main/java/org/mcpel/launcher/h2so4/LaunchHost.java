@@ -6,13 +6,27 @@ import org.mcpel.launcher.h2so4.report.Reports;
 
 import android.app.*;
 import android.content.*;
+import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.os.*;
 /** Owns the task independently of the launcher UI and the native game JVM. */
 public final class LaunchHost extends Activity {
+    // 只对宿主和首页应用平板旋转策略。游戏和按键编辑器仍由清单独立锁定横屏。
+    public static boolean orientLauncher(Activity activity,Configuration config){
+        boolean tablet=config.smallestScreenWidthDp>=600;
+        int target=tablet?ActivityInfo.SCREEN_ORIENTATION_FULL_USER:ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+        if(activity.getRequestedOrientation()!=target)activity.setRequestedOrientation(target);
+        return tablet;
+    }
+    @Override public void onConfigurationChanged(Configuration config){
+        super.onConfigurationChanged(config);
+        orientLauncher(this,config);
+    }
     long last;
     protected void onCreate(Bundle saved){
         super.onCreate(saved);
         if(!isTaskRoot()&&Intent.ACTION_MAIN.equals(getIntent().getAction())){finish();return;}
+        orientLauncher(this,getResources().getConfiguration());
         if(saved==null)open();
     }
     void open(){startActivityForResult(new Intent(this,Home.class),1);overridePendingTransition(0,0);}

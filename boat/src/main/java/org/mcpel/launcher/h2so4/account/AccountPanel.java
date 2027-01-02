@@ -52,6 +52,7 @@ public final class AccountPanel {
         this.after=after;vault=parent.vault;
         ui=parent;prefs=ui.getSharedPreferences("account-config",0);
         dialog=new Dialog(ui,ui.dark?android.R.style.Theme_Material_Dialog_NoActionBar:android.R.style.Theme_Material_Light_Dialog_NoActionBar);
+        dialog.setCanceledOnTouchOutside(false);
         Window w=dialog.getWindow();w.setBackgroundDrawable(ui.bg(ui.BG,28));
         w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         ScrollView scroll=new ScrollView(ui);
@@ -61,7 +62,7 @@ public final class AccountPanel {
         dialog.setOnDismissListener(d->{closed=true;cancel();ui.refresh();});
         if(AccountProvider.current()!=null||vault.has())profile();else setup("");
         dialog.show();w.setLayout(Math.min(ui.u(480),ui.getResources().getDisplayMetrics().widthPixels-ui.u(32)),-2);
-        
+
         if(after!=null&&vault.has())begin("",true);
     }
     void cancel(){

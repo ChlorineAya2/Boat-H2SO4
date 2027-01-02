@@ -42,21 +42,22 @@ final class ControlLayout {
     final class Button {
         final String id,action;
         final LayoutKeys.Style style;
-        final float x,y,r,edge;
+        final float x,y,r,edge,w,h,edgeX,edgeY,base;
         Button(String id,String action,float x,float y,float base){
             this.id=id;this.action=action;
             style=plan.keys.get(id,action);
-            r=base*style.scale();
-            edge=r+(square(action)?3:2);
+            this.base=base;
+            w=base*style.sx();h=base*style.sy();r=Math.min(w,h);
+            edgeX=w+(square(action)?3:2);edgeY=h+(square(action)?3:2);edge=Math.max(edgeX,edgeY);
             float normalX=x<0?width+x:x;
-            this.x=plan.x(id,bound(normalX,width,edge),width,edge,left);
-            this.y=plan.axis(id,1,bound(y,600,edge),600,edge);
+            this.x=plan.x(id,bound(normalX,width,edgeX),width,edgeX,left);
+            this.y=plan.axis(id,1,bound(y,600,edgeY),600,edgeY);
         }
         boolean contains(float px,float py){
             float a=Math.abs(px-x),b=Math.abs(py-y),corner=r*style.round/100f;
             float pad=square(action)?3:Math.min(6,r*.2f);
-            if(square(action)&&style.round==34)return Math.max(a,b)<=r+pad;
-            return Math.hypot(Math.max(0,a-r+corner),Math.max(0,b-r+corner))<=corner+pad;
+            if(square(action)&&style.round==34)return a<=w+pad&&b<=h+pad;
+            return Math.hypot(Math.max(0,a-w+corner),Math.max(0,b-h+corner))<=corner+pad;
         }
     }
     private void button(String action,float x,float y,float r){
@@ -73,10 +74,13 @@ final class ControlLayout {
                   boolean playing,boolean left,boolean grid,boolean swap,boolean showSlots,boolean offhand){
         this.plan=plan;this.width=width;this.left=left;this.grid=grid;
         hasMove=playing&&plan.keys.visible(MOVE);
-        moveScale=plan.keys.get(MOVE,MOVE).scale();
+        // 大倍率下仍保证整个移动区可触及，不对十字键或摇杆单独拉伸某个轴。
+        moveScale=Math.min(plan.keys.get(MOVE,MOVE).scale(),Math.min(width,600)/(2*(grid?GRID_EDGE:130)));
         moveEdge=(grid?GRID_EDGE:130)*moveScale;
         moveX=plan.x(MOVE,bound(grid?GRID_X:138,width,moveEdge),width,moveEdge,left);
-        moveY=plan.axis(MOVE,1,bound(grid?GRID_Y:425,600,moveEdge),600,moveEdge);
+        // 较窄的横屏给物品栏两侧的默认按钮留出底部空间。只按屏幕比例取初值，手动坐标仍优先。
+        float gridY=width<=1200?Math.min(GRID_Y,565-radius("drop")-GRID_EDGE-6):GRID_Y;
+        moveY=plan.axis(MOVE,1,bound(grid?gridY:425,600,moveEdge),600,moveEdge);
         handleX=handle.axis(SETTINGS,0,width-51,width,30);
         handleY=handle.axis(SETTINGS,1,139,600,30);
         for(int i=0;i<LEFT_ROW.length;i++){
@@ -99,11 +103,11 @@ final class ControlLayout {
                     button(id,width/2,300,radius(id));
                     continue;
                 }
-                float r=radius(id)*plan.keys.get(id,id).scale();
+                float r=radius(id)*plan.keys.get(id,id).sx();
                 button(id,mirror(hotbar.side(width,"inventory".equals(id),offhand,r,left)),y,radius(id));
             }
             if(!grid){
-                float x=hasMove&&!plan.moved(MOVE)?stickSneakX(moveScale,plan.keys.get("sneak","sneak").scale()):286;
+                float x=hasMove&&!plan.moved(MOVE)?stickSneakX(moveScale,plan.keys.get("sneak","sneak").sx()):286;
                 button("sneak",x,485,KEY_RADIUS);
             }
             button("attack",-ACTION_X-STEP,ACTION_Y,KEY_RADIUS);
@@ -120,19 +124,46 @@ final class ControlLayout {
     }
 
     // 按绘制轮廓判断重叠，不计入方便手指点击而额外扩大的热区。十字键和摇杆按整体计算。
-    Set<String> conflicts(){
+    List<ControlBounds> bounds(){
         List<ControlBounds> bounds=new ArrayList<>();
         bounds.add(new ControlBounds(SETTINGS,handleX,handleY,30,18));
         if(hasMove){
             float r=grid?moveEdge:104*moveScale;
             bounds.add(new ControlBounds(MOVE,moveX,moveY,r,grid?0:r*plan.keys.get(MOVE,MOVE).round/100f));
         }
-        for(Button b:buttons)bounds.add(new ControlBounds(b.id,b.x,b.y,b.r,b.r*b.style.round/100f));
+        for(Button b:buttons)bounds.add(new ControlBounds(b.id,b.x,b.y,b.w,b.h,b.r*b.style.round/100f));
+        return bounds;
+    }
+    Set<String> conflicts(){
+        List<ControlBounds> bounds=bounds();
         Set<String> ids=new LinkedHashSet<>();
         for(int i=0;i<bounds.size();i++)for(int j=0;j<i;j++){
             ControlBounds a=bounds.get(i),b=bounds.get(j);
             if(a.overlaps(b)){ids.add(b.id);ids.add(a.id);}
         }
         return ids;
+    }
+    // 吸附看可见边界，间距从 dp 换成布局单位后再计算。两个轴分别选最近候选。
+    float[] snap(String id,float x,float y,boolean edges,boolean adjacent,float gap,float near){
+        List<ControlBounds> items=bounds();
+        ControlBounds key=null;
+        for(ControlBounds b:items)if(b.id.equals(id))key=b;
+        if(key==null)return new float[]{x,y};
+        float ax=x,ay=y,dx=near,dy=near;
+        if(edges){
+            for(float v:new float[]{key.w+gap,width-key.w-gap})
+                if(Math.abs(v-x)<dx){dx=Math.abs(v-x);ax=v;}
+            for(float v:new float[]{key.h+gap,600-key.h-gap})
+                if(Math.abs(v-y)<dy){dy=Math.abs(v-y);ay=v;}
+        }
+        if(adjacent)for(ControlBounds b:items){
+            if(b==key||Math.abs(x-b.x)>key.w+b.w+gap+near||Math.abs(y-b.y)>key.h+b.h+gap+near)continue;
+            float sx=b.w+key.w+gap,sy=b.h+key.h+gap;
+            for(float v:new float[]{b.x-sx,b.x+sx,b.x})
+                if(Math.abs(v-x)<dx){dx=Math.abs(v-x);ax=v;}
+            for(float v:new float[]{b.y-sy,b.y+sy,b.y})
+                if(Math.abs(v-y)<dy){dy=Math.abs(v-y);ay=v;}
+        }
+        return new float[]{ax,ay};
     }
 }

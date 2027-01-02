@@ -15,7 +15,7 @@ public final class RuntimeTests {
     static void defaults(InstanceRuntime rt){
         expect(rt.java==rt.spec.java&&rt.renderer==rt.spec.renderer);
         expect(!rt.customJava&&!rt.customRenderer);
-        expect(rt.description().contains("（默认）")&&!rt.description().contains("修改过"));
+        expect(rt.description().contains("（推荐）")&&!rt.description().contains("修改过"));
     }
     public static void main(String[] args){
         DB db=new DB();
@@ -45,7 +45,7 @@ public final class RuntimeTests {
         expect(read(restart,first).description().equals("Java 21（修改过） · LTW（修改过）"));
         expect(read(restart,second).description().equals("Java 25（修改过） · MobileGlues（修改过）"));
         read(restart,first).choose(restart,17,1);
-        expect(read(restart,first).description().equals("Java 17（默认） · LTW（修改过）"));
+        expect(read(restart,first).description().equals("Java 17（推荐） · LTW（修改过）"));
         read(restart,first).choose(restart,17,0);
         defaults(read(restart,first));expect(restart.saved.size()==1);
         expect(read(restart,second).renderer==2);

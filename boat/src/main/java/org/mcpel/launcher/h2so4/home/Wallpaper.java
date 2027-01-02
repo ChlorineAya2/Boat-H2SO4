@@ -132,9 +132,18 @@ public final class Wallpaper {
             }
         }
         Crop view=new Crop();
-        int h=Math.round(ui.root.getHeight()*.55f);
-        FrameLayout frame=new FrameLayout(ui);
-        frame.addView(view,new FrameLayout.LayoutParams(Math.round(ui.root.getWidth()*.55f),h,Gravity.CENTER));
+        // 旋转期间保留缩放与取景点，按弹窗实际可用区域重算预览比例，避免平板横屏裁掉两侧。
+        FrameLayout frame=new FrameLayout(ui){
+            @Override protected void onMeasure(int w,int h){
+                int width=Math.max(1,ui.root.getWidth()),height=Math.max(1,ui.root.getHeight());
+                float scale=Math.min(.55f,MeasureSpec.getSize(w)/(float)width);
+                if(MeasureSpec.getMode(h)!=MeasureSpec.UNSPECIFIED)scale=Math.min(scale,MeasureSpec.getSize(h)/(float)height);
+                view.getLayoutParams().width=Math.round(width*scale);
+                view.getLayoutParams().height=Math.round(height*scale);
+                super.onMeasure(w,h);
+            }
+        };
+        frame.addView(view,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
         ui.instances.show(ui.instances.dialog(Language.get("drag14")).setView(frame)
             .setPositiveButton(Language.get("msg_save"),(d,k)->save(3,view.a,view.b,view.z))
             .setNegativeButton(Language.get("msg_cancel"),(d,k)->clear()).setOnCancelListener(d->clear()));

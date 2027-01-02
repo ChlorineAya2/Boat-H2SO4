@@ -15,6 +15,11 @@ public final class BoatDialogs {
         BoatColors c=new BoatColors(context);
         return new AlertDialog.Builder(context,c.dark?android.R.style.Theme_Material_Dialog_Alert:
             android.R.style.Theme_Material_Light_Dialog_Alert){
+            @Override public AlertDialog create(){
+                AlertDialog dialog=super.create();
+                dialog.setCanceledOnTouchOutside(false);
+                return dialog;
+            }
             @Override public AlertDialog show(){
                 AlertDialog d=create();
                 Window w=d.getWindow();
@@ -54,6 +59,13 @@ public final class BoatDialogs {
             t.setCompoundDrawableTintList(ColorStateList.valueOf(c.ACC));
         }
     }
+    // 可聚焦的 PopupWindow 也会收到窗口外的按下事件，单独禁用 outsideTouchable 仍可能关闭。
+    public static void keepOpen(PopupWindow popup){
+        popup.setOutsideTouchable(false);
+        popup.setTouchInterceptor((v,event)->event.getActionMasked()==MotionEvent.ACTION_OUTSIDE||
+            event.getActionMasked()==MotionEvent.ACTION_DOWN&&(event.getX()<0||event.getY()<0||
+                event.getX()>=v.getWidth()||event.getY()>=v.getHeight()));
+    }
     public static void choices(View anchor,java.util.List<String> names,int checked,java.util.function.IntConsumer select){
         Context ctx=anchor.getContext();
         BoatColors c=new BoatColors(ctx);
@@ -62,7 +74,7 @@ public final class BoatDialogs {
         int gap=Math.round(6*dp);rows.setPadding(gap,gap,gap,gap);
         PopupWindow popup=new PopupWindow(DialogScroll.wrap(rows),-2,-2,true);
         popup.setBackgroundDrawable(round(c.BG,22*dp));
-        popup.setElevation(8*dp);popup.setOutsideTouchable(true);
+        popup.setElevation(8*dp);keepOpen(popup);
         for(int i=0;i<names.size();i++){
             final int index=i;
             TextView t=new TextView(ctx);t.setText((i==checked?"✓  ":"")+names.get(i));

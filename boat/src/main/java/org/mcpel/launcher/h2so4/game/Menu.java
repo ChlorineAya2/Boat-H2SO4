@@ -89,9 +89,10 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
         Resolution screen=DisplaySettings.screen(this);
         if(requested==null)requested=screen;
         int percent=Resolution.scale(getIntent().getIntExtra(DisplaySettings.SCALE,DisplaySettings.recommend(this)));
-        // Classic draws inside the fixed 854 x 480 applet created by AlphaVanillaTweakInjector.
-        // Match the EGL buffer to that viewport and let SurfaceView scale it to the device.
-        Resolution buffer=plan.alpha&&version.startsWith("c0.")?new Resolution(854,480):requested.buffer(percent);
+        // 早期客户端写死窗口大小，EGL 缓冲区必须匹配，否则只绘制左下角。
+        Resolution buffer=plan.positional
+            ?("com.mojang.rubydung.RubyDung".equals(plan.main)?new Resolution(1024,768):new Resolution(854,480))
+            :requested.buffer(percent);
         W=CallbackBridge.windowWidth=buffer.w;H=CallbackBridge.windowHeight=buffer.h;
         Log.i("Boat_H2SO4Display",version+" screen="+screen+" game="+requested+" scale="+percent+" buffer="+buffer);
         rt=new File(home,"runtime/"+jdk);rt.mkdirs();
@@ -129,6 +130,7 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
         keyboard=new GameKeyboard(this,pad,display);
         pad.keyboard=keyboard;
         addContentView(keyboard,new FrameLayout.LayoutParams(1,1));
+        addContentView(keyboard.lens,new FrameLayout.LayoutParams(1,1,Gravity.LEFT|Gravity.TOP));
         loading=new GameLoading(this,display,pad,version);
         addContentView(loading,new FrameLayout.LayoutParams(-1,-1));
         LinearLayout corner=new LinearLayout(this);corner.setOrientation(LinearLayout.VERTICAL);
@@ -191,8 +193,13 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
     }
     void done(){setResult(RESULT_OK);finish();}
     public void onBackPressed(){
+        back(false);
+    }
+    void back(boolean escapeKey){
         if(pad==null||loading.getVisibility()==View.VISIBLE)return;
-        if(keyboard.dismiss())return;
+        // 系统返回先收起软键盘，虚拟 Esc 则必须同时送达游戏，避免聊天或搜索框吞掉返回操作。
+        keyboard.cancelCommands();
+        if(keyboard.dismiss()&&!escapeKey)return;
         if(!pad.titleScreen()){pad.escape();return;}
         pad.settings.confirmExit(this,this::done);
     }
@@ -203,6 +210,7 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
     }
     protected void onPause(){
         if(pad==null){super.onPause();return;}
+        keyboard.cancelCommands();
         pad.releaseAll();
         keyboard.reset();
         if(pad.playing)pad.escape();
@@ -251,6 +259,7 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
         }
         File options=new File(game,"options.txt");
         if(!options.exists())Resolution.write(options,spec,null,SystemLanguages.forFirstWrite(this,instance,spec,options));
+        if(renderer==0&&version.equals("1.7.2"))Resolution.legacyFramebuffer(options);
         // SDL maps mouse events to the requested window but clamps them to the
         // swapchain. Use matching sizes while playing, then restore the two fields.
         // SDL 的输入坐标受交换链尺寸限制。运行期间让窗口与缓冲区一致，退出时恢复玩家设置。
@@ -368,6 +377,11 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
         // JVM 参数必须放在入口类之前，游戏参数放在入口类之后。两类参数混用会交给错误的解析器。
         List<String> extraJvm=instance.extras.jvmArgs(),extraGame=instance.extras.gameArgs();
         args.addAll(extraJvm);
+        boolean sodium=getIntent().getBooleanExtra("sodiumEnabled",false);
+        if(sodium&&!sdl)args.add("-Dorg.mcpel.launcher.h2so4.boot.nativeRenderer=true");
+        if(ActivePack.sodiumCompatibility(args,version,sodium)){
+            Log.i(TAG,"Sodium: Android LWJGL compatibility for "+version);
+        }
         if(modern&&!sdl&&pack.main.startsWith("net.fabricmc.loader.")){
             // Keep this bootstrap out of the user's mods directory. It must run in
             // the same class loader as the game's native GLFW bindings.
@@ -413,6 +427,9 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
             if(!entry.equals("com.mojang.rubydung.RubyDung"))
                 Collections.addAll(args,"--gameDir",game.toString(),"--assetsDir",assets.toString());
             if(plan.alpha)Collections.addAll(args,"--tweakClass","net.minecraft.launchwrapper.AlphaVanillaTweaker");
+            // 1.6～1.7 早期版本仍用旧资源目录，但已可从启动参数设置窗口尺寸。
+            if(!plan.positional&&"net.minecraft.client.main.Main".equals(plan.main))
+                Collections.addAll(args,"--width",String.valueOf(W),"--height",String.valueOf(H));
         }else{
         Collections.addAll(args,"--username",player,"--version",displayVersion,"--gameDir",game.toString(),"--assetsDir",home+"/assets",
             "--assetIndex",index,"--uuid",uuid,
@@ -428,6 +445,8 @@ public class Menu extends Activity implements SurfaceHolder.Callback {
         pack.append("game",args);
         if(session==null)extraGame.removeIf(a->a.equalsIgnoreCase("--disableMultiplayer")||a.equalsIgnoreCase("--disableMultiplayer=true"));
         args.addAll(extraGame);
+        String world=getIntent().getStringExtra("quickWorld");
+        if(world!=null)org.mcpel.launcher.h2so4.content.WorldLaunch.append(args,game,spec.quickPlay,world);
         Log.i(TAG,"Extra arguments JVM="+extraJvm.size()+" game="+extraGame.size());
         Log.i(TAG,"Starting Minecraft "+entry);
         Reports.log("JVM start · "+entry+" · "+heap[1]+" · available="+memory.available+" MiB");

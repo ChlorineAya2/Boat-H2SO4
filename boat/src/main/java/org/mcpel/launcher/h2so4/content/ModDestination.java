@@ -23,45 +23,57 @@ import static org.mcpel.launcher.h2so4.app.Language.get;
  */
 public final class ModDestination extends DocumentsProvider {
     static final String AUTH="org.mcpel.launcher.h2so4.destination";
-    static volatile String folder;
-    static final String DOC="boat-mods";
+    // 系统选择器只看到本次下载的临时目录入口，不开放实例文件。旧选择结果不能复用于其他实例或存档。
+    static final class Bookmark {
+        final String id,label;
+        Bookmark(String id,String label){this.id=id;this.label=label;}
+        boolean matches(Uri tree){return AUTH.equals(tree.getAuthority())&&id.equals(DocumentsContract.getTreeDocumentId(tree));}
+    }
+    static volatile Bookmark current;
+    static Bookmark bookmark(Modrinth catalog,String world,String id){
+        if(catalog.profile==null||catalog.data&&world==null)return null;
+        String path=catalog.data?"saves/"+world+"/datapacks":catalog.mods?"mods":"resourcepacks";
+        return new Bookmark(id,catalog.profile.folder+"/"+path);
+    }
     static final String[] COLUMNS={Document.COLUMN_DOCUMENT_ID,Document.COLUMN_DISPLAY_NAME,
         Document.COLUMN_MIME_TYPE,Document.COLUMN_FLAGS,Document.COLUMN_SIZE,Document.COLUMN_LAST_MODIFIED};
-    static void show(Home ui,String name){
-        folder=name;
+    static void show(Home ui,Bookmark item){
+        current=item;
         ui.getContentResolver().notifyChange(DocumentsContract.buildRootsUri(AUTH),null);
     }
-    static Intent picker(Home ui,String name){
-        show(ui,name);
+    static Intent picker(Home ui,Bookmark item){
+        show(ui,item);
         Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-        if(name!=null)intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI,DocumentsContract.buildDocumentUri(AUTH,DOC));
+        if(item!=null)intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI,DocumentsContract.buildDocumentUri(AUTH,item.id));
         return intent;
     }
     public boolean onCreate(){return true;}
     @Override public Cursor queryRoots(String[] projection){
         MatrixCursor c=new MatrixCursor(projection==null?new String[]{Root.COLUMN_ROOT_ID,Root.COLUMN_DOCUMENT_ID,
             Root.COLUMN_FLAGS,Root.COLUMN_TITLE,Root.COLUMN_SUMMARY,Root.COLUMN_MIME_TYPES,Root.COLUMN_ICON}:projection);
-        String label=folder;
-        if(label!=null)c.newRow().add(Root.COLUMN_ROOT_ID,DOC).add(Root.COLUMN_DOCUMENT_ID,DOC)
-            .add(Root.COLUMN_TITLE,"Boat_H2SO4").add(Root.COLUMN_SUMMARY,label+"/mods")
+        Bookmark item=current;
+        if(item!=null)c.newRow().add(Root.COLUMN_ROOT_ID,item.id).add(Root.COLUMN_DOCUMENT_ID,item.id)
+            .add(Root.COLUMN_TITLE,item.label).add(Root.COLUMN_SUMMARY,"Boat_H2SO4")
             .add(Root.COLUMN_FLAGS,Root.FLAG_LOCAL_ONLY|Root.FLAG_SUPPORTS_IS_CHILD|Root.FLAG_SUPPORTS_CREATE)
             .add(Root.COLUMN_ICON,getContext().getApplicationInfo().icon).add(Root.COLUMN_MIME_TYPES,"*/*");
         return c;
     }
-    static void valid(String id)throws FileNotFoundException{
-        if(folder==null||!DOC.equals(id))throw new FileNotFoundException();
+    static Bookmark valid(String id)throws FileNotFoundException{
+        Bookmark item=current;
+        if(item==null||!item.id.equals(id))throw new FileNotFoundException();
+        return item;
     }
     @Override public Cursor queryDocument(String id,String[] projection)throws FileNotFoundException{
-        valid(id);
+        Bookmark item=valid(id);
         MatrixCursor c=new MatrixCursor(projection==null?COLUMNS:projection);
-        c.newRow().add(Document.COLUMN_DOCUMENT_ID,DOC).add(Document.COLUMN_DISPLAY_NAME,folder+"/mods")
+        c.newRow().add(Document.COLUMN_DOCUMENT_ID,id).add(Document.COLUMN_DISPLAY_NAME,item.label)
             .add(Document.COLUMN_MIME_TYPE,Document.MIME_TYPE_DIR).add(Document.COLUMN_FLAGS,0);
         return c;
     }
     @Override public DocumentsContract.Path findDocumentPath(String parent,String child)throws FileNotFoundException{
         valid(child);if(parent!=null)valid(parent);
-        return new DocumentsContract.Path(parent==null?DOC:null,Collections.singletonList(DOC));
+        return new DocumentsContract.Path(parent==null?child:null,Collections.singletonList(child));
     }
     @Override public Cursor queryChildDocuments(String id,String[] projection,String sort)throws FileNotFoundException{
         valid(id);return new MatrixCursor(projection==null?COLUMNS:projection);
@@ -69,7 +81,6 @@ public final class ModDestination extends DocumentsProvider {
     @Override public ParcelFileDescriptor openDocument(String id,String mode,CancellationSignal signal)throws FileNotFoundException{
         throw new FileNotFoundException();
     }
-    static boolean internal(Uri tree){return AUTH.equals(tree.getAuthority())&&DOC.equals(DocumentsContract.getTreeDocumentId(tree));}
     static Uri directory(Uri tree)throws IOException{
         if(!"content".equals(tree.getScheme())||!DocumentsContract.isTreeUri(tree))throw LocalContent.invalid();
         return DocumentsContract.buildDocumentUriUsingTree(tree,DocumentsContract.getTreeDocumentId(tree));
@@ -89,21 +100,23 @@ public final class ModDestination extends DocumentsProvider {
             if(c==null)throw LocalContent.invalid();
             while(c.moveToNext()){
                 GameStore.check(job);
-                if(release.filename.equalsIgnoreCase(c.getString(0))||
-                   (release.filename+LocalContent.OFF).equalsIgnoreCase(c.getString(0)))
-                    throw new IOException(get("local_duplicate")+release.filename);
+                String existing=c.getString(0);
+                if(release.installName.equalsIgnoreCase(existing)||(release.installName+LocalContent.OFF).equalsIgnoreCase(existing)||
+                   release.filename.equalsIgnoreCase(existing)||(release.filename+LocalContent.OFF).equalsIgnoreCase(existing))
+                    throw new IOException(get("local_duplicate")+existing);
             }
         }
         File tmp=File.createTempFile("mod-",".part",ui.getCacheDir());
         Uri created=null;
         try{
             try(InputStream in=Sources.open(release.url,false,job)){Modrinth.transfer(release,in,tmp,job,job);}
-            PackMetadata meta=PackMetadata.inspect(tmp,true);
+            PackMetadata meta=PackMetadata.inspect(tmp,release.owner.mods,release.owner.data);
+            if(meta!=null)ArchiveCheck.resource(tmp);
             if(meta==null||release.filename.toLowerCase(Locale.ROOT).endsWith(".litemod")&&!meta.kind.equals("LiteLoader"))
                 throw new IOException(get("online_bad_file"));
             GameStore.check(job);
-            created=DocumentsContract.createDocument(resolver,parent,release.filename.toLowerCase(Locale.ROOT).endsWith(".jar")?
-                "application/java-archive":"application/octet-stream",release.filename);
+            created=DocumentsContract.createDocument(resolver,parent,!release.owner.mods?"application/zip":release.filename.toLowerCase(Locale.ROOT).endsWith(".jar")?
+                "application/java-archive":"application/octet-stream",release.installName);
             if(created==null)throw LocalContent.invalid();
             try(InputStream in=new FileInputStream(tmp);OutputStream out=resolver.openOutputStream(created,"w")){
                 if(out==null)throw LocalContent.invalid();

@@ -41,6 +41,22 @@ final class TouchControls {
     // All square controls use this half-size and the same six-unit gutter.
     static final int KEY_RADIUS=41,STEP=2*KEY_RADIUS+6;
     static final int GRID_X=148,GRID_Y=414,GRID_EDGE=STEP*3/2;
+    static final int GYRO_MIN=1,GYRO_MAX=150;
+    static int gyroSensitivity(int saved){return Math.max(GYRO_MIN,Math.min(GYRO_MAX,saved));}
+    static final class GyroMotion {
+        float dx,dy;
+        void map(int rotation,float x,float y,float gain,boolean reverseX,boolean reverseY){
+            // 传感器坐标始终基于设备自然方向。按 Surface.ROTATION_* 把角速度转到屏幕坐标，再应用玩家的反转设置。
+            float pitch=x,yaw=y;
+            switch(rotation){
+                case 1:pitch=-y;yaw=x;break; // 90°
+                case 2:pitch=-x;yaw=-y;break;
+                case 3:pitch=y;yaw=-x;break; // 270°
+            }
+            dx=Math.abs(yaw)<.012f?0:(reverseX?yaw:-yaw)*gain;
+            dy=Math.abs(pitch)<.012f?0:(reverseY?pitch:-pitch)*gain;
+        }
+    }
     static int gridCell(float x,float y){
         if(Math.abs(x)>GRID_EDGE||Math.abs(y)>GRID_EDGE)return -1;
         return (x< -STEP/2?0:x>STEP/2?2:1)+(y< -STEP/2?0:y>STEP/2?6:3);
@@ -98,14 +114,6 @@ final class TouchControls {
     }
     static final String[] LEFT_ROW={"esc","debug",WHEEL_UP,WHEEL_DOWN};
     static final String[] RIGHT_ROW={"pickItem","swapOffhand","togglePerspective","sprint"};
-    static String shortLabel(String label){
-        if(label==null||label.isEmpty())return "";
-        if(label.codePointCount(0,label.length())<=5)return label;
-        java.text.BreakIterator it=java.text.BreakIterator.getCharacterInstance(Locale.ROOT);
-        it.setText(label);
-        int end=it.next(5);
-        return end==java.text.BreakIterator.DONE?label:label.substring(0,end);
-    }
     // Measure once in a common coordinate system. Scale with the live button radius,
     // including hotbar slots that change size when the game GUI scale changes.
     static final float LABEL_EM=64f, LABEL_PAD=3f;
@@ -125,10 +133,33 @@ final class TouchControls {
         if(target!=BLOCK&&target!=ENTITY&&target!=MISS)return null;
         return (target==ENTITY)^hold?"attack":"use";
     }
+    // 松手后等一次新采样。一次攻击要经过客户端输入、服务端击退和客户端更新，
+    // 这三个游戏刻内的连点不排队，否则第二次点击可能打到刚露出的方块。
+    static final class EntityTap {
+        private static final int RECOVERY_MS=3*50;
+        private int sample;
+        private long started,nextTap;
+        boolean waiting;
+        void clear(){waiting=false;nextTap=0;}
+        boolean begin(int tick,long now){
+            if(waiting||now<nextTap)return false;
+            sample=tick;started=now;waiting=true;return true;
+        }
+        boolean confirm(int tick,int target,long now){
+            if(!waiting)return false;
+            if(target!=ENTITY||now-started>80){waiting=false;return false;}
+            if(tick==sample)return false;
+            waiting=false;nextTap=now+RECOVERY_MS;return true;
+        }
+    }
     // Bit order follows DIRECTIONS. Centre is handled independently.
     static int directions(float x,float y,boolean grid){
+        return directions(x,y,grid,16);
+    }
+    static int directions(float x,float y,boolean grid,float dead){
         if(grid&&gridCell(x,y)<0)return 0;
-        float threshold=grid?STEP/2:Math.max(16,(float)Math.hypot(x,y)*.38f);
+        if(!grid&&Math.hypot(x,y)<=dead)return 0;
+        float threshold=grid?STEP/2:(float)Math.hypot(x,y)*.38f;
         return (y< -threshold?1:0)|(x< -threshold?2:0)|(y>threshold?4:0)|(x>threshold?8:0);
     }
     // The joystick and pad share their scale. Keep the stock crouch key clear
@@ -143,6 +174,11 @@ final class TouchControls {
     static final class FloatingStick {
         float x,y;
         void start(float x,float y){this.x=x;this.y=y;}
+        // 保留落指相对原摇杆中心的方向，超出摇杆时只平移底座，保留一段有效行程。
+        void land(float px,float py,float originX,float originY,float radius,boolean direct){
+            if(!direct){start(px,py);return;}
+            start(originX,originY);follow(px,py,radius);
+        }
         // Keep the finger within one travel radius. Reversing direction then
         // needs only a short stroke even after dragging across the whole region.
         void follow(float px,float py,float radius){

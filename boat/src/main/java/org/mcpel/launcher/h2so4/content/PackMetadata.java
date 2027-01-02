@@ -23,7 +23,7 @@ final class PackMetadata {
     static byte[] read(File file,ZipFile zip,String path,int limit)throws IOException{
         InputStream source;
         if(zip==null){
-            if(!path.equals("pack.mcmeta")&&!path.equals("pack.png"))return null;
+            if(!path.equals("pack.mcmeta")&&!path.equals("pack.png")&&!path.equals("icon.png"))return null;
             File child=new File(file,path);
             if(!Files.isRegularFile(child.toPath(),LinkOption.NOFOLLOW_LINKS)||child.length()>limit)return null;
             source=Files.newInputStream(child.toPath());
@@ -54,7 +54,8 @@ final class PackMetadata {
         JSONArray a=(JSONArray)v;
         return (a.length()==1||a.length()==2&&number(a.opt(1)))&&number(a.opt(0));
     }
-    private static PackMetadata pack(File file,ZipFile z)throws Exception{
+    private static final Pattern DATA_PATH=Pattern.compile("data/[a-z0-9_.-]+/[^/]+/.+");
+    private static PackMetadata pack(File file,ZipFile z,boolean datapack)throws Exception{
         JSONObject p=new JSONObject(text(file,z,"pack.mcmeta")).getJSONObject("pack");
         Object desc=p.opt("description");
         if(!(desc instanceof String||desc instanceof JSONObject||desc instanceof JSONArray))return null;
@@ -63,18 +64,25 @@ final class PackMetadata {
         boolean assets=false,data=false;
         if(z==null){
             assets=new File(file,"assets").isDirectory();
-            data=new File(file,"data").isDirectory();
+            data=datapack?DataPacks.hasContent(file):new File(file,"data").isDirectory();
         }else{
-            for(Enumeration<? extends ZipEntry> it=z.entries();it.hasMoreElements()&&!assets;){
-                String path=it.nextElement().getName();
+            for(Enumeration<? extends ZipEntry> it=z.entries();it.hasMoreElements()&&!(datapack?data:assets);){
+                ZipEntry entry=it.nextElement();
+                String path=entry.getName();
                 if(path.startsWith("assets/"))assets=true;
-                if(path.startsWith("data/"))data=true;
+                if(path.startsWith("data/")&&(!datapack||!entry.isDirectory()&&DATA_PATH.matcher(path).matches()))data=true;
             }
         }
-        if(data&&!assets)return null;
+        if(datapack?!data:data&&!assets)return null;
         PackMetadata m=new PackMetadata("",z==null?Language.get("local_folder"):"ZIP","pack.png");
-        m.packRange=packRange(p);
+        // 数据包和资源包的格式编号含义不同，数据包直接显示声明的格式，避免误用资源包版本范围。
+        m.packRange=datapack?getDataFormat(p):packRange(p);
         return m;
+    }
+    static String getDataFormat(JSONObject p){
+        Object low=p.opt("min_format"),high=p.opt("max_format");
+        if(!format(low)||!format(high))low=high=p.opt("pack_format");
+        return Language.get("pack_format_label")+value(low)+(value(low).equals(value(high))?"":" – "+value(high));
     }
     // Java Edition release boundaries from version.json (mcmeta summary/versions).
     static final String[] FORMATS={
@@ -193,11 +201,14 @@ final class PackMetadata {
         return null;
     }
     static PackMetadata inspect(File f,boolean mods){
+        return inspect(f,mods,false);
+    }
+    static PackMetadata inspect(File f,boolean mods,boolean data){
         try{
             if(Files.isSymbolicLink(f.toPath()))return null;
-            if(f.isDirectory())return mods?null:pack(f,null);
+            if(f.isDirectory())return mods?null:pack(f,null,data);
             if(!f.isFile())return null;
-            try(ZipFile zip=new ZipFile(f)){return mods?mod(f,zip):pack(f,zip);}
+            try(ZipFile zip=new ZipFile(f)){return mods?mod(f,zip):pack(f,zip,data);}
         }catch(Exception|StackOverflowError invalid){return null;}
     }
     byte[] image(File f){

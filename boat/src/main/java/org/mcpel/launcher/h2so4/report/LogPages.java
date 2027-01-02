@@ -68,6 +68,7 @@ public final class LogPages {
         String[][] refs={
             {"Fold Craft Launcher","FCL-Team/FoldCraftLauncher"},
             {"PojavLauncher","PojavLauncherTeam/PojavLauncher"},
+            {"MCDB","AstralNext/MCDB"},{"MCIM Translate","mcmod-info-mirror/mcim-translate"},
             {"OpenJDK · Android","PojavLauncherTeam/android-openjdk-build-multiarch"},
             {"OpenJDK · FCL","FCL-Team/Android-OpenJDK-Build"},
             {"GL4ES","PojavLauncherTeam/gl4es"},{"LTW","PojavLauncherTeam/LTW"},

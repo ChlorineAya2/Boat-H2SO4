@@ -37,6 +37,7 @@ public final class ModCheck {
                     .put("slug",p==null?"":p.slug).put("pin",r.pins.getOrDefault(id,"")));
             }
             JSONObject entry=new JSONObject().put("project",r.project.id).put("version",r.id)
+                .put("type",r.owner.type).put("zh",r.zh).put("title",r.project.title)
                 .put("size",r.size).put("number",r.number).put("games",r.games)
                 .put("tags",r.tags).put("deps",deps);
             // Filename, title and timestamps are not identities. Bind the release to verified bytes.
@@ -189,6 +190,11 @@ public final class ModCheck {
         return new ModCheck(p,c,c.list());
     }
     public String problems(){return problems(0);}
+    // 复用启动前的扫描结果。只认启用中的 Sodium 本体，不能按中文文件名、展示名或依赖别名判断。
+    public boolean hasSodium(){
+        for(Info info:mods)if(!info.item.disabled&&"sodium".equals(info.item.meta.modId))return true;
+        return false;
+    }
     public String problems(int javaLevel){
         StringBuilder out=new StringBuilder();
         for(Info info:mods){

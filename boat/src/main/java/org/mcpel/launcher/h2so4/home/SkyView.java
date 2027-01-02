@@ -77,10 +77,11 @@ final class SkyView extends View {
             protected void onDraw(Canvas c){
                 if(home.art.getWidth()==0)return;
                 int[] pos=new int[2],root=new int[2];getLocationInWindow(pos);home.art.getLocationInWindow(root);
-                int top=root[1]-pos[1],w=getWidth(),h=getHeight();
+                int left=root[0]-pos[0],top=root[1]-pos[1],w=getWidth(),h=getHeight();
                 Path path=new Path();float r=home.u(30);
-                path.addRoundRect(new RectF(0,0,w,h+r),r,r,Path.Direction.CW);c.clipPath(path);
-                c.drawBitmap(blurred(),null,new RectF(0,top,w,top+home.art.getHeight()),paint);
+                path.addRoundRect(new RectF(0,0,w,home.tablet?h:h+r),r,r,Path.Direction.CW);c.clipPath(path);
+                // 平板上卡片只是壁纸的一块裁剪区域，模糊层与原图共用同一套窗口坐标。
+                c.drawBitmap(blurred(),null,new RectF(left,top,left+home.art.getWidth(),top+home.art.getHeight()),paint);
                 c.drawColor((home.BG&0xffffff)|0xb9000000);
             }
         };
@@ -113,6 +114,7 @@ final class SkyView extends View {
         }else c.drawCircle(0,0,27,p);
         c.restore();
     }
+    float islandCenterY(){return getHeight()*(home.wide?.53f:home.tablet?.39f:.5f);}
     @Override protected void onDraw(Canvas c){
         float w=getWidth(),h=getHeight();
         if(w<1||h<1)return;
@@ -150,9 +152,12 @@ final class SkyView extends View {
         }
         c.restore();
         if(art!=null){
-            float pixelScale=Math.min(w*1.04f,h*.60f)/art.getWidth();
+            // 平板横屏为启动卡片预留右侧，竖屏为底部抽屉留白。拖动和隐藏控件不移动岛屿。
+            float span=home.wide?w-home.sheetWidth-home.sideSpace:w;
+            float centerY=islandCenterY();
+            float pixelScale=Math.min(span*(home.wide?.90f:1.04f),h*(home.wide?.81f:home.tablet?.54f:.60f))/art.getWidth();
             float halfW=ISLAND.width()*pixelScale/2,halfH=ISLAND.height()*pixelScale/2;
-            islandFrame.set(w/2-halfW,h/2-halfH,w/2+halfW,h/2+halfH);
+            islandFrame.set(span/2-halfW,centerY-halfH,span/2+halfW,centerY+halfH);
             c.drawBitmap(art,ISLAND,islandFrame,pWithFullAlpha());
         }
         if(phase==SkyPhase.DAWN||phase==SkyPhase.DUSK){

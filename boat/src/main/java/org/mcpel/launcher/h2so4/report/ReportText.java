@@ -48,7 +48,8 @@ public final class ReportText {
             (text.contains("Unable to launch")||text.contains("Caused by: "))&&!stopped(text);
     }
     static boolean stopped(String info){
-        int i=info.lastIndexOf("]: Stopping!");
+        // 旧版 java.util.logging 输出 [INFO] Stopping!，新版才在级别后加冒号。
+        int i=Math.max(info.lastIndexOf("]: Stopping!"),info.lastIndexOf("[INFO] Stopping!"));
         return i>=0&&!info.substring(i).contains("FATAL")&&!info.contains("---- Minecraft Crash Report");
     }
     public static String reason(String text,String fallback){

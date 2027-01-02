@@ -16,12 +16,14 @@ import java.util.List;
 final class GameKeyboard extends EditText {
     private final TouchPad pad;
     private final View surface;
+    final InputLens lens;
     private final InputMethodManager ime;
     private final Rect frame=new Rect();
     private final int[] location=new int[2];
     private int token,covered,previousCover;
     private float left,top,right,bottom;
     private boolean active,changing,shown,closing,focused;
+    private boolean forced,pendingCommand;
     private int animations;
     private final Runnable settle=()->{if(closing)cover(0);};
     private final Runnable hidden=()->{
@@ -30,6 +32,7 @@ final class GameKeyboard extends EditText {
     private final ViewTreeObserver.OnGlobalLayoutListener layout=this::measureKeyboard;
     GameKeyboard(Menu owner,TouchPad pad,View surface){
         super(owner);this.pad=pad;this.surface=surface;
+        lens=new InputLens(pad,surface);
         ime=owner.getSystemService(InputMethodManager.class);
         setSingleLine(true);setBackground(null);setPadding(0,0,0,0);setAlpha(0);
         setImportantForAutofill(IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
@@ -93,9 +96,14 @@ final class GameKeyboard extends EditText {
         if(surface.getTranslationY()!=y||previousCover!=covered){
             surface.setTranslationY(y);previousCover=covered;pad.menuViewport(-y,covered);
         }
+        updateLens();
+    }
+    void updateLens(){
+        if(!active||forced||!pad.settings.magnify||pad.playing||covered<=0||token==0){lens.hideLens();return;}
+        lens.position(token,covered,left,top,right,bottom);
     }
     void observe(ByteBuffer channel,boolean available){
-        if(!available){reset();return;}
+        if(!available){if(!forced||pad.playing)reset();return;}
         // TextFocus 写入时序号为奇数。读完再比一次序号，避免把上一帧的焦点和下一帧的位置拼在一起。
         int seq=channel.get(10);
         if((seq&1)!=0)return;
@@ -103,7 +111,9 @@ final class GameKeyboard extends EditText {
         int id=channel.getInt(12),x=channel.getInt(16),y=channel.getInt(20),
             w=channel.getInt(24),h=channel.getInt(28),size=channel.getInt(32);
         if(seq!=channel.get(10))return;
-        if(id==0){reset();return;}
+        if(id==0){if(!forced)reset();return;}
+        forced=false;
+        if(pendingCommand)return;
         if(size<=0)size=(int)Math.ceil(pad.inputHeight/Math.max(1f,pad.hotbar.applied));
         float width=size*(float)pad.inputWidth/pad.inputHeight;
         left=x/width;right=(x+w)/width;top=y/(float)size;bottom=Math.min(1f,(y+h)/(float)size);
@@ -138,6 +148,7 @@ final class GameKeyboard extends EditText {
         if(!active)open();else post(show);
     }
     private void open(){
+        if(!active)lens.newSession();
         focus(true);
         removeCallbacks(show);removeCallbacks(settle);closing=false;active=true;
         requestFocus();clearBuffer();post(show);measureKeyboard();
@@ -151,9 +162,10 @@ final class GameKeyboard extends EditText {
         if(!active)return false;
         close(true);return true;
     }
-    void reset(){token=0;focus(false);if(active)close(true);}
+    void reset(){forced=false;token=0;focus(false);if(active)close(true);}
     private void close(boolean hide){
-        active=false;shown=false;removeCallbacks(show);removeCallbacks(hidden);
+        lens.hideLens();
+        forced=false;active=false;shown=false;removeCallbacks(show);removeCallbacks(hidden);
         closing=hide&&covered>0&&Build.VERSION.SDK_INT>=30;
         if(closing)postDelayed(settle,500);
         else{covered=0;pan();}
@@ -176,11 +188,100 @@ final class GameKeyboard extends EditText {
         erase(before,0);
         if(count==0)return;
         String text=s.subSequence(start,start+count).toString().replace("\n","").replace("\r","");
+        type(text);
+    }
+    private void type(String text){
         if(SdlBridge.enabled){SDLActivity.commitTextInput(text);return;}
         for(int i=0;i<text.length();i++){
             char c=text.charAt(i);
             if(c>=32&&c!=127&&!CallbackBridge.nativeSendChar(c))CallbackBridge.nativeSendCharMods(c,0);
         }
+    }
+    // 手动唤起允许无法识别的模组输入框使用系统键盘，但不能伪造快捷文本所需的游戏焦点。
+    void manual(){
+        if(pad.playing){
+            pad.postDelayed(()->{if(!pad.playing&&pad.hasWindowFocus())manual();},250);return;
+        }
+        if(!textFocused()){forced=true;bottom=1;}
+        if(!active)open();else post(show);
+    }
+    private int gameField(){
+        return pad.hasWindowFocus()?liveField():0;
+    }
+    // 悬浮菜单本身会接管窗口焦点。判断入口时只看游戏字段，实际写入仍要求窗口焦点。
+    int liveField(){
+        ByteBuffer ch=pad.channel;
+        if(pad.playing||pad.cursor.grabbed||ch==null||
+                android.os.SystemClock.uptimeMillis()-pad.screenTime>650)return 0;
+        byte seq=ch.get(10);
+        int field=ch.getInt(12);
+        boolean ready=ch.get(11)==0||token==field&&focused&&!forced;
+        return (seq&1)==0&&ready&&seq==ch.get(10)?field:0;
+    }
+    boolean insertFocused(String text){
+        if(gameField()==0)return false;
+        if(active)clearBuffer();
+        type(text);return true;
+    }
+    private int batch;
+    private final java.util.ArrayDeque<String> queue=new java.util.ArrayDeque<>();
+    boolean busy(){return pendingCommand;}
+    void cancelCommands(){batch++;queue.clear();pendingCommand=false;}
+    void commands(List<String> lines){
+        if(pendingCommand||lines.isEmpty())return;
+        int token=++batch;
+        boolean fromGame=pad.playing;
+        int initial=liveField();
+        queue.addAll(lines);
+        pendingCommand=true;
+        postDelayed(()->{
+            if(token!=batch)return;
+            if(!isAttachedToWindow()||!pad.hasWindowFocus()||fromGame!=pad.playing){failed();return;}
+            if(!pad.playing){
+                if(initial==0||initial!=gameField()||!pad.commandsVisible()){failed();return;}
+                // 单条保持填入行为，不在任意输入框自动回车。多条经确认后先返回角色操作状态。
+                if(queue.size()==1){
+                    String line=queue.removeFirst();pendingCommand=false;
+                    if(!insertFocused(line))failed();
+                }else{dismiss();pad.escape();waitForGame(token,35);}
+                return;
+            }
+            waitForGame(token,35);
+        },180);
+    }
+    // 每条命令等待上一次聊天界面关闭，重新抓取鼠标之后才打开下一次聊天。失焦或超时立即停止。
+    private void waitForGame(int token,int attempts){
+        if(token!=batch)return;
+        if(attempts<=0||!isAttachedToWindow()||!pad.hasWindowFocus()||pad.channel==null){failed();return;}
+        if(!pad.playing||!pad.cursor.grabbed||!pad.commandsVisible()){
+            postDelayed(()->waitForGame(token,attempts-1),80);return;
+        }
+        if(pad.bindings.getOrDefault("chat",-1)<0){failed();return;}
+        int tick=pad.channel.get(9);
+        pad.pulse("chat");
+        waitForChat(token,queue.removeFirst(),tick,30);
+    }
+    private void failed(){
+        cancelCommands();
+        if(isAttachedToWindow())android.widget.Toast.makeText(getContext(),
+            org.mcpel.launcher.h2so4.app.Language.get("quick_failed"),android.widget.Toast.LENGTH_LONG).show();
+    }
+    private void waitForChat(int token,String line,int tick,int attempts){
+        // 切换场景会清空 TouchPad 的按键队列。只在新的焦点快照到达后写入，并在回车前复查。
+        postDelayed(()->{
+            if(token!=batch)return;
+            if(!isAttachedToWindow()||pad.channel==null||!pad.hasWindowFocus()||attempts<=0){failed();return;}
+            int field=gameField();
+            if(field==0||pad.channel.get(9)==tick||!pad.commandsVisible()){waitForChat(token,line,tick,attempts-1);return;}
+            type(line);
+            postDelayed(()->{
+                if(token!=batch)return;
+                if(gameField()!=field||!pad.commandsVisible()){failed();return;}
+                pad.keyState(257,true);pad.later(60,()->pad.keyState(257,false));
+                if(queue.isEmpty())pendingCommand=false;
+                else postDelayed(()->waitForGame(token,35),220);
+            },120);
+        },70);
     }
     public boolean onKeyDown(int code,KeyEvent event){
         if(ready()){

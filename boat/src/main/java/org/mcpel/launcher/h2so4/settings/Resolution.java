@@ -42,6 +42,13 @@ public final class Resolution {
         // Round-trip arbitrary mod-specific bytes. Only ASCII fields are edited.
         return new String(Files.readAllBytes(options.toPath()),StandardCharsets.ISO_8859_1);
     }
+    // 保留玩家显式设置，只有旧版未配置过帧缓冲时才写入兼容值。
+    public static void legacyFramebuffer(File options)throws IOException{
+        String body=text(options);
+        for(String line:body.split("\\r?\\n"))if(line.startsWith("fboEnable:"))return;
+        String nl=body.contains("\r\n")?"\r\n":"\n";
+        save(options,body+(body.endsWith("\n")?"":nl)+"fboEnable:false"+nl);
+    }
     static int parse(String s){
         try{return Integer.parseInt(s.trim());}catch(NumberFormatException ex){return 0;}
     }
@@ -81,6 +88,9 @@ public final class Resolution {
         String body=old.replaceAll("(?m)^(?:overrideWidth|overrideHeight):[^\\r\\n]*(?:\\r?\\n|$)","");
         if(!body.isEmpty()&&!body.endsWith("\n"))body+=nl;
         body+="overrideWidth:"+(size==null?0:size.w)+nl+"overrideHeight:"+(size==null?0:size.h)+nl;
+        save(options,body);
+    }
+    private static void save(File options,String body)throws IOException{
         Path parent=options.getParentFile().toPath();
         Files.createDirectories(parent);
         Path tmp=Files.createTempFile(parent,"res-",".tmp");

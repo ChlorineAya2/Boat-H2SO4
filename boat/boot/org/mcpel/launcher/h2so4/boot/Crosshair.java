@@ -17,6 +17,7 @@ final class Crosshair {
                 // Bytes 8 and 9 carry title/offhand flags and their heartbeat.
                 MappedByteBuffer channel=file.getChannel().map(FileChannel.MapMode.READ_WRITE,0,40);
                 TextFocus focus=new TextFocus();
+                LegacyEscape escape=new LegacyEscape();
                 Crosshair reader=null;
                 long nextScale=0;
                 while(!Thread.interrupted()){
@@ -28,7 +29,9 @@ final class Crosshair {
                         if(reader==null)reader=find();
                         if(reader!=null){
                             channel.put(8,reader.state.read((flags&4)!=0));
-                            focus.publish(channel,(flags&4)!=0?reader.state.current():null,reader.state);
+                            Object screen=(flags&4)!=0?reader.state.current():null;
+                            escape.observe(reader.state,screen,channel);
+                            focus.publish(channel,screen,reader.state);
                             channel.put(9,(byte)(channel.get(9)+1));
                         }
                         long now=System.nanoTime();
@@ -66,6 +69,7 @@ final class Crosshair {
     static final class State {
         final Object client;
         Field gui,screen,player;
+        Thread renderThread;
         Method off,empty;
         String title;
         State(Object c){
@@ -73,7 +77,7 @@ final class Crosshair {
             String s="screen",p="player",o="getOffhandItem",e="isEmpty";
             title="net.minecraft.client.gui.screens.TitleScreen";
             switch(c.getClass().getName()){
-                case "bao":s="n";title="bee";break;
+                case "bao":s="n";title="bee";p="h";break;
                 case "bib":s="m";title="blr";p="h";o="cp";e="b";break;
                 case "cft":s="m";title="cki";p="i";o="cC";e="a";break;
                 case "djz":s="y";title="doy";p="s";o="dE";e="a";break;
@@ -87,11 +91,15 @@ final class Crosshair {
                 case "net.minecraft.client.Minecraft":
                     try{c.getClass().getField("f_91080_");s="f_91080_";p="f_91074_";o="m_21206_";e="m_41619_";}
                     catch(NoSuchFieldException ignored){
-                        try{c.getClass().getField("field_71462_r");s="field_71462_r";title="net.minecraft.client.gui.GuiMainMenu";}
-                        catch(NoSuchFieldException old){}
+                        try{c.getClass().getField("field_71462_r");s="field_71462_r";p="field_71439_g";title="net.minecraft.client.gui.GuiMainMenu";}
+                        catch(NoSuchFieldException old){
+                            if(legacyScreen(c))return;
+                        }
                     }
                     break;
-                default:return;
+                default:
+                    legacyScreen(c);
+                    return;
             }
             try{
                 try{screen=c.getClass().getDeclaredField(s);}
@@ -108,6 +116,29 @@ final class Crosshair {
                 if(empty.getReturnType()!=boolean.class)empty=null;
             }catch(ReflectiveOperationException|RuntimeException|LinkageError ignored){empty=null;}
         }
+        // 1.5.2 及更早的主类也叫 Minecraft，但界面字段仍是混淆名。
+        private boolean legacyScreen(Object c){
+            for(Field f:c.getClass().getFields()){
+                if(Modifier.isStatic(f.getModifiers())||!LegacyEscape.base(f.getType()))continue;
+                if(screen!=null){screen=null;return false;}
+                screen=f;
+            }
+            // 早期混淆名会跨版本复用，按界面基类与标题页成对识别；未知页面保留普通 Esc。
+            if(screen!=null)switch(screen.getType().getName()){
+                case "da":title="fu";break;
+                case "qr":title="sf";break;
+                case "xe":title="eh";break;
+                case "vp":title="xt";break;
+                case "apn":title="ays";break;
+                case "aul":title="bey";break;
+                case "axr":title="bkf";break;
+                case "awe":title="blt";break;
+                case "bcd":title="btj";break;
+                case "bcl":title="bct";break;
+                case "axu":title="aya";break;
+            }
+            return screen!=null;
+        }
         Object current(){
             if(screen==null)return null;
             try{
@@ -116,16 +147,139 @@ final class Crosshair {
             }catch(ReflectiveOperationException|RuntimeException ignored){return null;}
         }
         byte read(boolean menu){
+            // 状态位 4 表示客户端存在本地玩家。主菜单的文本框和存档内的聊天框不能只靠焦点区分。
+            byte state=0;
             try{
                 if(menu&&screen!=null){
                     Object current=current();
                     if(current!=null&&current.getClass().getName().equals(title))return 1;
-                }else if(!menu&&empty!=null){
-                    Object local=player.get(client);
-                    if(local!=null&&Boolean.FALSE.equals(empty.invoke(off.invoke(local))))return 2;
+                }
+                if(player==null)return 0;
+                Object local=player.get(client);
+                if(local==null)return 0;
+                state=4;
+                if(!menu&&empty!=null&&Boolean.FALSE.equals(empty.invoke(off.invoke(local))))state|=2;
+            }catch(ReflectiveOperationException|RuntimeException|LinkageError ignored){}
+            return state;
+        }
+    }
+    // 旧版创建/重命名世界和服务器地址表单会吞掉 Esc。先发原键，仍停留在同一页时才走原版取消按钮。
+    static final class LegacyEscape {
+        private Object previous;
+        private byte generation,request,tap;
+        private long due;
+        static boolean base(Class<?> type){
+            if(type.isPrimitive()||type.isArray()||type.getName().startsWith("java."))return false;
+            boolean list=false;
+            for(Field f:type.getDeclaredFields())if(f.getType()==java.util.List.class)list=true;
+            if(list)for(Method m:type.getDeclaredMethods())if(typed(m))return true;
+            return false;
+        }
+        static boolean typed(Method m){
+            return !Modifier.isStatic(m.getModifiers())&&m.getReturnType()==void.class&&
+                java.util.Arrays.equals(m.getParameterTypes(),new Class<?>[]{char.class,int.class});
+        }
+        static boolean form(Class<?> type){
+            if(!base(type.getSuperclass()))return false;
+            boolean override=false;
+            for(Method m:type.getDeclaredMethods())if(typed(m))override=true;
+            if(!override)return false;
+            String name=type.getName();
+            if(name.startsWith("net.minecraft.client.gui."))
+                return name.matches("net\\.minecraft\\.client\\.gui\\.(GuiCreateWorld|GuiRenameWorld|GuiScreenAddServer|GuiScreenServerList|GuiEditWorld)");
+            if(name.indexOf('.')>=0||name.length()>5)return false;
+            // 相同混淆名可能属于完全不同的页面。用原版类中的翻译键区分，绝不对普通确认框执行点击。
+            try(java.io.InputStream in=type.getResourceAsStream("/"+name+".class")){
+                if(in==null)return false;
+                byte[] data=new byte[131072];int n=0,len;
+                while(n<data.length&&(len=in.read(data,n,data.length-n))>0)n+=len;
+                String keys=new String(data,0,n,java.nio.charset.StandardCharsets.ISO_8859_1);
+                return keys.contains("gui.cancel")&&(keys.contains("selectWorld.enterName")||
+                    keys.contains("selectServer.direct")||keys.contains("addServer.title"));
+            }catch(java.io.IOException ignored){return false;}
+        }
+        void observe(State state,Object current,java.nio.ByteBuffer b){
+            // 37 是页面代次，38 是按下 Esc 时的代次，39 是请求序号。换页、点击或超时均作废。
+            if(current!=previous){
+                previous=current;due=0;b.put(37,++generation);
+            }
+            if(request!=b.get(39)){
+                request=b.get(39);tap=b.get(36);
+                due=current!=null&&generation==b.get(38)?System.nanoTime()+180000000L:0;
+            }
+            if(due==0||System.nanoTime()<due)return;
+            long deadline=due+600000000L;due=0;
+            final byte click=tap,seq=request,screen=generation;
+            try{
+                if(b.get(36)!=click||!form(current.getClass()))return;
+                Runnable task=()->{
+                    if(state.current()==current&&b.get(37)==screen&&b.get(36)==click&&b.get(39)==seq&&System.nanoTime()<deadline)
+                        try{cancel(current);}catch(ReflectiveOperationException|RuntimeException|LinkageError ignored){}
+                };
+                for(Method m:state.client.getClass().getMethods()){
+                    if(m.getParameterCount()!=1||m.getParameterTypes()[0]!=Runnable.class||
+                            !java.util.concurrent.Future.class.isAssignableFrom(m.getReturnType())||Modifier.isStatic(m.getModifiers()))continue;
+                    // 只能从游戏线程调用按钮，且必须仍然是刚才那张表单。
+                    m.invoke(state.client,task);
+                    return;
+                }
+                if(state.renderThread!=null){
+                    Class<?> keyboard=Class.forName("org.lwjgl.input.Keyboard",false,current.getClass().getClassLoader());
+                    Field input=keyboard.getDeclaredField("implementation");
+                    if(input.getType().getName().equals("org.lwjgl.opengl.InputImplementation"))
+                        nextPoll(input,state.renderThread,task);
                 }
             }catch(ReflectiveOperationException|RuntimeException|LinkageError ignored){}
-            return 0;
+        }
+        // 1.7.2 等没有任务队列。只借用 LWJGL 2 下一次键盘轮询，先恢复原实现，再在游戏线程触发取消。
+        // 不改键盘数据、不按坐标模拟点击，防止界面变化后误按创建按钮。
+        static void nextPoll(Field input,Thread game,Runnable task)throws ReflectiveOperationException{
+            input.setAccessible(true);
+            Object original=input.get(null);
+            if(original==null||Proxy.isProxyClass(original.getClass()))return;
+            Class<?> api=input.getType();
+            Object once=Proxy.newProxyInstance(api.getClassLoader(),new Class<?>[]{api},(proxy,m,args)->{
+                Object result;
+                try{result=m.invoke(original,args);}
+                catch(InvocationTargetException e){throw e.getCause();}
+                if(m.getName().equals("pollKeyboard")&&Thread.currentThread()==game&&input.get(null)==proxy){
+                    input.set(null,original);
+                    task.run();
+                }
+                return result;
+            });
+            if(input.get(null)==original)input.set(null,once);
+        }
+        static void cancel(Object form)throws ReflectiveOperationException{
+            Class<?> base=form.getClass().getSuperclass();
+            for(Method action:form.getClass().getDeclaredMethods()){
+                if(action.getParameterCount()!=1||action.getReturnType()!=void.class||Modifier.isStatic(action.getModifiers()))continue;
+                Class<?> button=action.getParameterTypes()[0];
+                if(button.isPrimitive())continue;
+                try{base.getDeclaredMethod(action.getName(),button);button.getConstructor(int.class,int.class,int.class,String.class);}
+                catch(NoSuchMethodException ex){continue;}
+                Field id=null;
+                java.util.List<Field> numbers=new java.util.ArrayList<>();
+                for(Field f:button.getDeclaredFields()){
+                    if(f.getType()!=int.class||Modifier.isStatic(f.getModifiers())||!Modifier.isPublic(f.getModifiers()))continue;
+                    numbers.add(f);
+                    if(f.getName().equals("id")||f.getName().equals("field_146127_k")||f.getName().equals("k"))id=f;
+                }
+                // Beta 到 1.6.4 的原版按钮只有三个公开整数字段，依次是 x、y 和 id。
+                if(id==null&&numbers.size()==3&&button.getName().indexOf('.')<0)id=numbers.get(2);
+                if(id==null)continue;
+                Object target=null;
+                for(Field f:base.getDeclaredFields()){
+                    if(f.getType()!=java.util.List.class||Modifier.isStatic(f.getModifiers()))continue;
+                    f.setAccessible(true);java.util.List<?> items=(java.util.List<?>)f.get(form);
+                    if(items==null)continue;
+                    for(Object item:items)if(button.isInstance(item)&&id.getInt(item)==1){
+                        if(target!=null)return;
+                        target=item;
+                    }
+                }
+                if(target!=null){action.setAccessible(true);action.invoke(form,target);return;}
+            }
         }
     }
     // Match the vanilla Window by its scale calculation signature, not obfuscated names.
@@ -236,14 +390,15 @@ final class Crosshair {
         // Use the running render loop's own class loader, including Fabric and Forge.
         for(Map.Entry<Thread,StackTraceElement[]> e:Thread.getAllStackTraces().entrySet()){
             Thread t=e.getKey();
-            if(!(t.getName().equals("Render thread")||t.getName().equals("Client thread")||t.getName().equals("main")))continue;
+            if(!(t.getName().equals("Render thread")||t.getName().equals("Client thread")||t.getName().equals("main")
+                    ||t.getName().startsWith("Minecraft main thread")))continue;
             StackTraceElement[] frames=e.getValue();
             for(int i=frames.length-1;i>=0;i--){
                 String name=frames[i].getClassName();
                 if(name.contains(".")&&!name.startsWith("net.minecraft."))continue;
                 try{
                     Crosshair reader=inspect(Class.forName(name,false,t.getContextClassLoader()));
-                    if(reader!=null)return reader;
+                    if(reader!=null){reader.state.renderThread=t;return reader;}
                 }catch(ReflectiveOperationException|RuntimeException|LinkageError ignored){}
             }
         }

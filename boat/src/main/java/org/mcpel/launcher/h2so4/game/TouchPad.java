@@ -46,25 +46,26 @@ public class TouchPad extends View {
     Boolean previewLeft;
     boolean left(){return previewLeft!=null?previewLeft:keys().hand.left(hotbar.leftHand);}
     float mirror(float x){return TouchLayouts.Plan.flip(x,width,left());}
-    float cx(){return floating?stick.x:moveX;}
-    float cy(){return floating?stick.y:moveY;}
+    float cx(){return floating?stick.x*moveScale:moveX;}
+    float cy(){return floating?stick.y*moveScale:moveY;}
     boolean gameLeft(){return layouts.game.current().keys.hand.left(hotbar.leftHand);}
     boolean guarded(float x){return settings.guard&&hasMove&&protectedX(x,width,left(),settings.guardWidth);}
     boolean inMove(float x,float y){
-        return hasMove&&(settings.grid?cell(x,y)>=0:Math.hypot(x-moveX,y-moveY)<moveEdge);
+        return hasMove&&(settings.grid?cell(x,y)>=0:Math.hypot((x-moveX)/moveScale,(y-moveY)/moveScale)<130);
     }
     static final String MOVE="move",LOOK="look",CLICK="click",SETTINGS="settings";
     final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
     final Map<Integer,Finger> touches=new HashMap<>();
     final Map<Integer,Integer> held=new HashMap<>();
-    final CustomKey.State customState=new CustomKey.State(this::keyState);
+    final CustomKey.State customState=new CustomKey.State(this::customInput,this::later,()->this.playing);
     ControlLayout geometry;
     List<Button> buttons=Collections.emptyList();
-    private final Map<String,KeyText> buttonLabels=new HashMap<>();
+    private final Map<String,KeyCaption> buttonLabels=new HashMap<>();
     final int inputWidth,inputHeight;
     final File options;
     final TouchSettings settings;
     final DoubleTap sneakTaps=new DoubleTap(),forwardTaps=new DoubleTap();
+    final EntityTap entityTap=new EntityTap();
     final Finger latch=new Finger("sneak",0,0);
     final Finger sprintLatch=new Finger("sprint",0,0);
     boolean sneaking,sprinting,offhand;
@@ -83,10 +84,11 @@ public class TouchPad extends View {
     int epoch;
     Finger pendingClick;
     GameKeyboard keyboard;
+    final GyroLook gyroscope;
     final FullKeyboard full;
     volatile MappedByteBuffer channel;
     int heartbeat=-1,guiTick=-1;
-    long lastSignal,lastHint;
+    long lastSignal;
     final Runnable monitor=new Runnable(){
         public void run(){
             if(channel==null||!isAttachedToWindow())return;
@@ -114,6 +116,10 @@ public class TouchPad extends View {
     };
     boolean titleScreen(){
         return !playing&&(status&1)!=0&&SystemClock.uptimeMillis()-screenTime<500;
+    }
+    boolean commandsVisible(){
+        return editing==null&&channel!=null&&CommandBook.visible(status,SystemClock.uptimeMillis()-screenTime,
+            playing,cursor.grabbed,keyboard!=null&&keyboard.liveField()!=0);
     }
     final Runnable hint=()->{
         if(!playing||hidden()||getWidth()==0)return;
@@ -143,35 +149,14 @@ public class TouchPad extends View {
         float offsetX,offsetY;
         Finger(String role,float x,float y){buttonId=this.role=role;startX=this.x=x;startY=this.y=y;}
     }
-    private final Paint letters=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.SUBPIXEL_TEXT_FLAG);
-    private final Map<String,KeyText> captions=new HashMap<>();
-    private final class KeyText {
-        final String text;
-        final float cx,cy,halfW,halfH,unitScale;
-        KeyText(String text){
-            this.text=text;
-            Rect ink=new Rect();
-            letters.getTextBounds(text,0,text.length(),ink);
-            cx=ink.exactCenterX();cy=ink.exactCenterY();
-            halfW=ink.width()/2f+LABEL_PAD;halfH=ink.height()/2f+LABEL_PAD;
-            unitScale=labelScale(text.codePointCount(0,text.length()),ink.width(),ink.height());
-        }
-        void draw(Canvas c,float x,float y,float radius){
-            if(radius<=0||text.isEmpty())return;
-            float factor=unitScale*radius;
-            c.save();c.translate(x,y);c.scale(factor,factor);
-            // Keep even fallback font overhang and antialiasing inside the key.
-            c.clipRect(-halfW,-halfH,halfW,halfH);
-            c.drawText(text,-cx,-cy,letters);
-            c.restore();
-        }
-    }
+    final Paint letters=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.SUBPIXEL_TEXT_FLAG);
     String caption(String action){
         CustomKey user=keys().custom.get(action);
         if(user!=null)return user.name;
         if("inventory".equals(action))return get("touch_bag");
         if("sprint".equals(action))return get("touch_run");
-        if(action.equals("lmb")||action.equals("rmb"))return action.toUpperCase(Locale.ROOT);
+        if(action.equals("lmb"))return "Pri";
+        if(action.equals("rmb"))return "Sec";
         if(MOVE.equals(action))return get(settings.grid?"touch_grid":"touch_stick");
         return settings.labels.get(action);
     }
@@ -188,7 +173,9 @@ public class TouchPad extends View {
     TouchPad(Context c,int w,int h,File options,boolean queued,TouchLayouts layouts,TouchLayouts.Plan editing,boolean playing){
         super(c);inputWidth=w;inputHeight=h;this.options=options;
         this.layouts=layouts;this.editing=editing;this.playing=playing;
-        settings=new TouchSettings(c);
+        settings=new TouchSettings(c,layouts.key);
+        gyroscope=editing==null?new GyroLook(this):null;
+        customState.extra=this::extra;
         full=editing==null?new FullKeyboard(this):null;
         art=editing==null?new CursorArt(this):null;
         cursor=new Cursor(w,h,queued);
@@ -220,7 +207,7 @@ public class TouchPad extends View {
         return hotbar.usable(getWidth(),getHeight(),getResources().getDisplayMetrics().density);
     }
     void layoutButtons(){
-        buttonLabels.clear();
+        if(buttonLabels.size()>200)buttonLabels.clear();
         TouchLayouts.Plan movement=playing?plan():layouts.game.current();
         settings.grid=layouts.game.grid(movement,settings.fallbackGrid);
         if(width<=0){geometry=null;buttons=Collections.emptyList();return;}
@@ -229,8 +216,14 @@ public class TouchPad extends View {
         hasMove=geometry.hasMove;moveScale=geometry.moveScale;moveEdge=geometry.moveEdge;
         moveX=geometry.moveX;moveY=geometry.moveY;handleX=geometry.handleX;handleY=geometry.handleY;
         buttons=geometry.buttons;
-        for(Button b:buttons)if(!square(b.action))
-            buttonLabels.put(b.id,captions.computeIfAbsent(shortLabel(caption(b.action)),KeyText::new));
+        for(Button b:buttons)if(!square(b.action)){
+            String text=caption(b.action);
+            if(text==null)text="";
+            boolean custom=keys().custom.containsKey(b.id);
+            KeyCaption cached=buttonLabels.get(b.id);
+            if(cached==null||!cached.matches(text,b.w,b.h,b.base,b.style,custom))
+                buttonLabels.put(b.id,new KeyCaption(letters,text,b.w,b.h,b.base,b.style,custom));
+        }
         updateGestureZones();
     }
     protected void onSizeChanged(int w,int h,int ow,int oh){
@@ -249,8 +242,10 @@ public class TouchPad extends View {
         ArrayList<Rect> zones=new ArrayList<>();
         if(handleX<75||handleX>width-75)zones.add(zone(handleX,handleY,33));
         if(hidden()){setSystemGestureExclusionRects(zones);return;}
-        if(hasMove)zones.add(zone(moveX,moveY,moveEdge));
-        for(Button b:buttons)if(b.x-b.r<70||b.x+b.r>width-70)zones.add(zone(b.x,b.y,b.r));
+        if(hasMove)zones.add(new Rect(Math.round((moveX-moveEdge)*scale),Math.round((moveY-moveEdge)*scale),
+            Math.round((moveX+moveEdge)*scale),Math.round((moveY+moveEdge)*scale)));
+        for(Button b:buttons)if(b.x-b.w<70||b.x+b.w>width-70)zones.add(new Rect(
+            Math.round((b.x-b.w)*scale),Math.round((b.y-b.h)*scale),Math.round((b.x+b.w)*scale),Math.round((b.y+b.h)*scale)));
         setSystemGestureExclusionRects(zones);
     }
     Rect zone(float x,float y,float radius){
@@ -269,6 +264,7 @@ public class TouchPad extends View {
         watcher.startWatching();readOptions();refreshChannel();
     }
     protected void onDetachedFromWindow(){
+        if(gyroscope!=null)gyroscope.enable(false);
         if(watcher!=null)watcher.stopWatching();
         removeCallbacks(reload);removeCallbacks(monitor);removeCallbacks(hint);
         releaseAll();super.onDetachedFromWindow();
@@ -288,7 +284,7 @@ public class TouchPad extends View {
     void setGrab(boolean grab){
         if(playing==grab)return;
         // 鼠标被游戏捕获时进入角色操作模式。切换时清除上一场景的按压和指针状态，防止菜单点击变成视角移动。
-        releaseAll();playing=grab;status=0;screenTime=0;
+        releaseAll();playing=grab;status=0;screenTime=0;updateGyro();
         readOptions();
         cursor.sync();
         if(grab)keyboard.reset();else pointer.center();
@@ -363,13 +359,13 @@ public class TouchPad extends View {
         int alpha=b.style.opacity;
         if(editing!=null)alpha=Math.max(24,alpha);
         if(alpha==0)return;
-        if(alpha<100)c.saveLayerAlpha(x-r-4,y-r-4,x+r+4,y+r+4,Math.round(alpha*2.55f));
+        if(alpha<100)c.saveLayerAlpha(x-b.w-4,y-b.h-4,x+b.w+4,y+b.h+4,Math.round(alpha*2.55f));
         color(on);
         if(!on)paint.setColor(0x83000000|b.style.rgb);
-        c.drawRoundRect(x-r,y-r,x+r,y+r,corner,corner,paint);
-        outline(on);c.drawRoundRect(x-r,y-r,x+r,y+r,corner,corner,paint);
+        c.drawRoundRect(x-b.w,y-b.h,x+b.w,y+b.h,corner,corner,paint);
+        outline(on);c.drawRoundRect(x-b.w,y-b.h,x+b.w,y+b.h,corner,corner,paint);
         if(square(b.action))actionSymbol(c,b.action,x,y,r);
-        else buttonLabels.get(b.id).draw(c,x,y,r);
+        else buttonLabels.get(b.id).draw(c,letters,x,y);
         if(alpha<100)c.restore();
     }
     protected void onDraw(Canvas c){
@@ -468,16 +464,19 @@ public class TouchPad extends View {
         return mask;
     }
     void send(int key,boolean down){
+        if(key==256&&down&&!playing&&channel!=null){
+            channel.put(38,channel.get(37));channel.put(39,(byte)(channel.get(39)+1));
+        }
+        int mods=0;
+        for(int i=0;i<4;i++)if(held.containsKey(340+i)||held.containsKey(344+i))mods|=1<<i;
         if(key<8){
-            nativeSendMouseButton(key,down?1:0,0);
-            if(SdlBridge.enabled){
+            nativeSendMouseButton(key,down?1:0,mods);
+            if(SdlBridge.enabled&&key<5){
                 boolean relative=cursor.grabbed;
                 SDLActivity.onNativeMouse(mouseMask(),down?MotionEvent.ACTION_DOWN:MotionEvent.ACTION_UP,
                     relative?0:cursor.x,relative?0:cursor.y,relative);
             }
         }else{
-            int mods=0;
-            for(int i=0;i<4;i++)if(held.containsKey(340+i)||held.containsKey(344+i))mods|=1<<i;
             nativeSendKey(key,0,down?1:0,mods);
             int code=androidKey(key);
             if(SdlBridge.enabled&&code!=KeyEvent.KEYCODE_UNKNOWN){
@@ -509,7 +508,7 @@ public class TouchPad extends View {
     void escape(){pulse("esc");}
     void releaseAll(){
         // 递增序号让旧的延时任务失效，防止切换界面后补发长按、滚轮或松键事件。
-        epoch++;pendingClick=null;
+        epoch++;pendingClick=null;entityTap.clear();
         customState.release();
         if(full!=null)full.release();
         sneakTaps.clear();forwardTaps.clear();latch.actions.clear();sneaking=false;
@@ -521,14 +520,15 @@ public class TouchPad extends View {
         return gridCell((x-moveX)/moveScale,(y-moveY)/moveScale);
     }
     void movement(Finger f,float x,float y){
-        if(floating)stick.follow(x,y,60*moveScale);
+        // 方向与死区一律在等比缩放后的摇杆自身坐标中计算。
+        if(floating&&settings.trackStick)stick.follow(x/moveScale,y/moveScale,60);
         float a=(x-cx())/moveScale,b=(y-cy())/moveScale;
         if(!settings.grid){
             float k=60/Math.max(60,(float)Math.hypot(a,b));
             dx=a*k;dy=b*k;
         }
         boolean center=settings.grid&&cell(x,y)==4;
-        int mask=f.motion.update(directions(a,b,settings.grid),center,settings.swap);
+        int mask=f.motion.update(directions(a,b,settings.grid,settings.deadZone*.6f),center,settings.swap);
         // A double-tap belongs to this finger. The explicit sprint toggle is independent.
         if(f.motion.cancelledSprint)press(f,"sprint",false);
         for(int i=0;i<4;i++)press(f,DIRECTIONS[i],(mask&(1<<i))!=0);
@@ -553,10 +553,26 @@ public class TouchPad extends View {
         return LOOK;
     }
     private void sendPosition(){
-        if(playing||!cursor.menu(pointer.x*inputWidth/width,pointer.gameY()*inputHeight/600f))return;
+        sendPosition(pointer.x/width,pointer.gameY()/600f);
+    }
+    private void sendPosition(float u,float v){
+        if(playing||!cursor.menu(u*inputWidth,v*inputHeight))return;
         coordinatesChanged();
         if(SdlBridge.enabled)SDLActivity.onNativeMouse(mouseMask(),MotionEvent.ACTION_MOVE,cursor.x,cursor.y,false);
         else nativeSendCursorPos(cursor.x,cursor.y);
+    }
+    // 放大镜映射的是游戏画面原坐标，不经过触控板相对位移，也不能再叠加输入法造成的上移。
+    void lensClick(float u,float v,int field){
+        if(playing||cursor.grabbed||keyboard.liveField()!=field||held.containsKey(0)||held.containsKey(1))return;
+        if(pendingClick!=null)endMouse(pendingClick);
+        pointer.move(u*width,v*600-pointer.lift(),false);
+        sendPosition(u,v);invalidate();
+        Finger f=new Finger(CLICK,pointer.x,pointer.y);
+        f.up=true;pendingClick=f;f.mouse=MenuPointer.lensTap(f.x,f.y);
+        later(65,()->{
+            if(f!=pendingClick)return;
+            if(keyboard.liveField()==field)menuPress(f);else endMouse(f);
+        });
     }
     void menuViewport(float lift,float covered){
         if(scale<=0)return;
@@ -662,13 +678,13 @@ public class TouchPad extends View {
                 else press(sprintLatch,"sprint",sprinting);
                 invalidate();break;
             case "sneak":f.sneakTap=true;break;
-            case "esc":((Menu)getContext()).onBackPressed();break;
+            case "esc":((Menu)getContext()).back(true);break;
             case "chat":case "command":
                 if(playing)pulse(role);
                 break;
             case MOVE:
                 floating=!settings.grid&&settings.followStick&&guarded(x);
-                if(floating)stick.start(x,y);
+                if(floating)stick.land(x/moveScale,y/moveScale,moveX/moveScale,moveY/moveScale,60,settings.directStick);
                 f.sneakTap=settings.grid&&!settings.swap&&cell(x,y)==4;
                 movement(f,x,y);
                 if(settings.grid&&(f.motion.mask&1)!=0){
@@ -677,18 +693,7 @@ public class TouchPad extends View {
                 break;
             case CLICK:startMouse(f);break;
             case "lmb":case "rmb":
-                if(!playing){
-                    if(pendingClick!=null){
-                        if(pendingClick.up){menuPress(pendingClick);endMouse(pendingClick);}
-                        else{
-                            // A physical LMB takes ownership even if a long press just fired.
-                            if(role.equals("lmb"))press(pendingClick,"rmb",false);
-                            pendingClick.mouse.external();
-                        }
-                    }
-                    sendPosition();
-                    if(role.equals("lmb"))intentionalClick();
-                }
+                prepareMouse(role.equals("lmb")?0:1);
                 press(f,role,true);break;
             case LOOK:
                 if(settings.gestures){
@@ -701,22 +706,71 @@ public class TouchPad extends View {
             default:press(f,role,true);
         }
     }
-    void scroll(Finger finger,long delay){
-        if(finger.up)return;
-        int direction=wheelDirection(finger.role);
+    private void prepareMouse(int button){
+        if(playing)return;
+        // 自定义鼠标键与默认 Pri、Sec 共用指针位置和长按互斥规则。
+        if(button<=1&&pendingClick!=null){
+            if(pendingClick.up){menuPress(pendingClick);endMouse(pendingClick);}
+            else{
+                if(button==0)press(pendingClick,"rmb",false);
+                pendingClick.mouse.external();
+            }
+        }
+        sendPosition();
+        if(button==0)intentionalClick();
+    }
+    private void customInput(int code,boolean down){
+        int direction=CustomKey.wheel(code);
+        if(direction!=0){
+            if(down){if(!playing)sendPosition();wheelStep(direction);}
+            return;
+        }
+        if(down&&CustomKey.mouse(code))prepareMouse(code);
+        keyState(code,down);
+    }
+    // 文本仅进入已有焦点的游戏输入框。命令走独立的聊天打开与焦点确认流程。
+    private void extra(CustomKey key){
+        if(keyboard==null||editing!=null)return;
+        if(!key.text.isEmpty()&&!keyboard.insertFocused(key.text))
+            Toast.makeText(getContext(),get("key_focus_needed"),Toast.LENGTH_SHORT).show();
+        if(key.ime){
+            if(playing&&key.codes.isEmpty()&&key.commands.isEmpty())pulse("chat");
+            keyboard.manual();
+        }
+        if(!key.commands.isEmpty())post(()->{
+            if(isAttachedToWindow()&&isShown()&&hasWindowFocus())
+                new QuickCommands((Menu)getContext(),this).triggerAll(key.commands);
+        });
+    }
+    private void wheelStep(int direction){
         if(SdlBridge.enabled)SDLActivity.onNativeMouse(0,MotionEvent.ACTION_SCROLL,0,direction,false);
         else nativeSendScroll(0,direction);
+    }
+    void scroll(Finger finger,long delay){
+        if(finger.up)return;
+        wheelStep(wheelDirection(finger.role));
         later(delay,()->scroll(finger,145));
     }
     void performGesture(Finger f,boolean hold){
         f.holding=hold;
         String action=gesture(f.target,hold);
-        if(action==null){
-            long now=SystemClock.uptimeMillis();
-            if(now-lastHint>4000){
-                lastHint=now;Toast.makeText(getContext(),get("touch_unavailable"),Toast.LENGTH_SHORT).show();
-            }
-        }else if(hold)press(f,action,true);else pulse(action);
+        // 快速点按时目标可能还未刷新，忽略本次手势，说明放在准星开关下。
+        if(action==null)return;
+        if(hold)press(f,action,true);
+        else if(f.target==ENTITY){
+            if(channel!=null&&target()==ENTITY&&entityTap.begin(channel.get(2),SystemClock.uptimeMillis()))
+                later(8,this::confirmEntityTap);
+        }else pulse(action);
+    }
+    private void confirmEntityTap(){
+        if(!playing||!cursor.grabbed||!settings.gestures||channel==null){entityTap.clear();return;}
+        if(entityTap.confirm(channel.get(2),target(),SystemClock.uptimeMillis())){
+            // 只发送一次完整点击。通用 pulse 会保持 75 ms，足以让下一游戏刻继续挖掘。
+            // 使用当前攻击绑定和原有引用计数，不松开其他手指正在按住的键。
+            int key=bindings.getOrDefault("attack",-1);
+            keyState(key,true);
+            keyState(key,false);
+        }else if(entityTap.waiting)later(8,this::confirmEntityTap);
     }
     boolean followsFinger(Finger f){
         if(f.role.equals(LOOK))return true;
@@ -732,14 +786,23 @@ public class TouchPad extends View {
         if(followsFinger(f)&&(!playing||hidden()||!guarded(x)&&!guarded(f.x)
                 &&!(settings.guard&&f.role.equals(MOVE)))){
             float rx=(x-f.x)*1.75f,ry=(y-f.y)*1.75f;
-            if(cursor.look(rx,ry)){
-                if(SdlBridge.enabled)SDLActivity.onNativeMouse(mouseMask(),MotionEvent.ACTION_MOVE,rx,ry,true);
-                else nativeSendCursorPos(cursor.x,cursor.y);
-            }
+            lookBy(rx,ry);
         }
         if(f.role.equals(MOVE))movement(f,x,y);
         if(f.role.equals(CLICK))moveMouse(f,x,y);
         f.x=x;f.y=y;
+    }
+    public void onWindowFocusChanged(boolean focused){
+        super.onWindowFocusChanged(focused);updateGyro();
+    }
+    void updateGyro(){
+        if(gyroscope!=null)gyroscope.enable(settings.gyro&&playing&&isAttachedToWindow()&&hasWindowFocus()&&isShown());
+    }
+    void lookBy(float rx,float ry){
+        if(cursor.look(rx,ry)){
+            if(SdlBridge.enabled)SDLActivity.onNativeMouse(mouseMask(),MotionEvent.ACTION_MOVE,rx,ry,true);
+            else nativeSendCursorPos(cursor.x,cursor.y);
+        }
     }
     void up(int id,float x,float y){
         full.up(id);

@@ -27,8 +27,13 @@ public final class InstanceRuntime {
         rendererName=spec.sdl?"SDL3 / Vulkan":VersionSpec.RENDER[renderer];
     }
     static String note(boolean changed){return changed?Language.get("msg_modified"):Language.get("msg_default");}
+    static String runtimeNote(boolean changed){return Language.get(changed?"msg_modified":"msg_recommended_277");}
+    public String label(boolean javaPicker){
+        return (javaPicker?"Java "+java:rendererName)+Language.get("msg_separator_251")+
+            runtimeNote(javaPicker?customJava:customRenderer)+Language.get("msg_separator");
+    }
     public String description(){
-        return "Java "+java+Language.get("msg_separator_251")+note(customJava)+Language.get("msg_separator_252")+rendererName+Language.get("msg_separator_251")+note(customRenderer)+Language.get("msg_separator");
+        return label(true)+" · "+label(false);
     }
     private static String key(String id){return "runtime.v1."+id;}
     static InstanceRuntime read(Storage db,VersionSpec spec){

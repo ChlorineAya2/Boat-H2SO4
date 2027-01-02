@@ -20,6 +20,13 @@ public final class ResolutionTests {
             check(Resolution.text(a).contains("lang:zh_cn"));
             Resolution.write(b,VersionSpec.ALL[0],null,"zh_cn");
             check(Resolution.text(b).contains("lang:zh_CN")&&Resolution.read(b)==null);
+            String original=Resolution.text(b);
+            Resolution.legacyFramebuffer(b);
+            Resolution.legacyFramebuffer(b);
+            check(Resolution.text(b).equals(original+"fboEnable:false\n"));
+            Files.writeString(b.toPath(),original+"fboEnable:true");
+            Resolution.legacyFramebuffer(b);
+            check(Resolution.text(b).equals(original+"fboEnable:true"));
             String raw="key_forward:key.keyboard.w\r\nlang:zh_cn\r\nmod:名称:123\r\n";
             Files.write(a.toPath(),(raw+"overrideWidth:99\r\noverrideHeight:12\r\noverrideWidth:NaN").getBytes(StandardCharsets.UTF_8));
             check(Resolution.read(a)==null);
