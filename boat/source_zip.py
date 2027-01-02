@@ -14,6 +14,7 @@ def sources():
     files = set(main.values()) | set(discover(TEST).values())
     files.update(map(Path, [
         ".gitignore", "BUILD.md", "LICENSE", "README.md", "README.en.md",
+        "README.vi.md", "CHANGELOG.vi.md",
         "components.json", "remoteTest14.py", "boat/AndroidManifest.xml",
         "boat/POJAV-LICENSE.txt", "boat/runtime-release.json",
     ]))

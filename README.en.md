@@ -1,6 +1,6 @@
 # Boat_H2SO4
 
-[简体中文](README.md) · **English**
+[简体中文](README.md) · **English** · [Tiếng Việt](README.vi.md)
 
 > **Boat_H2SO4 is in beta. Some features are still in development, and we’ll continue to release beta updates.**
 >
@@ -10,7 +10,7 @@ Boat_H2SO4 is a simple launcher for playing Minecraft Java Edition on Android ph
 
 ## Key features
 
-<!-- Update both language versions for each release. Keep individual changes and fixes in the release notes. -->
+<!-- Update all three README translations for each release. Keep individual changes and fixes in the release notes. -->
 
 - **Installation and repair** — Download Minecraft Java Edition, check game files before launch, or run a manual check to repair missing or damaged files.
 - **Instances** — Keep worlds, mods and resource packs separate for each setup. Switch game versions and mod loaders, or open the current account’s game folder directly from the instance details.
